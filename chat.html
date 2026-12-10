@@ -686,11 +686,30 @@ function routed(path,init){
 function install(){
   if(installed)return;installed=true;
   window.fetch=function(input,init){
-    if(L.on&&typeof input==='string'&&input.indexOf('/api/')===0)return routed(input,init);
+    if(L.on&&typeof input==='string'&&input.indexOf('/api/')===0)return usePre(input,init)||routed(input,init);
     return realFetch(input,init);
   };
 }
 L.mac=mac; /* true only where Bryce's Mac coach serves the page */
+/* SPEED: the page's first look at his account (/api/me) goes out together with the health check, not after it, so
+   opening the chat or his file waits for the server once instead of twice. chat.html asks for /api/me?limit=200,
+   your-file.html for /api/me. The answer goes to the page's own first call for that same path (once, within 20 s);
+   anything else goes the normal way. */
+var PRE=/\/your-file(\.html)?$/.test(location.pathname)?ME:(/\/chat(\.html)?$/.test(location.pathname)?ME+'?limit=200':null), pre=null;
+function prefetch(t){
+  if(!PRE||pre)return;
+  pre={path:PRE,at:Date.now(),p:realFetch(FN+PRE,{headers:{apikey:KEY,Authorization:'Bearer '+t,Accept:'application/json'},cache:'no-store',mode:'cors',credentials:'omit'})};
+  pre.p.catch(function(){});
+}
+function usePre(input,init){
+  if(!pre||input!==pre.path||(init&&init.method&&init.method!=='GET')||Date.now()-pre.at>20000)return null;
+  var p=pre.p;pre=null;
+  return p.then(function(r){
+    if(!r.ok)return routed(input,init);
+    r.clone().json().then(function(j){L.me=j;fire('kairos-live-me',j)},function(){});
+    return r;
+  },function(){return routed(input,init)});
+}
 /* the page's liveHealth() asks this when it isn't on Bryce's Mac: true turns the page's live mode on */
 L.health=function(){
   if(mac)return Promise.resolve(false);
@@ -700,6 +719,7 @@ L.health=function(){
     if(!A||!A.me())return false;
     return token().then(function(t){
       if(!t)return false;
+      prefetch(t);
       var ac=('AbortController' in window)?new AbortController():null, timer=setTimeout(function(){if(ac)ac.abort()},9000);
       return realFetch(FN+'/api/health',{headers:{apikey:KEY,Authorization:'Bearer '+t},cache:'no-store',signal:ac?ac.signal:undefined})
         .then(function(r){return r.ok?r.json():null})
@@ -729,6 +749,45 @@ window.KairosLive=L;
 <script>if(/(^|\.)textkairos\.com$/.test(location.hostname)){(function(){var on=0;function go(){if(on)return;on=1;!function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures getActiveMatchingSurveys getSurveys onSessionId".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);posthog.init("phc_oUSHgiFA9wBfmMAW8VaNhEy2wrj4bm43UYheQ5kn8HZW",{api_host:"https://us.i.posthog.com",person_profiles:"identified_only",mask_all_text:false,mask_all_element_attributes:false,disable_session_recording:true})}if(document.documentElement.classList.contains('kloading')){addEventListener('kairos-ready',go);setTimeout(go,9000)}else go()})()}</script>
 </head>
 <body>
+<!-- the loading screen (signed in only): covers the page until his own chats or file are in, so nothing pops in late.
+     Same look as the home page's. Its script calls klDone() when the page is ready (8 s at most). -->
+<style>
+#kload{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:var(--hall);transition:opacity .35s ease,visibility 0s .35s}
+#kload.done{opacity:0;visibility:hidden}
+html.knoload #kload{display:none}
+#kload .kmark{position:relative;width:56px;height:56px;opacity:0;animation:klIn .45s ease .15s forwards}
+#kload .kmark::before{content:"";position:absolute;inset:-14%;background:url(img/mark-l.webp) center/100% 100% no-repeat}
+html.night #kload .kmark::before{background-image:url(img/night-mark.svg)}
+#kload .kbar{width:168px;height:3px;border-radius:3px;background:rgba(24,30,38,.12);overflow:hidden;opacity:0;animation:klIn .45s ease .15s forwards}
+html.night #kload .kbar{background:rgba(255,255,255,.14)}
+#kload .kbar i{display:block;width:100%;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--goldedge),var(--gold));transform:scaleX(0);transform-origin:left center}
+#kload .kpct{margin-top:-12px;font-size:11px;font-weight:600;letter-spacing:.2em;color:var(--ink3);font-variant-numeric:tabular-nums;opacity:0;animation:klIn .45s ease .15s forwards}
+@keyframes klIn{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#kload{transition:none}}
+</style>
+<div id="kload" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><span class="kmark"></span><div class="kbar"><i id="kloadBar"></i></div><span class="kpct" id="kloadPct">0%</span></div>
+<script>
+(function(){var d=document.documentElement,on=false;
+  try{var s=JSON.parse(localStorage.getItem('kairos.session')||'null');on=!!(s&&s.access_token&&s.refresh_token)}catch(e){}
+  if(/^127\.0\.0\.1:(8951|8952)$/.test(location.host))on=false; /* Bryce's Mac coach: no sign-in, no wait */
+  d.classList.add(on?'kloading':'knoload')})();
+var KL={done:false,gone:false,shown:0,n:-1,t0:performance.now(),el:document.getElementById('kload'),bar:document.getElementById('kloadBar'),pct:document.getElementById('kloadPct')};
+function klFake(){var t=performance.now()-KL.t0;return .8*(1-Math.exp(-t/350))+.19*(1-Math.exp(-t/4000))}
+function klPaint(v){KL.bar.style.transform='scaleX('+v.toFixed(4)+')';var n=Math.floor(v*100+1e-6);if(n!==KL.n){KL.n=n;KL.pct.textContent=n+'%';KL.el.setAttribute('aria-valuenow',String(n))}}
+function klReveal(){if(KL.gone)return;KL.gone=true;document.documentElement.classList.remove('kloading');var e=KL.el;if(e){e.classList.add('done');setTimeout(function(){if(e.parentNode)e.parentNode.removeChild(e)},600)}}
+function klLoop(){
+  var goal=KL.done?1:Math.min(.99,klFake());
+  KL.shown+=(goal-KL.shown)*(KL.done?.3:.14);
+  if(KL.done&&1-KL.shown<.004)KL.shown=1;
+  klPaint(KL.shown);
+  if(KL.shown>=1){klReveal();return}
+  requestAnimationFrame(klLoop);
+}
+function klDone(){if(KL.done)return;if(performance.now()-KL.t0<400)KL.shown=.999;KL.done=true} /* came in fast: no bar show */
+if(document.documentElement.classList.contains('knoload')){KL.done=KL.gone=true;if(KL.el)KL.el.parentNode.removeChild(KL.el)}
+else{requestAnimationFrame(klLoop);setTimeout(klDone,8000)}
+</script>
+
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
   <symbol id="coinS" viewBox="0 0 24 24"><path class="cs-e" d="M3 11.200v2.800a9 4.800 0 0 0 18 0v-2.800"/><ellipse class="cs-f" cx="12" cy="11.200" rx="9" ry="4.800"/><ellipse class="cs-r" cx="12" cy="11.200" rx="5.700" ry="2.700"/></symbol>
   <symbol id="coinG" viewBox="0 0 24 24"><path class="cg-e" d="M3.500 15.500v2.400a8.500 4.200 0 0 0 17 0v-2.400"/><ellipse class="cg-f" cx="12" cy="15.500" rx="8.500" ry="4.200"/><path class="cg-e" d="M3.500 11.200v2.400a8.500 4.200 0 0 0 17 0v-2.400"/><ellipse class="cg-f" cx="12" cy="11.200" rx="8.500" ry="4.200"/><path class="cg-e" d="M3.500 6.900v2.400a8.500 4.200 0 0 0 17 0v-2.400"/><ellipse class="cg-f" cx="12" cy="6.900" rx="8.500" ry="4.200"/><ellipse class="cg-r" cx="12" cy="6.900" rx="5.200" ry="2.300"/></symbol>
@@ -1416,6 +1475,7 @@ parts.forEach(function(p){if(p.indexOf('q=')===0){try{q=decodeURIComponent(p.sli
 carveH($('#emptyH'),topic?topic.h:"What's the moment?");
 input.placeholder=PH;
 function demoStart(){
+if(window.klDone)klDone();
 if(/[?&]plan=free\b/.test(location.search)){setFree(true);credits=100;CAP=100;$('#mePlan').textContent='Free'}
 CH.list=sampleChats();renderChats();
 if(q){thread.innerHTML='';app.classList.remove('is-empty');addHim(q);
@@ -1715,13 +1775,39 @@ function setChats(d){
   }
   CH.newest=d.chat||0;setChatList(d.chats);
 }
+/* SPEED: chats he has opened (or that loaded quietly in the background) are kept for this visit, so switching
+   shows them at once. Each open still asks the server, and redraws only if something changed and he hasn't
+   started typing a new message meanwhile. */
+var CC={},INF={};
+function chatGet(id){
+  if(INF[id])return INF[id];
+  var p=fetch('/api/chat?id='+id,{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null});
+  INF[id]=p;p.then(function(d){delete INF[id];if(d)CC[id]=d});
+  return p;
+}
+function sameChat(a,b){try{return JSON.stringify([a.history,a.newest])===JSON.stringify([b.history,b.newest])}catch(e){return false}}
+function warmChats(){ /* the other chats in the list, one at a time, after the first one is showing */
+  var ids=CH.list.map(function(c){return c.id}).filter(function(id){return id>0&&!CC[id]}).slice(0,8);
+  (function next(){var id=ids.shift();if(id==null)return;(CC[id]?Promise.resolve():chatGet(id)).then(function(){setTimeout(next,120)})})();
+}
+$('.chats').addEventListener('pointerover',function(e){ /* the pointer on a chat: start fetching it already */
+  if(!LIVE)return;var row=e.target.closest&&e.target.closest('.row');var id=row?+row.dataset.id:0;
+  if(id>0&&!CC[id])chatGet(id);
+});
 function liveOpen(id){
+  var prev=CH.on;
   markChat(id);
+  if(prev>0&&prev!==id&&!CC[prev])chatGet(prev); /* he wrote in the one he is leaving: keep its new state for later */
   if(id===-1){liveMe(200).then(function(d){if(d)liveRender(d);markChat(-1)});return Promise.resolve()}
-  return fetch('/api/chat?id='+id,{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(d){
-    if(!d){toast("Couldn't open that chat");return}
+  var have=CC[id];
+  if(have)liveRender(have);
+  var r0=run;
+  return chatGet(id).then(function(d){
+    if(CH.on!==id)return;
+    if(!d){if(!have)toast("Couldn't open that chat");return}
+    if(have&&(sameChat(have,d)||run!==r0||busy))return;
     liveRender(d);markChat(id);
-  }).catch(function(){toast("Couldn't open that chat")});
+  });
 }
 
 /* screenshots of her texts: the + button, paste (Cmd+V) or drag one in. Up to 4. */
@@ -1779,6 +1865,7 @@ function liveSendFromInput(){
   liveSend(v,imgs);
 }
 async function liveSend(text,imgs){
+  if(CH.on>0)delete CC[CH.on]; /* this chat is changing: the kept copy is out of date */
   busy=true;var me=++run,deep=mode==='deep',qu=lineQueue(),pace=pacer(),t0=Date.now();
   if(app.classList.contains('is-empty')){thread.innerHTML='';app.classList.remove('is-empty')}
   $$('.lw',thread).forEach(function(x){x.remove()});
@@ -1857,9 +1944,12 @@ function liveStart(){
   $('#helpPrivate').textContent=window.KairosLive&&window.KairosLive.on?'Only you see your file and your chats.':'Only you see your file and your chats. They stay on this Mac.';
   setMe(null);CH.list=[];renderChats();
   liveMe(200).then(function(d){
+    if(window.klDone)klDone();
     if(!d){empty();toast("Couldn't load your chat");return}
     ME=d;setMe(d);setPlan(d);setChats(d);liveRender(d);markChat(d.chat||(d.chats?0:-1));
+    if(d.chat>0)CC[d.chat]=d;
     if(q){input.value=q;syncPill()}
+    setTimeout(warmChats,700);
   });
 }
 liveHealth().then(function(ok){if(ok)liveStart();else demoStart()});

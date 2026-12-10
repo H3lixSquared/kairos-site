@@ -399,11 +399,30 @@ function routed(path,init){
 function install(){
   if(installed)return;installed=true;
   window.fetch=function(input,init){
-    if(L.on&&typeof input==='string'&&input.indexOf('/api/')===0)return routed(input,init);
+    if(L.on&&typeof input==='string'&&input.indexOf('/api/')===0)return usePre(input,init)||routed(input,init);
     return realFetch(input,init);
   };
 }
 L.mac=mac; /* true only where Bryce's Mac coach serves the page */
+/* SPEED: the page's first look at his account (/api/me) goes out together with the health check, not after it, so
+   opening the chat or his file waits for the server once instead of twice. chat.html asks for /api/me?limit=200,
+   your-file.html for /api/me. The answer goes to the page's own first call for that same path (once, within 20 s);
+   anything else goes the normal way. */
+var PRE=/\/your-file(\.html)?$/.test(location.pathname)?ME:(/\/chat(\.html)?$/.test(location.pathname)?ME+'?limit=200':null), pre=null;
+function prefetch(t){
+  if(!PRE||pre)return;
+  pre={path:PRE,at:Date.now(),p:realFetch(FN+PRE,{headers:{apikey:KEY,Authorization:'Bearer '+t,Accept:'application/json'},cache:'no-store',mode:'cors',credentials:'omit'})};
+  pre.p.catch(function(){});
+}
+function usePre(input,init){
+  if(!pre||input!==pre.path||(init&&init.method&&init.method!=='GET')||Date.now()-pre.at>20000)return null;
+  var p=pre.p;pre=null;
+  return p.then(function(r){
+    if(!r.ok)return routed(input,init);
+    r.clone().json().then(function(j){L.me=j;fire('kairos-live-me',j)},function(){});
+    return r;
+  },function(){return routed(input,init)});
+}
 /* the page's liveHealth() asks this when it isn't on Bryce's Mac: true turns the page's live mode on */
 L.health=function(){
   if(mac)return Promise.resolve(false);
@@ -413,6 +432,7 @@ L.health=function(){
     if(!A||!A.me())return false;
     return token().then(function(t){
       if(!t)return false;
+      prefetch(t);
       var ac=('AbortController' in window)?new AbortController():null, timer=setTimeout(function(){if(ac)ac.abort()},9000);
       return realFetch(FN+'/api/health',{headers:{apikey:KEY,Authorization:'Bearer '+t},cache:'no-store',signal:ac?ac.signal:undefined})
         .then(function(r){return r.ok?r.json():null})
@@ -442,6 +462,45 @@ window.KairosLive=L;
 <script>if(/(^|\.)textkairos\.com$/.test(location.hostname)){(function(){var on=0;function go(){if(on)return;on=1;!function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures getActiveMatchingSurveys getSurveys onSessionId".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);posthog.init("phc_oUSHgiFA9wBfmMAW8VaNhEy2wrj4bm43UYheQ5kn8HZW",{api_host:"https://us.i.posthog.com",person_profiles:"identified_only",mask_all_text:false,mask_all_element_attributes:false,disable_session_recording:true})}if(document.documentElement.classList.contains('kloading')){addEventListener('kairos-ready',go);setTimeout(go,9000)}else go()})()}</script>
 </head>
 <body>
+<!-- the loading screen (signed in only): covers the page until his own chats or file are in, so nothing pops in late.
+     Same look as the home page's. Its script calls klDone() when the page is ready (8 s at most). -->
+<style>
+#kload{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:var(--hall);transition:opacity .35s ease,visibility 0s .35s}
+#kload.done{opacity:0;visibility:hidden}
+html.knoload #kload{display:none}
+#kload .kmark{position:relative;width:56px;height:56px;opacity:0;animation:klIn .45s ease .15s forwards}
+#kload .kmark::before{content:"";position:absolute;inset:-14%;background:url(img/mark-l.webp) center/100% 100% no-repeat}
+html.night #kload .kmark::before{background-image:url(img/night-mark.svg)}
+#kload .kbar{width:168px;height:3px;border-radius:3px;background:rgba(24,30,38,.12);overflow:hidden;opacity:0;animation:klIn .45s ease .15s forwards}
+html.night #kload .kbar{background:rgba(255,255,255,.14)}
+#kload .kbar i{display:block;width:100%;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--goldedge),var(--gold));transform:scaleX(0);transform-origin:left center}
+#kload .kpct{margin-top:-12px;font-size:11px;font-weight:600;letter-spacing:.2em;color:var(--ink3);font-variant-numeric:tabular-nums;opacity:0;animation:klIn .45s ease .15s forwards}
+@keyframes klIn{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#kload{transition:none}}
+</style>
+<div id="kload" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><span class="kmark"></span><div class="kbar"><i id="kloadBar"></i></div><span class="kpct" id="kloadPct">0%</span></div>
+<script>
+(function(){var d=document.documentElement,on=false;
+  try{var s=JSON.parse(localStorage.getItem('kairos.session')||'null');on=!!(s&&s.access_token&&s.refresh_token)}catch(e){}
+  if(/^127\.0\.0\.1:(8951|8952)$/.test(location.host))on=false; /* Bryce's Mac coach: no sign-in, no wait */
+  d.classList.add(on?'kloading':'knoload')})();
+var KL={done:false,gone:false,shown:0,n:-1,t0:performance.now(),el:document.getElementById('kload'),bar:document.getElementById('kloadBar'),pct:document.getElementById('kloadPct')};
+function klFake(){var t=performance.now()-KL.t0;return .8*(1-Math.exp(-t/350))+.19*(1-Math.exp(-t/4000))}
+function klPaint(v){KL.bar.style.transform='scaleX('+v.toFixed(4)+')';var n=Math.floor(v*100+1e-6);if(n!==KL.n){KL.n=n;KL.pct.textContent=n+'%';KL.el.setAttribute('aria-valuenow',String(n))}}
+function klReveal(){if(KL.gone)return;KL.gone=true;document.documentElement.classList.remove('kloading');var e=KL.el;if(e){e.classList.add('done');setTimeout(function(){if(e.parentNode)e.parentNode.removeChild(e)},600)}}
+function klLoop(){
+  var goal=KL.done?1:Math.min(.99,klFake());
+  KL.shown+=(goal-KL.shown)*(KL.done?.3:.14);
+  if(KL.done&&1-KL.shown<.004)KL.shown=1;
+  klPaint(KL.shown);
+  if(KL.shown>=1){klReveal();return}
+  requestAnimationFrame(klLoop);
+}
+function klDone(){if(KL.done)return;if(performance.now()-KL.t0<400)KL.shown=.999;KL.done=true} /* came in fast: no bar show */
+if(document.documentElement.classList.contains('knoload')){KL.done=KL.gone=true;if(KL.el)KL.el.parentNode.removeChild(KL.el)}
+else{requestAnimationFrame(klLoop);setTimeout(klDone,8000)}
+</script>
+
 <div id="page">
   <div class="bg" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div class="lamp" aria-hidden="true"><i></i></div>
@@ -898,6 +957,7 @@ function start(D,live){
   if(!live&&Q.get('p')!=null)D.statue.progress=+Q.get('p');
   if(!live&&Q.get('wins')!=null)D.statue.moments_count=+Q.get('wins');
   LIVE=live;render(D);open(D);
+  if(window.klDone)klDone();
 }
 loadFrame(0,function(){if(!DATA)drawStatue()});
 var local=/^https?:$/.test(location.protocol)&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&Q.get('sample')!=='1';
