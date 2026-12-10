@@ -1849,7 +1849,7 @@ var A={
     return post('/rest/v1/rpc/join_waitlist',{email:email,source:source||null,page:page||null},A.token())
       .then(function(r){return r.json||{ok:false,error:'other'}});
   },
-  /* he ticked "I'm 18 or older"; also saves his time zone for quiet hours */
+  /* he continued past "you confirm you're 18 or older"; also saves his time zone for quiet hours */
   confirmAdult:function(){
     var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
     return post('/rest/v1/rpc/confirm_adult',{time_zone:tz||null},A.token()).then(function(r){return r.ok?r.json:null});

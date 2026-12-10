@@ -1334,8 +1334,8 @@ html.night .pk-hood{fill:rgba(0,0,0,.42)}
         <p>Sign in with your email. We'll send you a 6-digit code. No password.</p>
         <form id="kEmailForm" novalidate>
           <input class="kfield" id="kEmail" type="email" name="email" placeholder="Your email" aria-label="Your email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required>
-          <label class="kage"><input type="checkbox" id="kAge"><span>I'm 18 or older</span></label>
           <button class="gbtn dark" type="submit" id="kSend">Send my code</button>
+          <p class="kfine">By continuing, you confirm you're 18 or older and agree to the <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>.</p>
         </form>
       </div>
       <div class="kstep k-code">
@@ -2855,15 +2855,14 @@ if('ResizeObserver' in window)new ResizeObserver(schedule).observe(page);
 .kfield::placeholder{color:var(--ink4)}
 .kfield:focus{outline:none;box-shadow:inset 0 0 0 1.5px var(--gold)}
 .kcode{font-size:26px;font-weight:600;letter-spacing:.42em;padding-left:calc(16px + .42em);font-variant-numeric:tabular-nums}
-.kage{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px 0 2px;font-size:15px;font-weight:500;color:var(--ink2);cursor:pointer;-webkit-user-select:none;user-select:none}
-.kage input{width:20px;height:20px;margin:0;flex:none;accent-color:#17191D}
+.kfine{margin:12px 0 0;font-size:13px;line-height:1.45;color:var(--ink2);text-align:center}
+.kfine a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .klinks{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:14px;font-size:14px}
 .klinks button{flex:none;white-space:nowrap;color:var(--ink2);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .klinks button[disabled]{color:var(--ink4);text-decoration:none;cursor:default}
 .kout span{color:var(--ink3);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html.night .kfield{background:var(--chip);box-shadow:inset 0 0 0 1px var(--chipline);color:var(--ink)}
 html.night .kfield:focus{box-shadow:inset 0 0 0 1.5px var(--gold)}
-html.night .kage input{accent-color:var(--cta)}
 </style>
 <script>
 /* Kairos sign-in: a 6-digit email code, no passwords. Shared by index.html and chat.html.
@@ -2935,7 +2934,7 @@ var A={
     return post('/rest/v1/rpc/join_waitlist',{email:email,source:source||null,page:page||null},A.token())
       .then(function(r){return r.json||{ok:false,error:'other'}});
   },
-  /* he ticked "I'm 18 or older"; also saves his time zone for quiet hours */
+  /* he continued past "you confirm you're 18 or older"; also saves his time zone for quiet hours */
   confirmAdult:function(){
     var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
     return post('/rest/v1/rpc/confirm_adult',{time_zone:tz||null},A.token()).then(function(r){return r.ok?r.json:null});
@@ -2963,7 +2962,7 @@ window.addEventListener('storage',function(e){if(e.key===SK)fire()});
 </script>
 <script>
 /* Kairos sign-in sheet on the home page (apply-signin.py).
-   email + "I'm 18 or older" -> Send my code -> the 6-digit code -> signed in ("You're in").
+   email -> Send my code (the small print says continuing means he's 18+) -> the 6-digit code -> signed in ("You're in").
    Until public sign-ups are on (or if the code email can't be sent), the same form puts him on the waitlist
    instead ("You're on the list"), so the sheet is never a dead end.
    source = the comment word (?c=), ?utm_source= or ?ref=, else the site that sent him. page = which button opened the sheet. */
@@ -2974,7 +2973,6 @@ if(!A||!gate||!box)return;
 /* every message the sheet can show, in one place */
 var COPY={
   badEmail:'Check your email address.',
-  needAge:'Kairos is for men 18 and older. Tick the box to go on.',
   needCode:'Enter the 6-digit code from the email.',
   badCode:"That code didn't work. Check it, or send a new one.",
   slow:'Too many tries. Wait a minute, then try again.',
@@ -3044,7 +3042,6 @@ $('#kEmailForm').addEventListener('submit',function(e){
   e.preventDefault();
   var v=$('#kEmail').value.trim().toLowerCase();
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){say(COPY.badEmail);return}
-  if(!$('#kAge').checked){say(COPY.needAge);return}
   if(inflight)return;inflight=true;
   sendCode(v,$('#kSend')).then(function(r){
     inflight=false;
@@ -3058,7 +3055,7 @@ function tryCode(){
   if(inflight)return;inflight=true;quiet();hold(b,true,COPY.checking);
   A.verify(email,c).then(function(r){
     if(!r.ok){inflight=false;hold(b,false);sayError(r.error);$('#kCode').select();return}
-    /* signed in: record the 18+ tick and his time zone, and keep where he came from */
+    /* signed in: record his 18+ confirmation (he continued past the small print) and his time zone, and keep where he came from */
     return Promise.all([A.confirmAdult(),A.joinList(email,src,page)]).catch(function(){}).then(function(){
       inflight=false;hold(b,false);try{sessionStorage.removeItem('kairosListed')}catch(e){}show();
     });
