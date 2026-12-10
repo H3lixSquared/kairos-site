@@ -12,20 +12,45 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="img/marble2.jpg">
 <link rel="preload" as="image" href="img/bust-still.webp">
+<script>
+/* APPEARANCE: Light, Dark or Auto. This runs before anything is drawn, so a dark screen never flashes white.
+   The choice is one saved word shared by all three pages: localStorage "kairos.appearance" = light, dark or auto.
+   Auto (the default) follows the phone or Mac setting. The whole dark look hangs off one class on <html>: "night".
+   For stills only (never saved): ?look=dark or ?look=light in the address picks the look, and ?lamp=hi or ?lamp=lo
+   holds the lamp at its brightest or its dimmest. */
+(function(){
+  var d=document.documentElement,K='kairos.appearance',mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
+  var q=/[?&]look=(light|dark)\b/.exec(location.search),lm=/[?&]lamp=(hi|lo)\b/.exec(location.search);
+  if(lm)d.classList.add('lamp-'+lm[1]);
+  function choice(){var v=null;try{v=localStorage.getItem(K)}catch(e){}return v==='light'||v==='dark'?v:'auto'}
+  function apply(){
+    var c=q?q[1]:choice(),dark=c==='dark'||(c==='auto'&&!!(mq&&mq.matches)),was=d.classList.contains('night');
+    d.classList.toggle('night',dark);
+    var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',dark?'#1E1D1C':'#EEF0F3');
+    if(was!==dark){try{window.dispatchEvent(new Event('kairos-look'))}catch(e){}}
+  }
+  window.KairosLook={get:choice,set:function(v){try{localStorage.setItem(K,v==='light'||v==='dark'?v:'auto')}catch(e){}q=null;apply()},dark:function(){return d.classList.contains('night')}};
+  apply();
+  if(mq){if(mq.addEventListener)mq.addEventListener('change',apply);else if(mq.addListener)mq.addListener(apply)}
+  window.addEventListener('storage',function(e){if(e.key===K||e.key===null)apply()});
+  window.addEventListener('pageshow',function(e){if(e.persisted)apply()});
+  var l=document.createElement('link');l.rel='preload';l.as='image';l.href=dark0()?'img/night-calm.webp':'img/marble2.jpg';document.head.appendChild(l);
+  function dark0(){return d.classList.contains('night')}
+})();
+</script>
 <style>
 /* THE LOOK: crumbled white Greek marble. Every section is a broken slab drawn by the script (slabs, their chipped edges,
    loose pieces, tablets). The grey in the breaks is the same marble one level down, in shadow. Headlines are carved
    capitals. Gold is flat and lives only in the crack and a few gilt words. Nothing is a pill. */
 :root{
-  --ink:#15181C; --ink2:#373C43; --ink3:#5A6068; --ink4:#868C94;
-  --gold:#B48C3A; --goldtx:#84651F; --goldedge:#6E5418;
+  --ink:#15181C; --ink2:#373C43; --ink3:#474B51; --ink4:#4D5157;
+  --gold:#B48C3A; --goldtx:#74571A; --goldedge:#6E5418;
   --line-d:rgba(24,30,38,.34); --line-l:rgba(255,255,255,.9); --seam:rgba(24,30,38,.15);
   --caps:"Cinzel","Trajan Pro","Times New Roman",serif;
   --sans:"Hanken Grotesk",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
   --sys:-apple-system,system-ui,"SF Pro Text","Helvetica Neue",Arial,sans-serif; /* texts look like real iMessage */
-  --her:#DEDFE3; --him:#0A7CFF; --stamp:#8A8D93;
+  --her:#DEDFE3; --him:#0A7CFF; --stamp:#505359;
   --pad:24px;
   /* worn stone corners: small, and a touch uneven, the way old marble edges wear smooth. Chipped pieces stay chipped. */
   --r:8px 6px 9px 7px/7px 9px 6px 8px; --rs:6px 5px 7px 5px/5px 7px 5px 6px; --rl:11px 9px 12px 10px/10px 12px 9px 11px;
@@ -57,13 +82,13 @@ section{position:relative}
 
 /* carved words: one light from the upper left. A dark edge above and to the left, a white lip below and to the right.
    Plain text-shadow, so nothing is redrawn while you scroll. */
-.cut{display:inline-block;white-space:pre;color:#555A61;text-shadow:-.7px -1.2px .4px rgba(30,36,46,.62),1.2px 1.6px .3px #fff}
+.cut{display:inline-block;white-space:pre;color:#52575E;text-shadow:-.7px -1.2px .4px rgba(30,36,46,.62),1.2px 1.6px .3px #fff}
 .cut.l{text-shadow:-1px -1.6px .5px rgba(30,36,46,.64),1.5px 2px .4px #fff}
-.cut.s{text-shadow:-.5px -.9px .3px rgba(30,36,46,.58),.9px 1.2px .2px #fff}
+.cut.s{color:#4E5258;text-shadow:-.5px -.9px .3px rgba(30,36,46,.58),.9px 1.2px .2px #fff}
 .cut.w{color:#464B52;text-shadow:-1.2px -1.9px .6px rgba(20,26,34,.66),1.7px 2.3px .4px #fff}
-.cut.g{color:#A88335;text-shadow:-.7px -1.2px .4px rgba(74,52,10,.6),1.2px 1.6px .3px #fff}
+.cut.g{color:var(--goldtx);text-shadow:-.7px -1.2px .4px rgba(74,52,10,.6),1.2px 1.6px .3px #fff}
 .cut.g.l{text-shadow:-1px -1.6px .5px rgba(74,52,10,.62),1.5px 2px .4px #fff}
-.cut.g.s{text-shadow:-.5px -.9px .3px rgba(74,52,10,.55),.9px 1.2px .2px #fff}
+.cut.g.s{color:var(--goldtx);text-shadow:-.5px -.9px .3px rgba(74,52,10,.55),.9px 1.2px .2px #fff}
 .gw{position:relative;display:inline-block}
 .gw .g{position:absolute;left:0;top:0;opacity:0;transition:opacity 1.2s ease}
 .lit.on .gw .g{opacity:1}
@@ -174,17 +199,17 @@ h2,.big{font-size:clamp(27px,7.7vw,40px);text-wrap:balance}
 #story .sa .stamp{margin-top:22px}
 #story .sa .stamp+.her{margin-top:0}
 /* the drafts: he types each one, stops, and backspaces it away. Only then it shows above, faded and struck. Nothing is ever sent. */
-.drafts{margin-top:28px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-family:var(--sys);font-size:16.5px;letter-spacing:-.01em;color:var(--ink3)}
+.drafts{margin-top:28px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-family:var(--sys);font-size:16.5px;letter-spacing:-.01em;color:var(--ink)}
 .drafts .d{position:relative;opacity:0;white-space:pre;transition:opacity .6s ease}
 .drafts .d.on{opacity:1}
-.drafts .d.on:nth-child(1){opacity:.45}.drafts .d.on:nth-child(2){opacity:.6}.drafts .d.on:nth-child(3){opacity:.78}
+.drafts .d.on:nth-child(1){opacity:.68}.drafts .d.on:nth-child(2){opacity:.78}.drafts .d.on:nth-child(3){opacity:.9}
 .drafts .d::after{content:"";position:absolute;left:-3px;right:-3px;top:54%;height:1.3px;background:var(--ink2);transform:scaleX(0);transform-origin:left;transition:transform .4s cubic-bezier(.5,0,.2,1)}
 .drafts .d.x::after{transform:scaleX(1)}
 .field{align-self:stretch;display:flex;align-items:center;min-height:38px;margin-top:12px;padding:3px 4px 3px 14px;border-radius:19px;background:#fff;box-shadow:inset 0 0 0 1px #C4C7CD;
   font-family:var(--sys);font-size:17px;line-height:1.3;letter-spacing:-.012em;color:#000}
 .fin{flex:1;min-width:0;display:flex;align-items:center;white-space:pre;overflow:hidden}
 #typed{white-space:pre}
-.fin .fph{color:#B3B6BC;padding-left:1px}
+.fin .fph{color:#6E7177;padding-left:1px}
 .drafts.has .fph{display:none}
 .caret{flex:none;width:2px;height:21px;border-radius:1px;background:#0A7CFF;animation:blink 1.1s steps(1) infinite}
 .drafts.typing .caret{animation:none}
@@ -328,7 +353,7 @@ h2,.big{font-size:clamp(27px,7.7vw,40px);text-wrap:balance}
 .sysicon{display:grid;place-items:center;background:#E4E7EB;color:var(--ink2);box-shadow:0 0 0 .5px rgba(30,40,56,.3)}
 .sysicon svg{width:20px;height:20px}
 .notif .h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15px;line-height:1.25;font-weight:600;letter-spacing:-.012em;color:#000}
-.notif .h i{font-style:normal;font-weight:400;font-size:13px;letter-spacing:0;color:#80848B;white-space:nowrap}
+.notif .h i{font-style:normal;font-weight:400;font-size:13px;letter-spacing:0;color:#696D73;white-space:nowrap}
 .notif .h i::before{content:"";display:inline-block;width:6px;height:6px;margin-right:7px;vertical-align:1px;transform:rotate(45deg);background:var(--ink4);transition:background .8s}
 .notif.on .h i::before{background:var(--gold)}
 .notif div{flex:1;min-width:0}
@@ -434,7 +459,8 @@ h2,.big{font-size:clamp(27px,7.7vw,40px);text-wrap:balance}
 .frag{filter:drop-shadow(3px 6px 4px rgba(28,38,54,.4))}
 .panel{position:relative;aspect-ratio:4/5;overflow:hidden;background:#D9DDE2}
 .panel img{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;object-fit:cover;filter:saturate(.35) contrast(1.04)}
-.panel span{position:absolute;left:16px;top:13px;font-family:var(--caps);font-weight:700;font-size:15px;letter-spacing:.12em;color:rgba(21,24,28,.7)}
+.panel::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.42),rgba(255,255,255,0) 30%)} /* a little light behind the numeral, so it reads on any relief */
+.panel span{position:absolute;z-index:1;left:16px;top:13px;font-family:var(--caps);font-weight:700;font-size:15px;letter-spacing:.12em;color:rgba(21,24,28,.92)}
 .myth h3{font-family:var(--caps);font-weight:600;text-transform:uppercase;font-size:29px;line-height:1;letter-spacing:.05em;margin-top:22px;width:fit-content}
 .myth p{color:var(--ink2);font-size:15.5px;margin-top:9px}
 .myth .today{margin-top:13px;padding-top:12px;border-top:1px solid var(--line-d);box-shadow:inset 0 1px 0 var(--line-l);color:var(--ink);font-weight:600;font-size:16px;line-height:1.35}
@@ -577,7 +603,7 @@ footer nav a{color:var(--ink2);text-decoration:none;font-weight:600}
   .cover:hover{transform:translate3d(4px,0,0)}
   .cover.on,.cover.on:hover{transform:translate3d(12px,0,0)}
   .cover .n{grid-column:1;grid-row:1/3;align-self:center;font-size:26px}
-  .cover.on .n .cut{color:#A88335;text-shadow:-.7px -1.2px .4px rgba(74,52,10,.6),1.2px 1.6px .3px #fff}
+  .cover.on .n .cut{color:var(--goldtx);text-shadow:-.7px -1.2px .4px rgba(74,52,10,.6),1.2px 1.6px .3px #fff}
   .cover .st{grid-column:2;grid-row:1;margin:0;font-size:10px}
   .cover .q{grid-column:2;grid-row:2;justify-self:start;margin:5px 0 0 3px;padding:5px 11px 6px;font-size:14.5px;border-radius:14px}
   .cover .q.notice{justify-self:stretch;margin-left:0;padding:6px 10px 7px;border-radius:11px}
@@ -682,6 +708,130 @@ footer nav a{color:var(--ink2);text-decoration:none;font-weight:600}
 }
 .bl{display:inline-block;width:0;height:0}
 .gsheet .fine{display:block;text-align:center;padding:0}
+
+/* =====================================================================================================
+   NIGHT TEMPLE: the dark look. The same white marble after dark, lit low by one warm lamp from the upper left.
+   Everything below only swaps colours and stone pictures (img/night-*.webp). Sizes, places and motion are the light
+   page's own. Text greys stay neutral: the warmth is on the stone and the statue. Every word is checked at 5 to 1 or
+   better against the stone behind it, with the lamp at its brightest. The slabs themselves are drawn dark by the script
+   (see night() there).
+   ===================================================================================================== */
+html.night{color-scheme:dark;
+  --ink:#F1F2F4; --ink2:#D9DBDF; --ink3:#C4C7CB; --ink4:#B7BABF;
+  --gold:#CDA552; --goldtx:#DDB96A; --goldedge:#7C5E1C;
+  --line-d:rgba(0,0,0,.75); --line-l:rgba(255,236,210,.16); --seam:rgba(0,0,0,.4);
+  --her:#3B3B3D; --stamp:#B3B6BB;
+  --cut:#BEC1C6; --cutw:#CACDD2; --cutsh:rgba(0,0,0,.88); --cutlip:rgba(255,236,210,.36);
+  --chip:rgba(255,255,255,.075); --chipline:rgba(255,255,255,.2); --side:rgba(0,0,0,.7);
+  --field:#2E2D2C; --fieldline:rgba(255,255,255,.19); --cta:#ECEBE8; --ctaink:#1A1918;
+}
+html.night body{background-color:#5A5856;background-image:url(img/night-full.webp)}
+
+/* THE LAMP. One warm glow from the upper left, like a flame in a still room. It is one soft radial gradient on its own
+   layer, and only its transform and its opacity ever change, in two slow loops of different lengths (37 s and 23 s), so
+   the pattern takes about 14 minutes to come round again. Nothing is repainted, while scrolling or ever. Light mode has
+   no lamp. Reduced motion: it holds still. The far corner is left in the dark by a second, fixed gradient. */
+.lamp{display:none}
+html.night .lamp{display:block;z-index:0;overflow:hidden;pointer-events:none;
+  background:radial-gradient(130% 95% at 104% 100%,rgba(0,0,0,.42),rgba(0,0,0,.18) 46%,rgba(0,0,0,0) 76%)}
+html.night .lamp i{position:absolute;left:-12%;top:-10%;width:124%;height:120%;transform-origin:10% 12%;
+  background:radial-gradient(97% 65% at 9.7% 11.7%,rgba(255,196,128,.125),rgba(255,196,128,.04) 48%,rgba(255,196,128,0) 72%);
+  will-change:transform,opacity;animation:lampDrift 37s ease-in-out infinite,lampBreath 23s ease-in-out infinite}
+@keyframes lampDrift{0%,100%{transform:translate3d(-1.8%,-1.2%,0) scale(1)}34%{transform:translate3d(1.4%,.2%,0) scale(1.03)}67%{transform:translate3d(.1%,1.6%,0) scale(1.012)}}
+@keyframes lampBreath{0%,100%{opacity:.8}44%{opacity:1}71%{opacity:.87}}
+html.lamp-hi .lamp i{animation:none!important;opacity:1;transform:translate3d(1.5%,1.6%,0) scale(1.03)}
+html.lamp-lo .lamp i{animation:none!important;opacity:.8;transform:translate3d(-1.8%,-1.2%,0)}
+@media (prefers-reduced-motion:reduce){html.night .lamp i{animation:none;opacity:.9}}
+/* two lamps here. One is fixed to the screen and lies on the slabs, under the words. The first screen is pinned above
+   that one, so it has its own, and there the glow sits behind his statue. The case viewer has a third. */
+html.night .lamp.pg{position:fixed;inset:0;z-index:1}
+html.night .stage .lamp{position:absolute;inset:0;z-index:1;background:radial-gradient(120% 74% at 50% 30%,rgba(0,0,0,0) 40%,rgba(0,0,0,.4) 100%)}
+html.night .stage .lamp i{transform-origin:50% 33%;background:radial-gradient(54% 36% at 50% 33%,rgba(255,200,136,.15),rgba(255,200,136,.05) 52%,rgba(255,200,136,0) 80%)}
+html.night .viewer .lamp{position:absolute;inset:0}
+html.night .viewer.inline .lamp{display:none}
+
+/* carved words on dark stone. The cut face is pale (cut stone is rough, so it scatters light), the upper left rim throws a
+   black shadow, and the lower right lip catches one thin edge light. Still plain text-shadow, nothing live. The letters
+   stay a neutral silver grey: the warmth belongs to the stone and the statue, never to the words. */
+html.night .cut{color:var(--cut);text-shadow:-.7px -1.2px .4px var(--cutsh),1.1px 1.4px .3px var(--cutlip)}
+html.night .cut.l{text-shadow:-1px -1.6px .5px var(--cutsh),1.4px 1.8px .4px var(--cutlip)}
+html.night .cut.s{text-shadow:-.5px -.9px .3px var(--cutsh),.8px 1px .2px var(--cutlip)}
+html.night .cut.w{color:var(--cutw);text-shadow:-1.2px -1.9px .6px var(--cutsh),1.6px 2.1px .4px var(--cutlip)}
+/* gold stays flat: one colour, a dark rim, no glow and no light lip */
+html.night .cut.g,html.night .cut.g.l,html.night .cut.g.s{color:var(--goldtx);text-shadow:-.5px -.9px .3px rgba(0,0,0,.85)}
+html.night .mark::before{background-image:url(img/night-mark-m.webp)}
+html.night .who .mark::before,html.night .s-k .mark::before,html.night .vhead .mark::before{background-image:url(img/night-mark-s.webp)}
+html.night .gsheet .mark::before{background-image:url(img/night-mark-l.webp)}
+html.night .cr-d{fill:rgba(0,0,0,.9)} html.night .cr-l{fill:var(--line-l)} html.night .cr-g{fill:var(--gold)}
+html.night .bare{stroke:rgba(0,0,0,.9)} html.night .barel{stroke:var(--line-l)} html.night .hairc{stroke:rgba(0,0,0,.85)}
+html.night .station:not(.on){background:var(--field);box-shadow:inset 1px 1px 1.5px rgba(0,0,0,.8),1px 1px 0 var(--line-l)}
+html.night .btn{background:var(--cta);color:var(--ctaink);box-shadow:0 6px 14px -8px rgba(0,0,0,.9)}
+html.night .navlink{background:var(--chip);box-shadow:inset 0 0 0 1px var(--chipline)}
+/* his statue and the loose chips stay white marble, lit a little warm. The statue's warmth is set by the script, on the same one filter the light page uses. */
+html.night .floor{background:radial-gradient(closest-side,rgba(0,0,0,.75),rgba(0,0,0,.32) 55%,rgba(0,0,0,0))}
+html.night .chip{filter:sepia(.2) brightness(.86) drop-shadow(3px 5px 3px rgba(0,0,0,.7))}
+html.night .smk{opacity:calc(var(--o,.5)*.42)}
+html.night .smk img[src$="smoke-g.webp"]{content:url(img/smoke-w.webp)}
+/* texts: the same real iMessage things, as a phone shows them at night. His blue bubble is untouched. */
+html.night .her span,html.night .cover .q span{color:#fff}
+html.night .her span::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20'%3E%3Cpath fill='%233B3B3D' d='M5 0V11C5 15.6 2.8 18.8 0 20C3.6 20.3 7.2 19.4 9.6 17.6C11.4 19 13.8 20 17.5 20H24V0Z'/%3E%3C/svg%3E")}
+html.night .cover .q:not(.notice)::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20'%3E%3Cpath fill='%233B3B3D' d='M5 0V11C5 15.6 2.8 18.8 0 20C3.6 20.3 7.2 19.4 9.6 17.6C11.4 19 13.8 20 17.5 20H24V0Z'/%3E%3C/svg%3E")}
+html.night .dots i{background:#9A9AA0}
+html.night .field{background:#161616;box-shadow:inset 0 0 0 1px #4A4A4E;color:#fff}
+html.night .fin .fph{color:#9C9CA3}
+html.night .snd{background:#444447;color:#161616}
+html.night .move{background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px var(--chipline),2px 3px 0 -1px var(--side),0 12px 20px -14px rgba(0,0,0,.9)}
+html.night .box{background:var(--field);box-shadow:inset 0 0 0 1px var(--fieldline),2px 3px 0 0 var(--side),0 14px 24px -16px rgba(0,0,0,.9)}
+html.night .send:not(.on){background:var(--cta);color:var(--ctaink)}
+html.night .cover .q.notice{background:rgba(58,58,60,.95);box-shadow:0 0 0 .5px rgba(255,255,255,.16),0 8px 12px -9px rgba(0,0,0,.9)}
+html.night .cover .q svg{color:#A8A8AE}
+/* the case viewer */
+html.night .viewer:not(.inline){background:#282828 url(img/night-calm.webp) 28% 16%/1150px auto}
+html.night .viewer::before{background:none}
+html.night .vbars i:not(.done){background:rgba(255,255,255,.17);box-shadow:0 1px 0 rgba(0,0,0,.5)}
+html.night .vthread{background:rgba(0,0,0,.5);box-shadow:1px 1px 0 var(--line-l)}
+html.night .vthread i{background:var(--gold);box-shadow:0 0 0 .5px rgba(0,0,0,.6)}
+html.night .copy{background:var(--cta);color:var(--ctaink)}
+html.night .copy.done{background:#B6B8BC}
+html.night .notif{background:rgba(54,54,56,.95);box-shadow:0 0 0 .5px rgba(255,255,255,.14),0 14px 24px -16px rgba(0,0,0,.9);color:#fff}
+html.night .notif .h,html.night .notif p{color:#fff}
+html.night .notif .h i{color:#ABABB1}
+html.night .sysicon{background:#4C4C4F;box-shadow:0 0 0 .5px rgba(255,255,255,.2)}
+html.night .s-links button{text-decoration-color:rgba(255,255,255,.36)}
+html.night .vnav button{background:var(--chip);box-shadow:inset 0 0 0 1px var(--chipline)}
+html.night .vnav button:hover{background:rgba(255,255,255,.16)}
+html.night .vfull{background:radial-gradient(120% 78% at 0% 4%,rgba(255,196,128,.11),rgba(255,196,128,.036) 48%,rgba(255,196,128,0) 72%),#282828 url(img/night-calm.webp) 60% 40%/1150px auto}
+html.night .vfull::before{background:none}
+/* the sign-up sheet */
+html.night .gscrim{background:rgba(0,0,0,.6)}
+html.night .gsheet{background:radial-gradient(120% 78% at 0% 4%,rgba(255,196,128,.11),rgba(255,196,128,.036) 48%,rgba(255,196,128,0) 72%),#2A2A2A url(img/night-calm.webp) 70% 12%/1100px auto;box-shadow:inset 0 1px 0 rgba(255,236,210,.24),0 0 0 1px rgba(255,255,255,.1),0 -30px 60px -30px rgba(0,0,0,.9)}
+html.night .grab{background:rgba(255,255,255,.28)}
+html.night .gbtn:not(.dark){background:var(--chip);box-shadow:inset 0 0 0 1px var(--chipline)}
+html.night .gbtn.dark{background:var(--cta);color:var(--ctaink);box-shadow:none}
+html.night .gnote{background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.17)}
+/* diagrams: the cut lines are pale on dark stone, with their shadow under them */
+html.night .dia .hd{stroke:rgba(0,0,0,.75)}
+html.night .dia .hl{stroke:var(--line-l)}
+html.night .dia:not(.on) .gem{fill:#3A3938;stroke:rgba(0,0,0,.85)}
+html.night .dia .ring{fill:#2B2A29}
+html.night #diaDelta .br{stroke:#AEB1B6}
+html.night #diaDelta .brl{stroke:rgba(0,0,0,.85)}
+html.night #diaCols .c .fl{stroke:rgba(255,255,255,.28)}
+html.night #diaCols.on .c.true .fl{stroke:rgba(255,255,255,.5)}
+/* the old stories: the reliefs are lit low and warm by one flat layer over each picture (the number sits above it) */
+html.night .frag{filter:drop-shadow(3px 6px 4px rgba(0,0,0,.8))}
+html.night .panel{background:#2A2A2A}
+html.night .panel::after{background:linear-gradient(135deg,rgba(0,0,0,.74),rgba(0,0,0,0) 32%),rgba(30,20,8,.3)}
+html.night .panel span{color:var(--ink)}
+html.night .pager .bar{background:rgba(255,255,255,.17);box-shadow:0 1px 0 rgba(0,0,0,.5)}
+html.night .hand{content:url(img/night-hand.webp)}
+html.night .hand-shadow{opacity:.9}
+@media (min-width:1024px){
+  html.night .stage .lamp{background:radial-gradient(86% 108% at 66% 42%,rgba(0,0,0,0) 36%,rgba(0,0,0,.4) 100%)}
+  html.night .stage .lamp i{transform-origin:61% 38%;background:radial-gradient(35.500% 55% at 61.300% 38.300%,rgba(255,200,136,.15),rgba(255,200,136,.05) 52%,rgba(255,200,136,0) 80%)}
+  html.night .cover.on .n .cut{color:var(--goldtx);text-shadow:-.5px -.9px .3px rgba(0,0,0,.85)}
+  html.night .viewer.inline .vfull{background:radial-gradient(120% 78% at 0% 4%,rgba(255,196,128,.11),rgba(255,196,128,.036) 48%,rgba(255,196,128,0) 72%),#2B2B2B url(img/night-calm.webp) 60% 40%/1500px auto}
+}
 </style>
 <script>if(/(^|\.)textkairos\.com$/.test(location.hostname)){!function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length\&\&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a\&\&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures getActiveMatchingSurveys getSurveys onSessionId".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);posthog.init("phc_oUSHgiFA9wBfmMAW8VaNhEy2wrj4bm43UYheQ5kn8HZW",{api_host:"https://us.i.posthog.com",person_profiles:"identified_only",mask_all_text:false,mask_all_element_attributes:false,disable_session_recording:true})}</script>
 </head>
@@ -694,6 +844,7 @@ footer nav a{color:var(--ink2);text-decoration:none;font-weight:600}
 </svg>
 
 <div id="page">
+  <div class="lamp pg" aria-hidden="true"><i></i></div>
   <svg id="vein" aria-hidden="true"><defs><clipPath id="slabClip"></clipPath></defs><g id="veinG" clip-path="url(#slabClip)"></g></svg>
   <div id="stations"></div>
 
@@ -702,6 +853,7 @@ footer nav a{color:var(--ink2);text-decoration:none;font-weight:600}
     <div class="stage" id="stage">
       <svg class="ruin" id="ruinTop" aria-hidden="true"></svg>
       <svg class="svein" aria-hidden="true"><defs><clipPath id="topClip"></clipPath></defs><g id="veinTopG" clip-path="url(#topClip)"></g></svg>
+      <div class="lamp" aria-hidden="true"><i></i></div>
       <div class="nav"><div class="col">
         <a class="mark" id="navMark" href="#top" aria-label="Kairos"><svg><use href="#mark"/></svg></a>
         <a class="navlink" href="#cases">Case files</a>
@@ -1107,6 +1259,7 @@ footer nav a{color:var(--ink2);text-decoration:none;font-weight:600}
 
 <!-- the case viewer -->
 <div class="viewer" id="viewer" role="dialog" aria-label="Case file" aria-hidden="true">
+  <div class="lamp" aria-hidden="true"><i></i></div>
   <div class="vin">
     <div class="vbars" id="vbars"></div>
     <div class="vhead">
@@ -1240,25 +1393,26 @@ var E={amp:2.8,bite:.16,depth:10,wave:3.4}, EB={amp:3.2,bite:.24,depth:12,wave:3
 
 /* ---------- one piece of marble: shadow, broken side faces, polished top, chipped rim ---------- */
 var uid=0, TS=1200;
-function tiles(bb,o,ts){ /* the marble picture, laid edge to edge and flipped every other time so no seam shows */
+function night(){return document.documentElement.classList.contains('night')} /* the dark look: same shapes, dark stone, a warm lit rim */
+function tiles(bb,o,ts,src){ /* the marble picture, laid edge to edge and flipped every other time so no seam shows */
   var s='',i0=Math.floor((bb[0]-o[0])/ts),i1=Math.floor((bb[2]-o[0])/ts),j0=Math.floor((bb[1]-o[1])/ts),j1=Math.floor((bb[3]-o[1])/ts),i,j;
   for(j=j0;j<=j1;j++)for(i=i0;i<=i1;i++){
     var fx=i&1,fy=j&1,x=o[0]+i*ts,y=o[1]+j*ts;
-    s+='<image href="img/marble2.jpg" width="'+(ts+1)+'" height="'+(ts+1)+'" preserveAspectRatio="none" transform="translate('+f1(fx?x+ts:x)+' '+f1(fy?y+ts:y)+') scale('+(fx?-1:1)+' '+(fy?-1:1)+')"/>';
+    s+='<image href="'+(src||(night()?'img/night-calm.webp':'img/marble2.jpg'))+'" width="'+(ts+1)+'" height="'+(ts+1)+'" preserveAspectRatio="none" transform="translate('+f1(fx?x+ts:x)+' '+f1(fy?y+ts:y)+') scale('+(fx?-1:1)+' '+(fy?-1:1)+')"/>';
   }
   return s;
 }
 function piece(p,o){
-  o=o||{};var id='pc'+(++uid), d=o.d||[2.5,7], rnd=RS(o.seed||uid*31), n=p.length, i, str=pstr(p);
+  o=o||{};var id='pc'+(++uid), d=o.d||[2.5,7], rnd=RS(o.seed||uid*31), n=p.length, i, str=pstr(p), nt=night();
   var img=o.img||[0,0], ts=o.ts||TS, lift=o.lift==null?.06:o.lift, bb=[1e9,1e9,-1e9,-1e9];
   for(i=0;i<n;i++){bb[0]=Math.min(bb[0],p[i][0]);bb[1]=Math.min(bb[1],p[i][1]);bb[2]=Math.max(bb[2],p[i][0]);bb[3]=Math.max(bb[3],p[i][1])}
   var shadow=shadowMark(p,str,d[0]+(o.small?1:3),d[1]+(o.small?2:6),o.sh==null?.34:o.sh,o.small?2.2:6);
-  var sides='<polygon points="'+pstr(p,d)+'" fill="#B9BEC6"/>', hi='', lo='', chips='';
+  var sides='<polygon points="'+pstr(p,d)+'" fill="'+(nt?'#0A0A09':'#B9BEC6')+'"/>', hi='', lo='', chips='';
   for(i=0;i<n;i++){
     var a=p[i],b=p[(i+1)%n],ex=b[0]-a[0],ey=b[1]-a[1],L=Math.hypot(ex,ey)||1,ox=ey/L,oy=-ex/L;
     var seg='M'+f1(a[0])+' '+f1(a[1])+'L'+f1(b[0])+' '+f1(b[1]);
     if(ox*d[0]+oy*d[1]>0){
-      var t=Math.round(176+24*ox+(rnd()-.5)*40), c='rgb('+(t-5)+','+t+','+(t+7)+')';
+      var rv=rnd(), t=Math.round(nt?15+7*ox+(rv-.5)*8:176+24*ox+(rv-.5)*40), c=nt?'rgb('+(t+1)+','+t+','+(t-1)+')':'rgb('+(t-5)+','+t+','+(t+7)+')';
       sides+='<polygon points="'+pstr([a,b])+' '+pstr([b,a],d)+'" fill="'+c+'" stroke="'+c+'" stroke-width=".6"/>';
       lo+=seg;
     }else hi+=seg;
@@ -1270,13 +1424,14 @@ function piece(p,o){
     if(l1>26||l2>26||l1<3||l2<3)continue;
     var ix=-(q1[1]-q0[1])/l1-(q2[1]-q1[1])/l2, iy=(q1[0]-q0[0])/l1+(q2[0]-q1[0])/l2, il=Math.hypot(ix,iy)||1, r=3+rnd()*5.5;
     var q=[q1[0]+ix/il*r,q1[1]+iy/il*r], lit=(ix+iy)/il>0;
-    chips+='<polygon points="'+pstr([q0,q1,q2,q])+'" fill="'+(lit?'rgba(255,255,255,.8)':'rgba(138,150,168,'+(.2+rnd()*.26).toFixed(2)+')')+'"/>'+
-      '<path d="M'+f1(q0[0])+' '+f1(q0[1])+'L'+f1(q[0])+' '+f1(q[1])+'L'+f1(q2[0])+' '+f1(q2[1])+'" fill="none" stroke="rgba(96,108,126,'+(lit?.42:.3)+')" stroke-width=".6"/>';
+    chips+='<polygon points="'+pstr([q0,q1,q2,q])+'" fill="'+(lit?(nt?'rgba(255,236,210,.07)':'rgba(255,255,255,.8)'):(nt?'rgba(0,0,0,':'rgba(138,150,168,')+(.2+rnd()*.26).toFixed(2)+')')+'"/>'+
+      '<path d="M'+f1(q0[0])+' '+f1(q0[1])+'L'+f1(q[0])+' '+f1(q[1])+'L'+f1(q2[0])+' '+f1(q2[1])+'" fill="none" stroke="'+(nt?'rgba(0,0,0,'+(lit?.5:.4):'rgba(96,108,126,'+(lit?.42:.3))+')" stroke-width=".6"/>';
   }
   var top='<clipPath id="'+id+'"><polygon points="'+str+'"/></clipPath><g clip-path="url(#'+id+')">'+tiles(bb,img,ts)+
-    '<rect x="'+f1(bb[0]-4)+'" y="'+f1(bb[1]-4)+'" width="'+f1(bb[2]-bb[0]+8)+'" height="'+f1(bb[3]-bb[1]+8)+'" fill="#fff" opacity="'+lift+'"/>'+chips+(o.inside||'')+'</g>'+
-    '<path d="'+lo+'" fill="none" stroke="rgba(84,96,114,.4)" stroke-width=".8" stroke-linejoin="round"/>'+
-    '<path d="'+hi+'" fill="none" stroke="#fff" stroke-width="1.1" stroke-linejoin="round" opacity=".95"/>';
+    '<rect x="'+f1(bb[0]-4)+'" y="'+f1(bb[1]-4)+'" width="'+f1(bb[2]-bb[0]+8)+'" height="'+f1(bb[3]-bb[1]+8)+'" fill="#fff" opacity="'+(nt?f1(lift*2.8)/10:lift)+'"/>'+chips+(o.inside||'')+'</g>'+
+    '<path d="'+lo+'" fill="none" stroke="'+(nt?'rgba(0,0,0,.8)':'rgba(84,96,114,.4)')+'" stroke-width=".8" stroke-linejoin="round"/>'+
+    (nt?'<path d="'+hi+'" fill="none" stroke="#FFE2B8" stroke-width="1" stroke-linejoin="round" opacity=".34"/>'
+       :'<path d="'+hi+'" fill="none" stroke="#fff" stroke-width="1.1" stroke-linejoin="round" opacity=".95"/>');
   return {shadow:shadow,body:sides+top,poly:'<polygon points="'+str+'"/>',all:shadow+sides+top};
 }
 /* the soft shadow under a piece of stone. A live blur on a slab this big is the most costly thing a phone can be asked to
@@ -1284,8 +1439,8 @@ function piece(p,o){
 var SHS={}, SHC={}, SHUSED={};
 function hash(t){var h=5381;for(var i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return (h>>>0).toString(36)}
 function shadowMark(pts,str,dx,dy,a,sig){
-  var key=hash(str)+'_'+f1(dx)+'_'+f1(dy)+'_'+a+'_'+sig;
-  SHS[key]={pts:pts,dx:dx,dy:dy,a:a,s:sig};
+  var nt=night(), key=hash(str)+'_'+f1(dx)+'_'+f1(dy)+'_'+a+'_'+sig+(nt?'_n':'');
+  SHS[key]={pts:pts,dx:dx,dy:dy,a:a,s:sig,n:nt};
   return '<g class="shd" data-k="'+key+'"></g>';
 }
 function shadowPic(key){ /* blur the shape once, on a canvas at half size (a blur this soft loses nothing), and keep the picture */
@@ -1297,7 +1452,7 @@ function shadowPic(key){ /* blur the shape once, on a canvas at half size (a blu
   if(w<1||h<1||w*h>8e6)return e;
   /* the shape is drawn in the left half and only its shadow, moved one half over, is kept */
   var c=document.createElement('canvas');c.width=w*2;c.height=h;
-  var g=c.getContext('2d');g.shadowColor='rgba(30,40,58,'+s.a+')';g.shadowBlur=s.s*2*k;g.shadowOffsetX=w;g.shadowOffsetY=0;g.fillStyle='#000';
+  var g=c.getContext('2d');g.shadowColor=s.n?'rgba(0,0,0,'+Math.min(1,s.a*2.2)+')':'rgba(30,40,58,'+s.a+')';g.shadowBlur=s.s*2*k;g.shadowOffsetX=w;g.shadowOffsetY=0;g.fillStyle='#000';
   g.beginPath();for(i=0;i<P.length;i++){var px=(P[i][0]+s.dx-x0)*k,py=(P[i][1]+s.dy-y0)*k;if(i)g.lineTo(px,py);else g.moveTo(px,py)}g.closePath();g.fill();
   var o=document.createElement('canvas');o.width=w;o.height=h;o.getContext('2d').drawImage(c,w,0,w,h,0,0,w,h);c.width=c.height=0;
   var done=function(u){e.url=u;e.wait.forEach(function(im){im.setAttribute('href',u)});e.wait=[];o.width=o.height=0};
@@ -1324,11 +1479,12 @@ function frag(cx,cy,r,seed){
   return outline(cs,cs.map(function(){return {amp:.8,bite:.05,depth:3,wave:.7,step:.4}}),rnd);
 }
 function crumbs(list,seed){
-  var rnd=RS(seed),s='';
+  var rnd=RS(seed),s='',nt=night();
   list.forEach(function(c){
     var k=3+Math.floor(rnd()*2),p=[],a0=rnd()*6.28,i,r=c[2]||2.2;
     for(i=0;i<k;i++){var an=a0+i/k*6.283+(rnd()-.5)*.9;p.push([c[0]+Math.cos(an)*r*(.7+rnd()*.6),c[1]+Math.sin(an)*r*(.6+rnd()*.5)])}
-    s+='<polygon points="'+pstr(p,[1.1,1.8])+'" fill="rgba(30,40,58,.3)"/><polygon points="'+pstr(p)+'" fill="#F3F5F7" stroke="rgba(110,122,140,.55)" stroke-width=".4"/>';
+    s+=nt?'<polygon points="'+pstr(p,[1.1,1.8])+'" fill="rgba(0,0,0,.6)"/><polygon points="'+pstr(p)+'" fill="#4C4A48" stroke="rgba(0,0,0,.7)" stroke-width=".4"/>'
+         :'<polygon points="'+pstr(p,[1.1,1.8])+'" fill="rgba(30,40,58,.3)"/><polygon points="'+pstr(p)+'" fill="#F3F5F7" stroke="rgba(110,122,140,.55)" stroke-width=".4"/>';
   });
   return s;
 }
@@ -1354,7 +1510,8 @@ function ribbon(pts,w0,seed,taper){
 }
 function hair(x,y,deg,len,seed){
   var a=deg*Math.PI/180, s=ribbon(crackPts([[x,y],[x+Math.cos(a)*len*.55,y+Math.sin(a)*len*.55,1.6],[x+Math.cos(a+.25)*len,y+Math.sin(a+.25)*len,1.4]],seed,1.5),1.5,seed,1);
-  return '<polygon points="'+s+'" transform="translate(.6 .8)" fill="#fff"/><polygon points="'+s+'" fill="rgba(50,58,70,.6)"/>';
+  return night()?'<polygon points="'+s+'" transform="translate(.6 .8)" fill="rgba(255,236,210,.2)"/><polygon points="'+s+'" fill="rgba(0,0,0,.85)"/>'
+    :'<polygon points="'+s+'" transform="translate(.6 .8)" fill="#fff"/><polygon points="'+s+'" fill="rgba(50,58,70,.6)"/>';
 }
 function ruinSvg(el,id){
   var s=null,c=el.firstElementChild;
@@ -1694,11 +1851,19 @@ function nearest(i){
 function drawStatue(){
   var W=cv.width,H=cv.height, im=N?nearest(Math.round(cur)):null;
   ctx.clearRect(0,0,W,H);
-  if(im){ctx.drawImage(im,0,0,W,H);return}
+  if(im){ctx.drawImage(im,0,0,W,H);footFade(W,H);return}
   if(!still.complete||!still.naturalWidth)return;
   /* placeholder: the finished bust, easing a little closer as you scroll */
   var z=1+.07*prog, w=W*z, h=H*z;
   ctx.drawImage(still,(W-w)/2,(H-h)*.42,w,h);
+}
+var footG=null, footH=0;
+/* on a phone the statue's picture ends right where the words under it begin. Its last few percent fade out (drawn into
+   the canvas, nothing live), so a falling piece of stone never passes behind the first line of words. */
+function footFade(W,H){
+  if(mqWide.matches)return;
+  if(footH!==H){footH=H;footG=ctx.createLinearGradient(0,H*.9,0,H*.968);footG.addColorStop(0,'rgba(0,0,0,0)');footG.addColorStop(1,'#000')}
+  ctx.globalCompositeOperation='destination-out';ctx.fillStyle=footG;ctx.fillRect(0,H*.9,W,H*.1+1);ctx.globalCompositeOperation='source-over';
 }
 function statueTick(){
   sRaf=0;
@@ -1719,7 +1884,8 @@ function stageUpdate(){
   litWorks.classList.toggle('on',prog>=.53);cueMoment.classList.toggle('on',prog>=.95);
   /* the rough block is cooled to match the page; the colour comes back before the gold veins show on the bust */
   var sat=prog<.78?.35:prog>.86?1:.35+.65*(prog-.78)/.08, fk=clamp((prog-.1)/.22,0,1);
-  if(sat!==lastSat){lastSat=sat;bustEl.style.filter='saturate('+sat.toFixed(2)+') brightness(1.02) contrast(1.03)'}
+  /* dark look: the same cooling, then the statue is lit a little warm and a little lower (the lamp) */
+  if(sat!==lastSat){lastSat=sat;bustEl.style.filter='saturate('+sat.toFixed(2)+')'+(night()?' sepia(.2) brightness(.9) contrast(1.08)':' brightness(1.02) contrast(1.03)')}
   if(fk!==lastFk){lastFk=fk;floorEl.style.transform='translate3d('+(-4*fk).toFixed(1)+'%,'+(-fk*118).toFixed(1)+'%,0) scale('+(1-.56*fk).toFixed(3)+','+(1-.3*fk).toFixed(3)+')'}
   tgt=N?prog*(N-1):prog*100;
   if(!sRaf)sRaf=requestAnimationFrame(statueTick);
@@ -2303,6 +2469,7 @@ function schedule(){clearTimeout(rb);rb=setTimeout(function(){rebuild(false)},12
 build();Tc=V.main.trig[0];geoMeasure();frame();
 lastW=page.clientWidth;lastH=page.scrollHeight;
 window.addEventListener('resize',function(){geoMeasure();kick();schedule()});
+window.addEventListener('kairos-look',function(){lastSat=-1;rebuild(true);drawStatue()}); /* light to dark or back: the same stones and the same statue, drawn again */
 window.addEventListener('load',function(){rebuild(true)});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){rebuild(true)});
 if('ResizeObserver' in window)new ResizeObserver(schedule).observe(page);

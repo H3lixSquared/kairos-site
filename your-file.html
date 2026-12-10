@@ -11,17 +11,42 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="img/marble2.jpg">
 <link rel="preload" as="image" href="img/statue/f_000.webp">
+<script>
+/* APPEARANCE: Light, Dark or Auto. This runs before anything is drawn, so a dark screen never flashes white.
+   The choice is one saved word shared by all three pages: localStorage "kairos.appearance" = light, dark or auto.
+   Auto (the default) follows the phone or Mac setting. The whole dark look hangs off one class on <html>: "night".
+   For stills only (never saved): ?look=dark or ?look=light in the address picks the look, and ?lamp=hi or ?lamp=lo
+   holds the lamp at its brightest or its dimmest. */
+(function(){
+  var d=document.documentElement,K='kairos.appearance',mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
+  var q=/[?&]look=(light|dark)\b/.exec(location.search),lm=/[?&]lamp=(hi|lo)\b/.exec(location.search);
+  if(lm)d.classList.add('lamp-'+lm[1]);
+  function choice(){var v=null;try{v=localStorage.getItem(K)}catch(e){}return v==='light'||v==='dark'?v:'auto'}
+  function apply(){
+    var c=q?q[1]:choice(),dark=c==='dark'||(c==='auto'&&!!(mq&&mq.matches)),was=d.classList.contains('night');
+    d.classList.toggle('night',dark);
+    var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',dark?'#1E1D1C':'#EEF0F3');
+    if(was!==dark){try{window.dispatchEvent(new Event('kairos-look'))}catch(e){}}
+  }
+  window.KairosLook={get:choice,set:function(v){try{localStorage.setItem(K,v==='light'||v==='dark'?v:'auto')}catch(e){}q=null;apply()},dark:function(){return d.classList.contains('night')}};
+  apply();
+  if(mq){if(mq.addEventListener)mq.addEventListener('change',apply);else if(mq.addListener)mq.addListener(apply)}
+  window.addEventListener('storage',function(e){if(e.key===K||e.key===null)apply()});
+  window.addEventListener('pageshow',function(e){if(e.persisted)apply()});
+  var l=document.createElement('link');l.rel='preload';l.as='image';l.href=dark0()?'img/night-calm.webp':'img/marble2.jpg';document.head.appendChild(l);
+  function dark0(){return d.classList.contains('night')}
+})();
+</script>
 <style>
 /* THE LOOK: the same crumbled white Greek marble as the Kairos page and the chat. One big thing only: HIS statue, a block
    that chips away as Kairos learns him. Everything under it is light: carved capitals, thin cut lines, small stone tags.
    No cards. Gold is flat and rare: the veins in his statue (his wins), the crack that fills as it learns his voice, and
    a tiny diamond on anything it learned from him. Only transform and opacity ever move. */
 :root{
-  --ink:#15181C; --ink2:#373C43; --ink3:#5A6068; --ink4:#868C94;
+  --ink:#15181C; --ink2:#373C43; --ink3:#474B51; --ink4:#4D5157;
   --hall:#F1F3F5; --line:rgba(24,30,38,.15); --line-d:rgba(24,30,38,.3); --line-l:rgba(255,255,255,.92);
-  --gold:#B48C3A; --goldtx:#84651F; --goldedge:#6E5418;
+  --gold:#B48C3A; --goldtx:#74571A; --goldedge:#6E5418;
   --caps:"Cinzel","Trajan Pro","Times New Roman",serif;
   --sans:"Hanken Grotesk",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
   --safe-b:env(safe-area-inset-bottom,0px);
@@ -45,9 +70,9 @@ ul{list-style:none}
 .bg i:nth-child(even){transform:scaleY(-1)}
 
 /* carved words: one light from the upper left. A dark edge above and to the left, a white lip below and to the right. */
-.cut{display:inline-block;white-space:pre;color:#555A61;text-shadow:-.7px -1.2px .4px rgba(30,36,46,.62),1.2px 1.6px .3px #fff}
+.cut{display:inline-block;white-space:pre;color:#52575E;text-shadow:-.7px -1.2px .4px rgba(30,36,46,.62),1.2px 1.6px .3px #fff}
 .cut.l{text-shadow:-1px -1.6px .5px rgba(30,36,46,.64),1.5px 2px .4px #fff}
-.cut.s{text-shadow:-.5px -.9px .3px rgba(30,36,46,.58),.9px 1.2px .2px #fff}
+.cut.s{color:#4E5258;text-shadow:-.5px -.9px .3px rgba(30,36,46,.58),.9px 1.2px .2px #fff}
 .rule{display:block;height:0;border-top:1px solid var(--line-d);border-bottom:1px solid var(--line-l)}
 .mark{position:relative;display:block;flex:none;width:24px;height:24px}
 .mark::before{content:"";position:absolute;inset:-14%;background:url(img/mark-s.webp) center/100% 100% no-repeat}
@@ -171,7 +196,7 @@ html{scroll-padding-top:66px} /* a #s-style jump lands below the sticky bar */
 .ph{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 9px;min-height:20px;padding-right:58px}
 .ppl li.asking .ph{padding-right:128px}
 .ph b{font-size:16px;font-weight:600;letter-spacing:-.006em}
-.ph span{font-size:12.5px;font-weight:600;color:var(--ink3)}
+.ph span{font-size:12.5px;font-weight:600;color:var(--ink2)}
 .pk{display:grid;grid-template-columns:42px 1fr;align-items:baseline;margin-top:3px;font-size:14.5px;line-height:1.38;color:var(--ink2)}
 .pk .lab{font-size:10px}
 .pk.nx{color:var(--ink);font-weight:500}
@@ -256,12 +281,88 @@ html{scroll-padding-top:66px} /* a #s-style jump lands below the sticky bar */
   .fillc,.filli,.peg,#gv,.ppl li{transition:none}
   .skip{display:none}
 }
+
+/* =====================================================================================================
+   NIGHT TEMPLE: the dark look. The same white marble after dark, lit low by one warm lamp from the upper left.
+   Everything below only swaps colours and stone pictures (img/night-*.webp). Sizes, places and motion are the light
+   page's own. Text greys stay neutral. Every word is checked at 5 to 1 or better against the stone behind it, with
+   the lamp at its brightest.
+   ===================================================================================================== */
+html.night{color-scheme:dark;
+  --ink:#F1F2F4; --ink2:#D9DBDF; --ink3:#C4C7CB; --ink4:#B7BABF;
+  --hall:#282828; --line:rgba(255,255,255,.14); --line-d:rgba(0,0,0,.75); --line-l:rgba(255,236,210,.16);
+  --gold:#CDA552; --goldtx:#DDB96A; --goldedge:#7C5E1C;
+  --cut:#BEC1C6; --cutw:#CACDD2; --cutsh:rgba(0,0,0,.88); --cutlip:rgba(255,236,210,.36);
+  --chip:rgba(255,255,255,.075); --chipline:rgba(255,255,255,.2); --side:rgba(0,0,0,.7);
+  --cta:#ECEBE8; --ctaink:#1A1918; --veil:40,40,40;
+}
+html.night .bg{opacity:1}
+html.night .bg i{background-image:url(img/night-calm.webp)}
+/* the darker veins keep their full depth only behind his statue. Behind words they are pressed out. */
+html.night .bg::after{content:"";position:absolute;left:0;right:0;top:0;height:420px;background:url(img/night-full.webp) -120px 0/1200px 1200px;
+  -webkit-mask-image:linear-gradient(#000 0,#000 225px,rgba(0,0,0,0) 385px);mask-image:linear-gradient(#000 0,#000 225px,rgba(0,0,0,0) 385px)}
+
+/* THE LAMP. One warm glow from the upper left, like a flame in a still room. It is one soft radial gradient on its own
+   layer, and only its transform and its opacity ever change, in two slow loops of different lengths (37 s and 23 s), so
+   the pattern takes about 14 minutes to come round again. Nothing is repainted, while scrolling or ever. Light mode has
+   no lamp. Reduced motion: it holds still. The far corner is left in the dark by a second, fixed gradient. */
+.lamp{display:none}
+html.night .lamp{display:block;z-index:0;overflow:hidden;pointer-events:none;
+  background:radial-gradient(130% 95% at 104% 100%,rgba(0,0,0,.42),rgba(0,0,0,.18) 46%,rgba(0,0,0,0) 76%)}
+html.night .lamp i{position:absolute;left:-12%;top:-10%;width:124%;height:120%;transform-origin:10% 12%;
+  background:radial-gradient(97% 65% at 9.7% 11.7%,rgba(255,196,128,.125),rgba(255,196,128,.04) 48%,rgba(255,196,128,0) 72%);
+  will-change:transform,opacity;animation:lampDrift 37s ease-in-out infinite,lampBreath 23s ease-in-out infinite}
+@keyframes lampDrift{0%,100%{transform:translate3d(-1.8%,-1.2%,0) scale(1)}34%{transform:translate3d(1.4%,.2%,0) scale(1.03)}67%{transform:translate3d(.1%,1.6%,0) scale(1.012)}}
+@keyframes lampBreath{0%,100%{opacity:.8}44%{opacity:1}71%{opacity:.87}}
+html.lamp-hi .lamp i{animation:none!important;opacity:1;transform:translate3d(1.5%,1.6%,0) scale(1.03)}
+html.lamp-lo .lamp i{animation:none!important;opacity:.8;transform:translate3d(-1.8%,-1.2%,0)}
+@media (prefers-reduced-motion:reduce){html.night .lamp i{animation:none;opacity:.9}}
+html.night .lamp{position:fixed;inset:0}
+
+/* carved words on dark stone. The cut face is pale (cut stone is rough, so it scatters light), the upper left rim throws a
+   black shadow, and the lower right lip catches one thin edge light. Still plain text-shadow, nothing live. The letters
+   stay a neutral silver grey: the warmth belongs to the stone and the statue, never to the words. */
+html.night .cut{color:var(--cut);text-shadow:-.7px -1.2px .4px var(--cutsh),1.1px 1.4px .3px var(--cutlip)}
+html.night .cut.l{text-shadow:-1px -1.6px .5px var(--cutsh),1.4px 1.8px .4px var(--cutlip)}
+html.night .cut.s{text-shadow:-.5px -.9px .3px var(--cutsh),.8px 1px .2px var(--cutlip)}
+html.night .cut.w{color:var(--cutw);text-shadow:-1.2px -1.9px .6px var(--cutsh),1.6px 2.1px .4px var(--cutlip)}
+/* gold stays flat: one colour, a dark rim, no glow and no light lip */
+html.night .cut.g,html.night .cut.g.l,html.night .cut.g.s{color:var(--goldtx);text-shadow:-.5px -.9px .3px rgba(0,0,0,.85)}
+html.night .mark::before{background-image:url(img/night-mark-m.webp)}
+html.night .mark::before{background-image:url(img/night-mark-s.webp)}
+/* the top bar hides the words that scroll under it. So the lamp does not stop at its edge, the bar carries its own
+   still copy of the glow, faded out with the bar. */
+html.night .top{background:linear-gradient(rgb(var(--veil)) 74%,rgba(var(--veil),0))}
+html.night .top::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(120% 78svh at 0 4svh,rgba(255,196,128,.112),rgba(255,196,128,.036) 48%,rgba(255,196,128,0) 72%);
+  -webkit-mask-image:linear-gradient(#000 74%,rgba(0,0,0,0));mask-image:linear-gradient(#000 74%,rgba(0,0,0,0))}
+html.night .icon:active{background:rgba(255,255,255,.08)}
+/* his statue stays white marble, lit a little warm. The warmth is drawn into the picture by the script (no live filter). */
+html.night #cv{filter:none}
+html.night .floor{background:radial-gradient(closest-side,rgba(0,0,0,.7),rgba(0,0,0,.3) 55%,rgba(0,0,0,0))}
+html.night .knows .dia{background:var(--ink4)}
+html.night .track .st{background:var(--line-d);box-shadow:1px 0 0 var(--line-l)}
+html.night .peg::after{background:var(--ink);box-shadow:0 0 0 2px #2A2A2A,1.5px 1.5px 0 2px var(--side)}
+html.night .pick.is-learned .peg::after{background:var(--gold);box-shadow:0 0 0 .7px var(--goldedge),0 0 0 2px #2A2A2A,1.5px 1.5px 0 2px var(--side)}
+html.night .tag{background:var(--chip);color:var(--ink2);text-shadow:-.4px -.7px .3px var(--cutsh);box-shadow:inset 0 0 0 1px var(--chipline),1.5px 2px 0 -1px var(--side)}
+html.night .tag.h{background:none;text-shadow:none;box-shadow:inset 1px 1px 0 var(--line-d),inset -1px -1px 0 var(--line-l)}
+html.night .cr-d{stroke:rgba(0,0,0,.9)} html.night .cr-l{stroke:var(--line-l)} html.night .cr-g{stroke:var(--gold)} html.night .cr-e{stroke:rgba(0,0,0,.6)}
+html.night .days i::after{background:var(--line-d);box-shadow:1px 0 0 var(--line-l)}
+html.night .days i.c::after{background:var(--cut);box-shadow:-.8px -1px 0 var(--cutsh),1px 1.2px 0 var(--cutlip)}
+html.night .t-d{stroke:var(--cutsh)} html.night .t-l{stroke:var(--cutlip)} html.night .t-b{stroke:var(--cut)} html.night .t-g{stroke:var(--gold)} html.night .t-gd{stroke:rgba(0,0,0,.7)}
+html.night .ppl li+li::before{border-top-color:var(--line-d);border-bottom-color:var(--line-l)}
+html.night .ini{background:var(--chip);color:var(--cut);text-shadow:-.5px -.9px .3px var(--cutsh);box-shadow:inset 0 0 0 1px var(--chipline),1.5px 2px 0 -1px var(--side)}
+html.night .pe .q .yes{color:#F2907E}
+html.night .btn,html.night .toast{background:var(--cta);color:var(--ctaink)}
+html.night .btn{box-shadow:0 6px 12px -8px rgba(0,0,0,.8)}
+@media (min-width:1024px){html.night .bg::after{display:none}}
 </style>
 <script>if(/(^|\.)textkairos\.com$/.test(location.hostname)){!function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length\&\&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a\&\&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures getActiveMatchingSurveys getSurveys onSessionId".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);posthog.init("phc_oUSHgiFA9wBfmMAW8VaNhEy2wrj4bm43UYheQ5kn8HZW",{api_host:"https://us.i.posthog.com",person_profiles:"identified_only",mask_all_text:false,mask_all_element_attributes:false,disable_session_recording:true})}</script>
 </head>
 <body>
 <div id="page">
   <div class="bg" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="lamp" aria-hidden="true"><i></i></div>
 
   <header class="top">
     <a class="icon" href="chat.html" aria-label="Back to the chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.500 5.500 8 12l6.500 6.500"/></svg></a>
@@ -416,9 +517,16 @@ function bestFrame(i){ /* the frame asked for, or the nearest one below it that 
   for(k=i+1;k<=LASTF;k++)if(frames[k]&&frames[k].ok)return k;
   return -1;
 }
+/* the dark look: the white statue is lit a little warm and a little lower. It is baked into the drawing (one tinted pass,
+   then cut back to the stone's own shape), so there is no live filter on the statue. */
+function lampLit(c,im){
+  c.globalCompositeOperation='multiply';c.fillStyle='#F5EDE0';c.fillRect(0,0,720,960);
+  c.globalCompositeOperation='destination-in';c.drawImage(im,0,0,720,960);c.globalCompositeOperation='source-over';
+}
 function drawStatue(){
   var k=bestFrame(Math.round(cur));if(k<0)return k;
   ctx.clearRect(0,0,720,960);ctx.drawImage(frames[k].im,0,0,720,960);
+  if(root.classList.contains('night'))lampLit(ctx,frames[k].im);
   var p=Math.round(cur/LASTF*100);if(p!==shownPct){shownPct=p;pctEl.textContent=p+'%'}
   return k;
 }
@@ -716,6 +824,7 @@ if(local){
     .catch(function(){clearTimeout(to);start(SAMPLE,false)});
 }else start(SAMPLE,false);
 
+addEventListener('kairos-look',function(){if(DATA)drawStatue()}); /* light to dark or back: the same stone, drawn again */
 var rz=0,lastW=innerWidth;
 addEventListener('resize',function(){if(innerWidth===lastW)return;lastW=innerWidth;clearTimeout(rz);rz=setTimeout(function(){if(DATA){root.classList.add('now');buildCrack();if(veinAmt>0)drawVeins(veinAmt,bestFrame(Math.round(cur)));requestAnimationFrame(function(){requestAnimationFrame(function(){root.classList.remove('now')})})}},150)});
 })();
