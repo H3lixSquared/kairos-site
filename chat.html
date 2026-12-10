@@ -1780,14 +1780,17 @@ html.night .khold{background:var(--chip);box-shadow:inset 0 0 0 1px var(--chipli
 @media (min-width:1024px){.khold{width:calc(100% - 56px);max-width:704px;margin:4px auto 8px}}
 </style>
 <script>
-/* Kairos sign-in: a 6-digit email code, no passwords. Shared by index.html and chat.html.
+/* Kairos sign-in: Apple, Google, or a 6-digit email code. No passwords. Shared by index.html and chat.html.
    Plain fetch to Supabase Auth, no library. The key below is the PUBLIC key (made to sit in web pages):
    on its own it can only call join_waitlist and ask for a sign-in code.
    His session is kept in this browser (localStorage "kairos.session") and refreshed before it runs out.
+   Apple and Google use PKCE: a one-time secret made here (localStorage "kairos.pkce") that never leaves this
+   browser, so the code Supabase sends back in the link is useless to anyone else. Needs https (crypto.subtle),
+   so the buttons stay hidden on plain http.
    Pages listen for the "kairos-auth" event to redraw when he signs in or out (in any tab). */
 (function(){
 'use strict';
-var API='https://fisqzqcfodppnxtazbhl.supabase.co', KEY='sb_publishable_QdhPZdxCbG2j-2EMz-boHQ_r3M9lCyv', SK='kairos.session';
+var API='https://fisqzqcfodppnxtazbhl.supabase.co', KEY='sb_publishable_QdhPZdxCbG2j-2EMz-boHQ_r3M9lCyv', SK='kairos.session', PK='kairos.pkce';
 
 function headers(token){var h={'Content-Type':'application/json',apikey:KEY};if(token)h.Authorization='Bearer '+token;return h}
 function post(path,body,token){
@@ -1798,17 +1801,26 @@ function post(path,body,token){
 function load(){
   try{var s=JSON.parse(localStorage.getItem(SK)||'null');return s&&s.access_token&&s.refresh_token&&s.user&&s.user.email?s:null}catch(e){return null}
 }
+function b64url(bytes){
+  var s='';for(var i=0;i<bytes.length;i++)s+=String.fromCharCode(bytes[i]);
+  return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
 function fire(){try{window.dispatchEvent(new CustomEvent('kairos-auth',{detail:me()}))}catch(e){}}
 function save(s){try{if(s)localStorage.setItem(SK,JSON.stringify(s));else localStorage.removeItem(SK)}catch(e){}fire()}
 function fromAuth(j){
   if(!j||!j.access_token||!j.refresh_token||!j.user)return null;
-  var meta=j.user.user_metadata||{};
+  var meta=j.user.user_metadata||{}, prov=(j.user.app_metadata||{}).provider||'email';
+  var name=String(meta.name||meta.full_name||'').trim();
+  /* Apple and Google hand over his full name: Kairos calls him by the first word */
+  if(prov!=='email')name=(name.split(/\s+/)[0]||'').slice(0,24);
   return {access_token:j.access_token,refresh_token:j.refresh_token,
     expires_at:j.expires_at||Math.floor(Date.now()/1000)+(j.expires_in||3600),
-    user:{id:j.user.id,email:j.user.email,name:String(meta.name||'').trim()}};
+    user:{id:j.user.id,email:j.user.email,name:name}};
 }
-/* until he tells Kairos his name: the first word of his email ("mike.smith@..." is Mike) */
+/* until he tells Kairos his name: the first word of his email ("mike.smith@..." is Mike).
+   Apple's hidden-email address is random letters, so that one gets no name. */
 function nameFrom(email){
+  if(/@privaterelay\.appleid\.com$/i.test(String(email||'')))return 'You';
   var local=String(email||'').split('@')[0].split('+')[0], w=(local.match(/[A-Za-z]{2,}/)||[''])[0];
   return w?w.charAt(0).toUpperCase()+w.slice(1,16).toLowerCase():'You';
 }
@@ -1848,6 +1860,50 @@ var A={
   joinList:function(email,source,page){
     return post('/rest/v1/rpc/join_waitlist',{email:email,source:source||null,page:page||null},A.token())
       .then(function(r){return r.json||{ok:false,error:'other'}});
+  },
+  /* Apple and Google need https (and a browser that can make the one-time secret) */
+  canOAuth:function(){
+    return !!(window.isSecureContext&&window.crypto&&crypto.subtle&&crypto.getRandomValues&&window.TextEncoder);
+  },
+  /* which of Apple and Google are switched on in Supabase right now, e.g. ['google'] (none on any error) */
+  providers:function(){
+    return fetch(API+'/auth/v1/settings',{headers:{apikey:KEY}}).then(function(r){return r.ok?r.json():null}).then(function(j){
+      var e=(j&&j.external)||{};return ['apple','google'].filter(function(p){return e[p]===true});
+    },function(){return []});
+  },
+  /* off to Apple or Google. back = the page Supabase sends him to afterwards (must be on the allowed list). */
+  oauth:function(provider,back){
+    if(!A.canOAuth()||!/^(apple|google)$/.test(provider))return Promise.resolve({ok:false,error:'other'});
+    var raw=new Uint8Array(32);crypto.getRandomValues(raw);
+    var v=b64url(raw);
+    return crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)).then(function(h){
+      try{localStorage.setItem(PK,JSON.stringify({v:v,p:provider,t:Date.now()}))}catch(e){return {ok:false,error:'other'}}
+      location.assign(API+'/auth/v1/authorize?provider='+provider+'&redirect_to='+encodeURIComponent(back)+
+        '&code_challenge='+b64url(new Uint8Array(h))+'&code_challenge_method=s256');
+      return {ok:true};
+    },function(){return {ok:false,error:'other'}});
+  },
+  /* back from Apple or Google: trade the code in the link (plus the one-time secret) for a session.
+     null = this page load isn't a return from Apple or Google. Cleans the link either way. */
+  finishOAuth:function(){
+    var q,h;try{q=new URLSearchParams(location.search);h=new URLSearchParams((location.hash||'').replace(/^#/,''))}catch(e){return Promise.resolve(null)}
+    var st=null;try{st=JSON.parse(localStorage.getItem(PK)||'null')}catch(e){}
+    var code=q.get('code'), err=q.get('error')||h.get('error')||q.get('error_code')||h.get('error_code');
+    if(!err&&!(code&&st))return Promise.resolve(null);
+    try{localStorage.removeItem(PK)}catch(e){}
+    try{
+      ['code','error','error_code','error_description','state'].forEach(function(k){q.delete(k);h.delete(k)});
+      var qs=q.toString(), hs=h.toString();
+      history.replaceState(history.state,'',location.pathname+(qs?'?'+qs:'')+(hs?'#'+hs:''));
+    }catch(e){}
+    var prov=st&&st.p||'';
+    if(err)return Promise.resolve({ok:false,provider:prov,error:err==='access_denied'?'canceled':'other'});
+    if(!st.v||Date.now()-(st.t||0)>30*60*1000)return Promise.resolve({ok:false,provider:prov,error:'other'});
+    return post('/auth/v1/token?grant_type=pkce',{auth_code:code,code_verifier:st.v}).then(function(r){
+      var s=r.ok&&fromAuth(r.json);
+      if(s){save(s);return {ok:true,provider:prov,email:s.user.email}}
+      return {ok:false,provider:prov,error:r.status?'other':'network'};
+    });
   },
   /* he continued past "you confirm you're 18 or older"; also saves his time zone for quiet hours */
   confirmAdult:function(){

@@ -1331,7 +1331,13 @@ html.night .pk-hood{fill:rgba(0,0,0,.42)}
     <div class="kauth" id="kAuth" data-step="email">
       <div class="kstep k-email">
         <h3 data-cut>Begin your file.</h3>
-        <p>Sign in with your email. We'll send you a 6-digit code. No password.</p>
+        <p class="kp-social">One tap with Apple or Google, or get a 6-digit code by email. No password.</p>
+        <p class="kp-email">Sign in with your email. We'll send you a 6-digit code. No password.</p>
+        <div class="ksocial">
+          <button class="gbtn koauth kapple" type="button" data-oauth="apple"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>Continue with Apple</button>
+          <button class="gbtn koauth kgoogle" type="button" data-oauth="google"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continue with Google</button>
+          <div class="kor"><span>or</span></div>
+        </div>
         <form id="kEmailForm" novalidate>
           <input class="kfield" id="kEmail" type="email" name="email" placeholder="Your email" aria-label="Your email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required>
           <button class="gbtn dark" type="submit" id="kSend">Send my code</button>
@@ -1346,6 +1352,10 @@ html.night .pk-hood{fill:rgba(0,0,0,.42)}
           <button class="gbtn dark" type="submit" id="kVerify">Sign in</button>
         </form>
         <div class="klinks"><button type="button" id="kResend">Send a new code</button><button type="button" id="kBack">Use another email</button></div>
+      </div>
+      <div class="kstep k-wait">
+        <h3 data-cut>Signing you in.</h3>
+        <p>One moment...</p>
       </div>
       <div class="kstep k-in">
         <h3 data-cut>You're in.</h3>
@@ -2843,9 +2853,9 @@ if('ResizeObserver' in window)new ResizeObserver(schedule).observe(page);
 </script>
 <!-- kairos-signin:start -->
 <style>
-/* Kairos sign-in sheet (apply-signin.py). The sheet shows one step at a time: email, code, in, or listed. */
+/* Kairos sign-in sheet (apply-signin.py). The sheet shows one step at a time: email, code, wait (back from Apple/Google), in, or listed. */
 .kauth .kstep,.kauth .ksamples,.kauth .kout{display:none}
-.kauth[data-step=email] .k-email,.kauth[data-step=code] .k-code,.kauth[data-step=in] .k-in,.kauth[data-step=listed] .k-listed{display:block}
+.kauth[data-step=email] .k-email,.kauth[data-step=code] .k-code,.kauth[data-step=wait] .k-wait,.kauth[data-step=in] .k-in,.kauth[data-step=listed] .k-listed{display:block}
 .kauth[data-step=in] .ksamples,.kauth[data-step=listed] .ksamples{display:flex}
 .kauth[data-step=in] .kout{display:flex}
 .kauth .ksamples{text-decoration:none}
@@ -2863,16 +2873,31 @@ if('ResizeObserver' in window)new ResizeObserver(schedule).observe(page);
 .kout span{color:var(--ink3);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html.night .kfield{background:var(--chip);box-shadow:inset 0 0 0 1px var(--chipline);color:var(--ink)}
 html.night .kfield:focus{box-shadow:inset 0 0 0 1.5px var(--gold)}
+.kauth.knosocial .ksocial,.kauth.knosocial .kp-social,.kauth:not(.knosocial) .kp-email{display:none}
+.kauth .ksocial{margin-top:14px}
+.kauth .gbtn.koauth[hidden]{display:none}
+.kauth .gbtn.koauth{text-transform:none;letter-spacing:0;font-size:16px;gap:10px}
+.kauth .gbtn.kapple{background:#000;color:#fff;box-shadow:none}
+.kauth .gbtn.kapple svg{width:18px;height:18px;margin-top:-3px}
+.kauth .gbtn.kgoogle{background:#fff;color:#1F1F1F;box-shadow:inset 0 0 0 1px #747775}
+.kauth .gbtn.kgoogle svg{width:18px;height:18px}
+html.night .kauth .gbtn.kapple{background:#fff;color:#000}
+html.night .kauth .gbtn.kgoogle{background:#131314;color:#E3E3E3;box-shadow:inset 0 0 0 1px #8E918F}
+.kauth .kor{display:flex;align-items:center;gap:12px;margin:16px 0 6px;font-size:13px;color:var(--ink3)}
+.kauth .kor:before,.kauth .kor:after{content:"";flex:1;height:1px;background:currentColor;opacity:.35}
 </style>
 <script>
-/* Kairos sign-in: a 6-digit email code, no passwords. Shared by index.html and chat.html.
+/* Kairos sign-in: Apple, Google, or a 6-digit email code. No passwords. Shared by index.html and chat.html.
    Plain fetch to Supabase Auth, no library. The key below is the PUBLIC key (made to sit in web pages):
    on its own it can only call join_waitlist and ask for a sign-in code.
    His session is kept in this browser (localStorage "kairos.session") and refreshed before it runs out.
+   Apple and Google use PKCE: a one-time secret made here (localStorage "kairos.pkce") that never leaves this
+   browser, so the code Supabase sends back in the link is useless to anyone else. Needs https (crypto.subtle),
+   so the buttons stay hidden on plain http.
    Pages listen for the "kairos-auth" event to redraw when he signs in or out (in any tab). */
 (function(){
 'use strict';
-var API='https://fisqzqcfodppnxtazbhl.supabase.co', KEY='sb_publishable_QdhPZdxCbG2j-2EMz-boHQ_r3M9lCyv', SK='kairos.session';
+var API='https://fisqzqcfodppnxtazbhl.supabase.co', KEY='sb_publishable_QdhPZdxCbG2j-2EMz-boHQ_r3M9lCyv', SK='kairos.session', PK='kairos.pkce';
 
 function headers(token){var h={'Content-Type':'application/json',apikey:KEY};if(token)h.Authorization='Bearer '+token;return h}
 function post(path,body,token){
@@ -2883,17 +2908,26 @@ function post(path,body,token){
 function load(){
   try{var s=JSON.parse(localStorage.getItem(SK)||'null');return s&&s.access_token&&s.refresh_token&&s.user&&s.user.email?s:null}catch(e){return null}
 }
+function b64url(bytes){
+  var s='';for(var i=0;i<bytes.length;i++)s+=String.fromCharCode(bytes[i]);
+  return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
 function fire(){try{window.dispatchEvent(new CustomEvent('kairos-auth',{detail:me()}))}catch(e){}}
 function save(s){try{if(s)localStorage.setItem(SK,JSON.stringify(s));else localStorage.removeItem(SK)}catch(e){}fire()}
 function fromAuth(j){
   if(!j||!j.access_token||!j.refresh_token||!j.user)return null;
-  var meta=j.user.user_metadata||{};
+  var meta=j.user.user_metadata||{}, prov=(j.user.app_metadata||{}).provider||'email';
+  var name=String(meta.name||meta.full_name||'').trim();
+  /* Apple and Google hand over his full name: Kairos calls him by the first word */
+  if(prov!=='email')name=(name.split(/\s+/)[0]||'').slice(0,24);
   return {access_token:j.access_token,refresh_token:j.refresh_token,
     expires_at:j.expires_at||Math.floor(Date.now()/1000)+(j.expires_in||3600),
-    user:{id:j.user.id,email:j.user.email,name:String(meta.name||'').trim()}};
+    user:{id:j.user.id,email:j.user.email,name:name}};
 }
-/* until he tells Kairos his name: the first word of his email ("mike.smith@..." is Mike) */
+/* until he tells Kairos his name: the first word of his email ("mike.smith@..." is Mike).
+   Apple's hidden-email address is random letters, so that one gets no name. */
 function nameFrom(email){
+  if(/@privaterelay\.appleid\.com$/i.test(String(email||'')))return 'You';
   var local=String(email||'').split('@')[0].split('+')[0], w=(local.match(/[A-Za-z]{2,}/)||[''])[0];
   return w?w.charAt(0).toUpperCase()+w.slice(1,16).toLowerCase():'You';
 }
@@ -2934,6 +2968,50 @@ var A={
     return post('/rest/v1/rpc/join_waitlist',{email:email,source:source||null,page:page||null},A.token())
       .then(function(r){return r.json||{ok:false,error:'other'}});
   },
+  /* Apple and Google need https (and a browser that can make the one-time secret) */
+  canOAuth:function(){
+    return !!(window.isSecureContext&&window.crypto&&crypto.subtle&&crypto.getRandomValues&&window.TextEncoder);
+  },
+  /* which of Apple and Google are switched on in Supabase right now, e.g. ['google'] (none on any error) */
+  providers:function(){
+    return fetch(API+'/auth/v1/settings',{headers:{apikey:KEY}}).then(function(r){return r.ok?r.json():null}).then(function(j){
+      var e=(j&&j.external)||{};return ['apple','google'].filter(function(p){return e[p]===true});
+    },function(){return []});
+  },
+  /* off to Apple or Google. back = the page Supabase sends him to afterwards (must be on the allowed list). */
+  oauth:function(provider,back){
+    if(!A.canOAuth()||!/^(apple|google)$/.test(provider))return Promise.resolve({ok:false,error:'other'});
+    var raw=new Uint8Array(32);crypto.getRandomValues(raw);
+    var v=b64url(raw);
+    return crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)).then(function(h){
+      try{localStorage.setItem(PK,JSON.stringify({v:v,p:provider,t:Date.now()}))}catch(e){return {ok:false,error:'other'}}
+      location.assign(API+'/auth/v1/authorize?provider='+provider+'&redirect_to='+encodeURIComponent(back)+
+        '&code_challenge='+b64url(new Uint8Array(h))+'&code_challenge_method=s256');
+      return {ok:true};
+    },function(){return {ok:false,error:'other'}});
+  },
+  /* back from Apple or Google: trade the code in the link (plus the one-time secret) for a session.
+     null = this page load isn't a return from Apple or Google. Cleans the link either way. */
+  finishOAuth:function(){
+    var q,h;try{q=new URLSearchParams(location.search);h=new URLSearchParams((location.hash||'').replace(/^#/,''))}catch(e){return Promise.resolve(null)}
+    var st=null;try{st=JSON.parse(localStorage.getItem(PK)||'null')}catch(e){}
+    var code=q.get('code'), err=q.get('error')||h.get('error')||q.get('error_code')||h.get('error_code');
+    if(!err&&!(code&&st))return Promise.resolve(null);
+    try{localStorage.removeItem(PK)}catch(e){}
+    try{
+      ['code','error','error_code','error_description','state'].forEach(function(k){q.delete(k);h.delete(k)});
+      var qs=q.toString(), hs=h.toString();
+      history.replaceState(history.state,'',location.pathname+(qs?'?'+qs:'')+(hs?'#'+hs:''));
+    }catch(e){}
+    var prov=st&&st.p||'';
+    if(err)return Promise.resolve({ok:false,provider:prov,error:err==='access_denied'?'canceled':'other'});
+    if(!st.v||Date.now()-(st.t||0)>30*60*1000)return Promise.resolve({ok:false,provider:prov,error:'other'});
+    return post('/auth/v1/token?grant_type=pkce',{auth_code:code,code_verifier:st.v}).then(function(r){
+      var s=r.ok&&fromAuth(r.json);
+      if(s){save(s);return {ok:true,provider:prov,email:s.user.email}}
+      return {ok:false,provider:prov,error:r.status?'other':'network'};
+    });
+  },
   /* he continued past "you confirm you're 18 or older"; also saves his time zone for quiet hours */
   confirmAdult:function(){
     var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
@@ -2962,7 +3040,8 @@ window.addEventListener('storage',function(e){if(e.key===SK)fire()});
 </script>
 <script>
 /* Kairos sign-in sheet on the home page (apply-signin.py).
-   email -> Send my code (the small print says continuing means he's 18+) -> the 6-digit code -> signed in ("You're in").
+   Apple or Google (one tap, https only) or email -> Send my code -> the 6-digit code -> signed in ("You're in").
+   The small print says continuing (any of the three) means he's 18+.
    Until public sign-ups are on (or if the code email can't be sent), the same form puts him on the waitlist
    instead ("You're on the list"), so the sheet is never a dead end.
    source = the comment word (?c=), ?utm_source= or ?ref=, else the site that sent him. page = which button opened the sheet. */
@@ -2982,7 +3061,12 @@ var COPY={
   resendIn:'New code in {s}s',
   sending:'Sending...',
   checking:'Checking...',
-  signedInAs:'Signed in as '
+  signedInAs:'Signed in as ',
+  leaving:'One moment...',
+  canceled:'Sign-in was canceled. Try again, or use your email.',
+  oauthFailed:"That didn't work. Try again, or use your email.",
+  socialLead:'One tap with {p}, or get a 6-digit code by email. No password.',
+  or:' or '
 };
 function $(s){return document.querySelector(s)}
 var page='link', src='', email='', inflight=false, cool=0, coolT=0;
@@ -3010,6 +3094,7 @@ function quiet(){gate.classList.remove('tried')}
 function step(s){box.setAttribute('data-step',s);quiet()}
 function hold(btn,on,label){btn.disabled=on;if(on){btn.dataset.label=btn.textContent;btn.textContent=label}else if(btn.dataset.label){btn.textContent=btn.dataset.label}}
 function show(){
+  if(finishing)return; /* back from Apple/Google: stay on "Signing you in" until his details are saved */
   var m=A.me();
   if(m){$('#kWho').textContent=COPY.signedInAs+m.email;step('in');return}
   var listed='';try{listed=sessionStorage.getItem('kairosListed')||''}catch(e){}
@@ -3072,8 +3157,59 @@ $('#kResend').addEventListener('click',function(){
 });
 $('#kBack').addEventListener('click',function(){cool=0;tick();step('email');setTimeout(function(){$('#kEmail').focus()},60)});
 $('#kOut').addEventListener('click',function(){A.signOut().then(show)});
+
+/* Apple and Google: off to their screen, then back here (?gate=1 opens this sheet again).
+   Only the ones switched on in Supabase show (and only on https); until then the sheet is email only. */
+box.classList.add('knosocial');
+if(A.canOAuth())A.providers().then(function(on){
+  var names={apple:'Apple',google:'Google'}, shown=[];
+  Array.prototype.forEach.call(box.querySelectorAll('[data-oauth]'),function(b){
+    var p=b.getAttribute('data-oauth'), ok=on.indexOf(p)>=0;b.hidden=!ok;if(ok)shown.push(names[p]);
+  });
+  if(!shown.length)return;
+  var lead=box.querySelector('.kp-social');if(lead)lead.textContent=COPY.socialLead.replace('{p}',shown.join(COPY.or));
+  box.classList.remove('knosocial');
+});
+/* like hold(), but keeps the logo: only the words change */
+function holdO(b,on){
+  var t=b.lastChild;if(!t||t.nodeType!==3)return;
+  b.disabled=on;if(on){b.dataset.label=t.nodeValue;t.nodeValue=COPY.leaving}else if(b.dataset.label){t.nodeValue=b.dataset.label}
+}
+Array.prototype.forEach.call(box.querySelectorAll('[data-oauth]'),function(b){
+  b.addEventListener('click',function(){
+    if(inflight)return;inflight=true;quiet();
+    try{sessionStorage.setItem('kairosPage',page)}catch(e){}
+    holdO(b,true);
+    A.oauth(b.getAttribute('data-oauth'),location.origin+location.pathname+'?gate=1').then(function(r){
+      if(r.ok){setTimeout(function(){inflight=false;holdO(b,false)},8000);return} /* if he comes back with Back */
+      inflight=false;holdO(b,false);say(COPY.oauthFailed);
+    });
+  });
+});
+window.addEventListener('pageshow',function(e){
+  if(!e.persisted)return;
+  inflight=false;Array.prototype.forEach.call(box.querySelectorAll('[data-oauth]'),function(b){holdO(b,false)});
+});
+var finishing=/[?&#](code|error)=/.test(location.search+location.hash);
+if(finishing)step('wait');
+var back=A.finishOAuth();
+back.then(function(r){
+  if(!r){if(finishing){finishing=false;step('email')}return}
+  if(!r.ok){
+    finishing=false;step('email');
+    /* the sheet opens 300 ms after load and clears old notes: say it after that */
+    setTimeout(function(){say(r.error==='canceled'?COPY.canceled:r.error==='network'?COPY.network:COPY.oauthFailed)},450);
+    return;
+  }
+  var pg='';try{pg=sessionStorage.getItem('kairosPage')||''}catch(e){}
+  /* signed in: same as after a code. His 18+ confirmation, time zone, and where he came from. */
+  return Promise.all([A.confirmAdult(),A.joinList(r.email,src,pg||'oauth-'+r.provider)]).catch(function(){}).then(function(){
+    try{sessionStorage.removeItem('kairosListed');sessionStorage.removeItem('kairosPage')}catch(e){}
+    finishing=false;show();
+  });
+});
 window.addEventListener('kairos-auth',show);
-A.refresh().then(show);
+back.then(function(){return A.refresh()}).then(show);
 })();
 </script>
 <!-- kairos-signin:end -->
