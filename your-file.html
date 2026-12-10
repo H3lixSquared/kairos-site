@@ -474,6 +474,19 @@ L.file=function(start,sample){
       .catch(function(){start(sample,false)});
   });
 };
+/* THUMBS: chat.html fires "kairos-act" for every tap under a reply. On the real coach, his thumbs up / down (and
+   his "What was off?" note) are saved: POST /api/rate {id, rating:"up"|"down"|null, note}. Only real replies count
+   (their id is a number; samples have ids like "m3"). One save at a time, in tap order. Nothing shows if one fails. */
+var rq=Promise.resolve();
+document.addEventListener('kairos-act',function(e){
+  var d=(e&&e.detail)||{}, mid=String(d.mid==null?'':d.mid);
+  if(!L.on||(d.act!=='up'&&d.act!=='down')||!/^\d{1,15}$/.test(mid))return;
+  var body={id:Number(mid),rating:d.on?d.act:null};
+  if(d.act==='down'&&d.on&&d.note)body.note=String(d.note).trim().slice(0,160);
+  rq=rq.then(function(){
+    return routed('/api/rate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  }).then(function(){},function(){});
+});
 window.KairosLive=L;
 })();
 </script>

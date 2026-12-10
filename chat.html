@@ -549,6 +549,13 @@ html.night{color-scheme:dark;
   --field:#2E2D2C; --fieldline:rgba(255,255,255,.19); --cta:#ECEBE8; --ctaink:#1A1918; --veil:40,40,40; --lx:0px;
 }
 html.night body{background-color:#5E5C5A;background-image:url(img/night-full.webp)}
+/* PHONE (no card around the chat): iPhone Safari paints the strip behind the clock AND the one under its bottom bar with
+   the page's background color (one color for both; tested 2026-12-10). So on a phone it is the color of the top of the
+   chat, next to the KAIROS header: nothing grey around the chat. */
+@media (max-width:519px){
+  body{background:#F1F3F5}
+  html.night body{background:#2E2B29}
+}
 html.night .app{background:var(--hall)}
 html.night .app::before{background-image:url(img/night-calm.webp);opacity:1}
 
@@ -766,10 +773,24 @@ L.file=function(start,sample){
       .catch(function(){start(sample,false)});
   });
 };
+/* THUMBS: chat.html fires "kairos-act" for every tap under a reply. On the real coach, his thumbs up / down (and
+   his "What was off?" note) are saved: POST /api/rate {id, rating:"up"|"down"|null, note}. Only real replies count
+   (their id is a number; samples have ids like "m3"). One save at a time, in tap order. Nothing shows if one fails. */
+var rq=Promise.resolve();
+document.addEventListener('kairos-act',function(e){
+  var d=(e&&e.detail)||{}, mid=String(d.mid==null?'':d.mid);
+  if(!L.on||(d.act!=='up'&&d.act!=='down')||!/^\d{1,15}$/.test(mid))return;
+  var body={id:Number(mid),rating:d.on?d.act:null};
+  if(d.act==='down'&&d.on&&d.note)body.note=String(d.note).trim().slice(0,160);
+  rq=rq.then(function(){
+    return routed('/api/rate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  }).then(function(){},function(){});
+});
 window.KairosLive=L;
 })();
 </script>
 <!-- kairos-live:end -->
+<script>(function(){var m=document.querySelector('meta[name="theme-color"]');if(!m)return;function f(){m.content=document.documentElement.classList.contains('night')?'#2E2B29':'#F1F3F5'}f();new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:['class']})})();</script>
 <script>if(/(^|\.)textkairos\.com$/.test(location.hostname)){(function(){var on=0;function go(){if(on)return;on=1;!function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures getActiveMatchingSurveys getSurveys onSessionId".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);posthog.init("phc_oUSHgiFA9wBfmMAW8VaNhEy2wrj4bm43UYheQ5kn8HZW",{api_host:"https://us.i.posthog.com",person_profiles:"identified_only",mask_all_text:false,mask_all_element_attributes:false,disable_session_recording:true})}if(document.documentElement.classList.contains('kloading')){addEventListener('kairos-ready',go);setTimeout(go,9000)}else go()})()}</script>
 </head>
 <body>
