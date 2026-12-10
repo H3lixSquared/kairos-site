@@ -9,10 +9,11 @@
 <meta name="theme-color" content="#EEF0F3">
 <link rel="icon" type="image/png" href="icon-64.png">
 <link rel="apple-touch-icon" href="icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="img/bust-still.webp">
+<!-- SPEED: the two fonts live on this site (img/fonts: the same files and the same rules Google Fonts serves), so the first
+     screen never waits on another server. The two everyday files start downloading right away. -->
+<link rel="preload" as="font" type="font/woff2" href="img/fonts/hanken-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="img/fonts/cinzel-latin.woff2" crossorigin>
+<style>@font-face{font-family:'Cinzel';font-style:normal;font-weight:500;font-display:swap;src:url(img/fonts/cinzel-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:'Cinzel';font-style:normal;font-weight:500;font-display:swap;src:url(img/fonts/cinzel-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Cinzel';font-style:normal;font-weight:600;font-display:swap;src:url(img/fonts/cinzel-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:'Cinzel';font-style:normal;font-weight:600;font-display:swap;src:url(img/fonts/cinzel-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Cinzel';font-style:normal;font-weight:700;font-display:swap;src:url(img/fonts/cinzel-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:'Cinzel';font-style:normal;font-weight:700;font-display:swap;src:url(img/fonts/cinzel-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:400;font-display:swap;src:url(img/fonts/hanken-cyrillic-ext.woff2) format('woff2');unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F}@font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:400;font-display:swap;src:url(img/fonts/hanken-vietnamese.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}@font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:400;font-display:swap;src:url(img/fonts/hanken-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:400;font-display:swap;src:url(img/fonts/hanken-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:500;font-display:swap;src:url(img/fonts/hanken-cyrillic-ext.woff2) format('woff2');unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F}@font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:500;font-display:swap;src:url(img/fonts/hanken-vietnamese.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}@font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:500;font-display:swap;src:url(img/fonts/hanken-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:500;font-display:swap;src:url(img/fonts/hanken-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:600;font-display:swap;src:url(img/fonts/hanken-cyrillic-ext.woff2) format('woff2');unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F}@font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:600;font-display:swap;src:url(img/fonts/hanken-vietnamese.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}@font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:600;font-display:swap;src:url(img/fonts/hanken-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:600;font-display:swap;src:url(img/fonts/hanken-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:700;font-display:swap;src:url(img/fonts/hanken-cyrillic-ext.woff2) format('woff2');unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F}@font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:700;font-display:swap;src:url(img/fonts/hanken-vietnamese.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}@font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:700;font-display:swap;src:url(img/fonts/hanken-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:700;font-display:swap;src:url(img/fonts/hanken-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
 <script>
 /* APPEARANCE: Light, Dark or Auto. This runs before anything is drawn, so a dark screen never flashes white.
    The choice is one saved word shared by all three pages: localStorage "kairos.appearance" = light, dark or auto.
@@ -326,7 +327,7 @@ h2,.big{font-size:clamp(27px,7.7vw,40px);text-wrap:balance}
 .gscrim{position:absolute;inset:0;background:rgba(28,34,44,.42);opacity:0;transition:opacity .35s}
 .gate.open .gscrim{opacity:1}
 .gsheet{position:absolute;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;padding:10px 22px calc(22px + env(safe-area-inset-bottom,0px));border-radius:12px 10px 0 0/11px 12px 0 0;text-align:center;
-  background:#EDF0F3 url(img/marble2-calm.jpg) 70% 12%/1100px auto;box-shadow:inset 0 1px 0 #fff,0 -30px 60px -30px rgba(28,38,54,.6);transform:translate3d(0,104%,0);transition:transform .42s cubic-bezier(.2,.85,.25,1)}
+  background:#EDF0F3 var(--kcalm,url(img/marble2.jpg)) 70% 12%/1100px auto;box-shadow:inset 0 1px 0 #fff,0 -30px 60px -30px rgba(28,38,54,.6);transform:translate3d(0,104%,0);transition:transform .42s cubic-bezier(.2,.85,.25,1)}
 .gate.open .gsheet{transform:none}
 .grab{width:38px;height:3px;background:rgba(24,30,38,.2);margin:0 auto 18px}
 .gsheet .mark{width:46px;height:46px;margin:0 auto}
@@ -729,6 +730,8 @@ html.night{color-scheme:dark;
   --field:#2E2D2C; --fieldline:rgba(255,255,255,.19); --cta:#ECEBE8; --ctaink:#1A1918;
 }
 html.night body{background-color:#3A3633;background-image:linear-gradient(#5A5856,#5A5856),url(img/night-full.webp)}
+/* SPEED: the page's own stone first shows below the statue, so it waits until the loading screen has lifted */
+html.night.kloading body{background-image:none}
 html.night #top{background-color:#3A3633}
 
 /* THE LAMP. One warm glow from the upper left, like a flame in a still room. It is one soft radial gradient on its own
@@ -808,7 +811,7 @@ html.night .panel{background:#2A2A2A}
 html.night .panel::after{background:linear-gradient(135deg,rgba(0,0,0,.74),rgba(0,0,0,0) 32%),rgba(30,20,8,.3)}
 html.night .panel span{color:var(--ink)}
 html.night .pager .bar{background:rgba(255,255,255,.17);box-shadow:0 1px 0 rgba(0,0,0,.5)}
-html.night .hand{content:url(img/night-hand.webp)}
+html.night .hand.near{content:url(img/night-hand.webp)} /* SPEED: .near is set by the script when the hand is close to the screen */
 html.night .hand-shadow{opacity:.9}
 /* the plans */
 html.night .btn.gold{background:var(--gold);color:#15181C;box-shadow:inset 0 0 0 1px var(--goldedge),0 6px 14px -8px rgba(0,0,0,.9)}
@@ -853,7 +856,7 @@ html.night #kload{background:#3A3633}
 html.night #kload .mark::before{background-image:url(img/night-mark-l.webp)}
 html.night #kload .kbar{background:rgba(255,255,255,.14)}
 </style>
-<script>if(/(^|\.)textkairos\.com$/.test(location.hostname)){!function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures getActiveMatchingSurveys getSurveys onSessionId".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);posthog.init("phc_oUSHgiFA9wBfmMAW8VaNhEy2wrj4bm43UYheQ5kn8HZW",{api_host:"https://us.i.posthog.com",person_profiles:"identified_only",mask_all_text:false,mask_all_element_attributes:false,disable_session_recording:true})}</script>
+<script>if(/(^|\.)textkairos\.com$/.test(location.hostname)){(function(){var on=0;function go(){if(on)return;on=1;!function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures getActiveMatchingSurveys getSurveys onSessionId".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);posthog.init("phc_oUSHgiFA9wBfmMAW8VaNhEy2wrj4bm43UYheQ5kn8HZW",{api_host:"https://us.i.posthog.com",person_profiles:"identified_only",mask_all_text:false,mask_all_element_attributes:false,disable_session_recording:true})}if(document.documentElement.classList.contains('kloading')){addEventListener('kairos-ready',go);setTimeout(go,9000)}else go()})()}</script>
 </head>
 <body>
 <!-- the loading screen (styles: #kload; script: "loading screen") -->
@@ -879,9 +882,14 @@ function klReveal(){
   d.classList.remove('kloading');
   requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.add('ready')})});
   if(KL.el){KL.el.classList.add('done');setTimeout(function(){if(KL.el.parentNode)KL.el.parentNode.removeChild(KL.el)},700)}
+  /* SPEED: things the first screen doesn't need (the bot check, analytics) wait for this event, once the fade is over,
+     so they never slow the statue down. (They also check html.kloading: if it's gone, they start at once.) */
+  if(!KL.ready){KL.ready=1;setTimeout(function(){try{window.dispatchEvent(new Event('kairos-ready'))}catch(e){}},700)}
 }
 function klDone(){if(!KL.done&&performance.now()-KL.t0<400)KL.shown=.999;KL.done=true} /* came in fast: no bar show */
 if(document.documentElement.classList.contains('knoload'))KL.revealNow=1;else requestAnimationFrame(klLoop);
+/* SPEED: ask for the statue's frame list now, at the first paint; the page script further down picks it up (KL.fj) */
+try{KL.fj=fetch('img/statue/frames.json').then(function(r){return r.ok?r.json():Promise.reject()});KL.fj.catch(function(){})}catch(e){}
 </script>
 <noscript><style>#kload{display:none}html.kloading,html.kloading body{overflow:visible}</style></noscript>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1558,7 +1566,7 @@ function tiles(bb,o,ts,src){ /* the marble picture, laid edge to edge and flippe
   var s='',i0=Math.floor((bb[0]-o[0])/ts),i1=Math.floor((bb[2]-o[0])/ts),j0=Math.floor((bb[1]-o[1])/ts),j1=Math.floor((bb[3]-o[1])/ts),i,j;
   for(j=j0;j<=j1;j++)for(i=i0;i<=i1;i++){
     var fx=i&1,fy=j&1,x=o[0]+i*ts,y=o[1]+j*ts;
-    s+='<image href="'+(src||(night()?'img/night-calm.webp':'img/marble2.jpg'))+'" width="'+(ts+1)+'" height="'+(ts+1)+'" preserveAspectRatio="none" transform="translate('+f1(fx?x+ts:x)+' '+f1(fy?y+ts:y)+') scale('+(fx?-1:1)+' '+(fy?-1:1)+')"/>';
+    s+='<image'+(src?' class="kc"':'')+' href="'+(src||(night()?'img/night-calm.webp':'img/marble2.jpg'))+'" width="'+(ts+1)+'" height="'+(ts+1)+'" preserveAspectRatio="none" transform="translate('+f1(fx?x+ts:x)+' '+f1(fy?y+ts:y)+') scale('+(fx?-1:1)+' '+(fy?-1:1)+')"/>';
   }
   return s;
 }
@@ -1693,7 +1701,37 @@ function tablet(w,h,v,seed){
    the same marble with only its darkest greys lifted (img/marble2-calm.jpg: the same picture, laid in the same place).
    It is let in through a soft-edged mask, drawn once on a small canvas, so it fades out around the words and the veins
    run on at full strength everywhere else. Nothing here moves, and nothing is redrawn while you scroll. */
-var CALM='img/marble2-calm.jpg', CZ=null, CALMC={};
+/* SPEED: that calm copy is made right here, from the marble the page already downloads (the same one curve, in a
+   background worker, so the page never stalls), so a phone fetches one 500 KB stone picture instead of two. Until it is
+   ready the calm places show the plain marble (class "kc" on those pictures, and --kcalm for the sign-up sheet). If this
+   browser can't make it, the old file (img/marble2-calm.jpg) is used instead. Light look only: dark has no calm stone. */
+var CALM0='img/marble2.jpg', CALM=CALM0, CZ=null, CALMC={}, calmGo=0;
+function calmSet(u){
+  CALM=u;$$('image.kc').forEach(function(im){im.setAttribute('href',u)});
+  document.documentElement.style.setProperty('--kcalm','url("'+u+'")');
+  try{performance.mark('kairos-calm')}catch(e){}
+}
+function calmMake(){
+  if(calmGo||night())return;calmGo=1;
+  var old=function(){calmSet('img/marble2-calm.jpg')}, w=null, im;
+  try{
+    if(!window.Worker||!window.OffscreenCanvas||!window.createImageBitmap||!window.Blob||!window.URL)return old();
+    w=new Worker(URL.createObjectURL(new Blob(['onmessage=function(e){try{var b=e.data,c=new OffscreenCanvas(b.width,b.height),g=c.getContext("2d",{willReadFrequently:true}),L=new Uint8Array(256),i,u,d,p;'+
+      'g.drawImage(b,0,0);if(b.close)b.close();d=g.getImageData(0,0,c.width,c.height);p=d.data;'+
+      'for(i=0;i<256;i++){u=i/255;L[i]=Math.round(255*(u<.9?.9-.07*(1-Math.exp(-(.9-u)/.12)):u))}'+ /* the curve: a soft floor under the darkest greys */
+      'for(i=0;i<p.length;i+=4){p[i]=L[p[i]];p[i+1]=L[p[i+1]];p[i+2]=L[p[i+2]]}'+
+      'g.putImageData(d,0,0);c.convertToBlob({type:"image/jpeg",quality:.95}).then(function(x){postMessage(x)},function(){postMessage(null)})}catch(err){postMessage(null)}}'],{type:'text/javascript'})));
+    var bad=function(){if(w){w.terminate();w=null}old()};
+    w.onmessage=function(e){var x=e.data;w.terminate();w=null;if(x&&x.size)calmSet(URL.createObjectURL(x));else old()};
+    w.onerror=bad;
+    im=new Image();
+    im.onload=function(){createImageBitmap(im).then(function(b){if(w)w.postMessage(b,[b])},bad)};
+    im.onerror=bad;
+    im.src=CALM0;
+  }catch(e){if(w)w.terminate();old()}
+}
+calmMake();
+window.addEventListener('kairos-look',calmMake); /* dark to light: make it then */
 function calmZones(){
   var map=new Map();
   if(night())return map;
@@ -2098,9 +2136,13 @@ function probeFrames(){ /* no frames.json readable (file opened from disk): coun
     im.src='img/statue/f_'+pad3(i)+'.webp';
   })(0);
 }
-still.onload=function(){drawStatue()};still.src='img/bust-still.webp';
+/* SPEED: the finished-bust picture only stands in while no frame has come yet. Under the loading screen it is never seen,
+   so it is only fetched when the loading screen is skipped (a link to a section) or if no frame is in when it lifts. */
+function stillLoad(){if(!still.src){still.onload=function(){drawStatue()};still.src='img/bust-still.webp'}}
+if(KL.revealNow)stillLoad();
+window.addEventListener('kairos-ready',function(){if(!N||!nearest(Math.round(cur)))stillLoad()});
 try{
-  fetch('img/statue/frames.json').then(function(r){return r.ok?r.json():Promise.reject()}).then(function(j){if(j&&j.count>1)loadFrames(j.count,j.w,j.h)}).catch(probeFrames);
+  (KL.fj||fetch('img/statue/frames.json').then(function(r){return r.ok?r.json():Promise.reject()})).then(function(j){if(j&&j.count>1)loadFrames(j.count,j.w,j.h)}).catch(probeFrames);
 }catch(e){probeFrames()}
 
 /* ---------- museum labels on the statue: fixed labels, a thin gold line to a dot that rides the marble ---------- */
@@ -2905,6 +2947,9 @@ function kick(){if(!raf)raf=requestAnimationFrame(frame)}
 
 /* the hand floats above the slab: it and its shadow slide at different speeds */
 var hand=$('#hand'), shadow=$('#handShadow'), handArt=$('.hand-art');
+/* SPEED: the dark hand picture is set by a style rule (html.night .hand.near), which would fetch it at once; it waits
+   until the hand comes near the screen, like the light one (loading="lazy") */
+if('IntersectionObserver' in window){var hio=new IntersectionObserver(function(es){if(es.some(function(e){return e.isIntersecting})){hand.classList.add('near');hio.disconnect()}},{rootMargin:'1500px 0px'});hio.observe(hand)}else hand.classList.add('near');
 function parallax(){
   if(RM)return;
   var top=GEO.handTop-SY, hh=GEO.handH, vh=GEO.vh;
@@ -3215,12 +3260,18 @@ function botStart(){
     'before-interactive-callback':function(){bot.tap=true;botDone('')},'after-interactive-callback':function(){bot.tap=false}})}catch(e){bot.id=null}
 }
 window.kairosBotReady=botStart;
-(function(){var s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=kairosBotReady';s.async=true;s.defer=true;document.head.appendChild(s)})();
+function botLoad(){
+  if(bot.loading)return;bot.loading=true;
+  var s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=kairosBotReady';s.async=true;s.defer=true;document.head.appendChild(s);
+}
+/* Speed: Cloudflare's check loads once the home page's loading screen has lifted ("kairos-ready"), so it never slows the
+   statue down. The sheet can't open before that. No loading screen (or it's already gone): load now. 9 s at most. */
+if(document.documentElement.classList.contains('kloading')){window.addEventListener('kairos-ready',botLoad);setTimeout(botLoad,9000)}else botLoad();
 /* a fresh token, waiting up to 12 s for Cloudflare; '' if it never comes (the server then says no, and he's told) */
 function botToken(){
   if(bot.token){var t=bot.token;bot.token='';return Promise.resolve(t)}
   if(bot.tap)return Promise.resolve('');
-  botStart();
+  botLoad();botStart();
   return new Promise(function(res){
     var done=false, f=function(t){if(done)return;done=true;bot.token='';res(t||'')};
     bot.waits.push(f);setTimeout(function(){f('')},12000);
