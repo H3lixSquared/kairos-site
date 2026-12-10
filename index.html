@@ -2042,7 +2042,8 @@ function loadFrames(n,w,h){
   (function pump(){
     while(live<4&&next<N){(function(i){
       var im=new Image();live++;
-      im.onload=function(){frames[i]=im;live--;if(i<3||Math.abs(i-cur)<2){lastDrawn=-1;drawStatue()}klTick();pump()};
+      /* unpack (decode) each picture now, while the loading screen is up, so a fast scroll never waits on it */
+      im.onload=function(){var ok=function(){frames[i]=im;live--;if(i<3||Math.abs(i-cur)<2){lastDrawn=-1;drawStatue()}klTick();pump()};if(im.decode)im.decode().then(ok,ok);else ok()};
       im.onerror=function(){live--;klTick();pump()};
       im.src='img/statue/f_'+pad3(i)+'.webp';
     })(next++)}
