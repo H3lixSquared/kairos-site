@@ -1679,6 +1679,7 @@ function showPanel(id){
   if(id==='usagePanel')fillUsage();
   if(!window.matchMedia('(min-width:1024px)').matches)menu(false); /* phone: the menu slides away under it */
   app.classList.add('show-panel');p.classList.add('on');openPanel=p;stone(p);
+  requestAnimationFrame(function(){stone(p)}); /* his real numbers can swap in right after (same moment, so the size watcher never sees the short version): measure the stone again */
   setTimeout(function(){var x=$('.x',p);if(x)x.focus()},40);
 }
 function closePanel(quiet){
