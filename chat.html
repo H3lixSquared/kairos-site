@@ -549,6 +549,15 @@ html.night{color-scheme:dark;
   --field:#2E2D2C; --fieldline:rgba(255,255,255,.19); --cta:#ECEBE8; --ctaink:#1A1918; --veil:40,40,40; --lx:0px;
 }
 html.night body{background-color:#5E5C5A;background-image:url(img/night-full.webp)}
+/* buy buttons (kairos-pay.js on the website): under "out of credits" and in Usage */
+.buyrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}
+.buyrow button,.buyrow a{font-size:14.5px;font-weight:600;padding:10px 14px;border-radius:var(--r);background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 1px rgba(24,30,38,.2),2px 3px 0 -1px rgba(150,160,174,.5);color:var(--ink);text-decoration:none;line-height:1.2}
+.buyrow button:active,.buyrow a:active{transform:scale(.98)}
+.buyrow [aria-busy=true]{opacity:.55}
+.panel .buyrow{margin:14px 0 0}
+html.night .buyrow button,html.night .buyrow a{background:var(--chip);box-shadow:inset 0 0 0 1px var(--chipline),2px 3px 0 -1px var(--side)}
+.app:not(.live) .memenu [data-portal]{display:none}
+
 /* PHONE (no card around the chat): iPhone Safari paints the strip behind the clock AND the one under its bottom bar with
    the page's background color (one color for both; tested 2026-12-10). So on a phone it is the color of the top of the
    chat, next to the KAIROS header: nothing grey around the chat. */
@@ -907,6 +916,7 @@ else{requestAnimationFrame(klLoop);setTimeout(klDone,8000)}
         <a role="menuitem" tabindex="-1" href="your-file.html"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2.500h6.500L15 6v11.500H5z"/><path d="M11.500 2.500V6H15M7.500 10h5M7.500 13h5"/></svg>Your file</a>
         <a role="menuitem" tabindex="-1" href="your-file.html#s-style"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3.500 6h13M3.500 14h13"/><circle cx="7.500" cy="6" r="2" fill="#F1F3F5"/><circle cx="12.500" cy="14" r="2" fill="#F1F3F5"/></svg>Counsel style</a>
         <button role="menuitem" tabindex="-1" data-panel="usagePanel"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4.500 16V11M10 16V5M15.500 16V8.500"/></svg>Usage</button>
+        <button role="menuitem" tabindex="-1" data-portal><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.500" y="4.500" width="15" height="11" rx="2"/><path d="M2.500 8.500h15M5.500 12.500h3"/></svg>Billing</button>
         <button role="menuitem" tabindex="-1" data-panel="helpPanel"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.500"/><path d="M7.800 7.900a2.300 2.300 0 0 1 4.400.900c0 1.500-2.200 1.900-2.200 3.200M10 14.400v.1"/></svg>Help</button>
         <div class="look" id="lookRow" role="group" aria-label="Appearance">
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="6.500"/><path d="M10 3.500a6.500 6.500 0 0 0 0 13z" fill="currentColor"/></svg>
@@ -1508,6 +1518,17 @@ $$('.starts button').forEach(function(b){b.addEventListener('click',function(){
 })});
 
 var tt=0;function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},2200)}
+var BUYROW='<div class="buyrow"><button type="button" data-plan="pack_500">500 credits for $10</button><button type="button" data-plan="pack_1500">1,500 for $25</button><a href="index.html#pricing">See plans</a></div>';
+/* PAYMENTS (kairos-pay.js, on the website): its notes use this page's toast instead of a browser pop-up.
+   Steps that need a yes (switching plans, a failed card) still ask with the browser's own box. */
+function payNote(m,ms){var t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},ms||4200)}
+window.addEventListener('kairos-pay',function(e){
+  var d=e.detail||{};
+  if(d.step==='resume'&&d.proceed){e.preventDefault();d.proceed();return} /* he picked one before signing in: straight on to Stripe */
+  if(d.step==='paid'){e.preventDefault();payNote('Thank you! Your payment went through. Your credits show in a few seconds.',5600);return}
+  if(d.step==='no_billing'){e.preventDefault();payNote("No plan yet, so there's no billing. Packs and plans are in Usage.");return}
+  if(d.message&&!d.proceed){e.preventDefault();payNote(d.message)}
+});
 
 /* first view: the empty box, ready to type. A topic in the address (#left-on-read, #ghosted, #ex, #first-date, #busy) sets the words.
    #q=... carries what he typed on the page. #sample plays the first sample live. #static, #written, #deep, #empty, #mode, #menu, #end, #typing, #attach open other views. */
@@ -1886,7 +1907,7 @@ function addFiles(files){
 function lineQueue(){var a=[],w=null;return{push:function(e){if(w){var f=w;w=null;f(e)}else a.push(e)},next:function(){return a.length?Promise.resolve(a.shift()):new Promise(function(r){w=r})}}}
 function stream(body,qu){
   fetch('/api/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(res){
-    if(!res.ok||!res.body)return res.json().then(function(j){qu.push({phase:'error',message:j&&j.error});qu.push({phase:'end'})},function(){qu.push({phase:'error'});qu.push({phase:'end'})});
+    if(!res.ok||!res.body)return res.json().then(function(j){qu.push({phase:'error',message:j&&j.error,plans:!!(j&&j.show_plans)});qu.push({phase:'end'})},function(){qu.push({phase:'error'});qu.push({phase:'end'})});
     var rd=res.body.getReader(),dec=new TextDecoder(),buf='';
     function line(l){l=l.trim();if(l){try{qu.push(JSON.parse(l))}catch(e){}}}
     function pump(){return rd.read().then(function(x){
@@ -1942,7 +1963,7 @@ async function liveSend(text,imgs){
       else if(e.phase==='rules'){st.started=true;st.r=deep&&e.count?{count:e.count}:null}
       else if(e.phase==='writing'){st.started=true;st.ready=true}
       else if(e.phase==='reply'){st.texts=e.texts||[];st.mid=e.id!=null?e.id:e.mid;st.write=e.write==null?true:!!e.write;pace.go()}
-      else if(e.phase==='error'){st.fail=e.message||'';pace.go()}
+      else if(e.phase==='error'){st.fail=e.message||'';st.plans=!!e.plans;pace.go()}
       else if(e.phase==='file')st.file=e.lines||[];
       else if(e.phase==='end'){st.over=true;pace.go()}
       poke();
@@ -1973,7 +1994,9 @@ async function liveSend(text,imgs){
       if(st.write)addWrite();
       toBottom();
     }else{
-      var n=addCoach(st.fail||'Kairos stopped before answering. Try again.');n.classList.add('err');toBottom();
+      var n=addCoach(st.fail||'Kairos stopped before answering. Try again.');n.classList.add('err');
+      if(st.plans)n.insertAdjacentHTML('afterend',BUYROW);
+      toBottom();
     }
   }
   busy=false;
@@ -2205,6 +2228,7 @@ holdEl.innerHTML='<p><b></b> <span></span></p><button type="button" aria-label="
 holdEl.querySelector('b').textContent=COPY.holdHead;holdEl.querySelector('span').textContent=COPY.holdBody;
 if(scroll&&scroll.parentNode)scroll.parentNode.insertBefore(holdEl,scroll);
 holdEl.querySelector('button').addEventListener('click',function(){holdEl.hidden=true;try{sessionStorage.setItem('kairosHoldHidden','1')}catch(e){}});
+var leaving=false;
 function label(t){
   if(!item)return;
   var n=item.lastChild;
@@ -2214,7 +2238,7 @@ function show(){
   var m=A.me();
   if(L.on){
     /* the real coach is on: the page fills in his name and plan from his file */
-    if(!m){location.reload();return} /* signed out in another tab: back to the samples */
+    if(!m){if(!leaving)location.reload();return} /* signed out in another tab: back to the samples (not when he tapped Sign out here: that goes home) */
     holdEl.hidden=true;label(COPY.signOut);if(item)item.setAttribute('href','index.html');
     return;
   }
@@ -2231,7 +2255,7 @@ function show(){
 }
 if(item)item.addEventListener('click',function(e){
   if(!A.me())return; /* signed out: the link opens the sign-in sheet */
-  e.preventDefault();
+  e.preventDefault();leaving=true;
   A.signOut().then(function(){location.href='index.html'});
 });
 
@@ -2249,7 +2273,8 @@ function usageHtml(d){
     '<p class="sub">This week</p><dl><div><dt>Messages</dt><dd>'+fmt(u.messages)+'</dd></div><div><dt>Deep reasoning replies</dt><dd>'+fmt(u.deep)+'</dd></div>'+
     '<div><dt>Screenshot reads</dt><dd>'+fmt(u.screenshots)+'</dd></div></dl>'+
     (when?'<p class="fine">Your plan refills on '+esc(when)+'.</p>':'')+
-    (c.deep_locked?'<p class="fine">Deep reasoning comes with a plan or a credit pack.</p>':'');
+    (c.deep_locked?'<p class="fine">Deep reasoning comes with a plan or a credit pack.</p>':'')+
+    '<div class="buyrow"><button type="button" data-plan="pack_500">500 credits for $10</button><button type="button" data-plan="pack_1500">1,500 for $25</button><a href="index.html#pricing">See plans</a></div>';
 }
 function fixUsage(){
   if(!L.on||!usage||!L.me||!L.me.credits)return;
@@ -2264,6 +2289,226 @@ window.addEventListener('kairos-live-me',function(){if(usage&&usage.getAttribute
 window.addEventListener('kairos-live',show);
 window.addEventListener('kairos-auth',show);
 show();A.refresh().then(show);
+})();
+</script>
+<script>
+/* Kairos payments for the site: buy buttons and the billing page. Plain fetch, no library.
+   Load it after auth.js (it uses window.KairosAuth for his sign-in). Stripe hosts every card page,
+   so no card number ever touches the site.
+
+   Buttons (see README.md):
+     data-plan="kairos" | "pro_39" | "pro_79" | "pro_149"   a monthly plan
+     data-plan="pack_500" | "pack_1500"                     a credit pack (one payment)
+     data-portal              his billing page (card, invoices, cancel)
+     data-portal="card"       straight to "update my card"
+     data-portal="cancel"     straight to "cancel my plan"
+   Only <button>s and <a>s (or role="button") with one of these codes count. The plan cards'
+   own data-plan="free|kairos|pro" on their <div>s is left alone.
+
+   Signed out: the click is left to the page (the data-gate sign-in sheet opens) and the plan he picked
+   is remembered, so after he signs in he is asked "Continue to checkout?".
+   Every step fires a "kairos-pay" event on window. A page can show its own message instead of the
+   plain alert/confirm: call event.preventDefault(), and call event.detail.proceed() when he says yes. */
+(function(){
+'use strict';
+var FN='https://fisqzqcfodppnxtazbhl.supabase.co/functions/v1/', WANT='kairos.pay.want', busy=false;
+var CODES={
+  kairos:{name:'Kairos',cents:1900,credits:'2,000',plan:true},
+  pro_39:{name:'Kairos Pro',cents:3900,credits:'5,000',plan:true},
+  pro_79:{name:'Kairos Pro',cents:7900,credits:'10,500',plan:true},
+  pro_149:{name:'Kairos Pro',cents:14900,credits:'20,000',plan:true},
+  pack_500:{name:'500 credits',cents:1000,credits:'500'},
+  pack_1500:{name:'1,500 credits',cents:2500,credits:'1,500'}
+};
+var PICK='button[data-plan],a[data-plan],[role="button"][data-plan],button[data-portal],a[data-portal],[role="button"][data-portal]';
+
+function money(c){return '$'+(c%100?(c/100).toFixed(2):String(c/100))}
+function label(code){var p=CODES[code];return !p?String(code||''):p.plan?p.name+' ('+money(p.cents)+' a month)':p.name+' for '+money(p.cents)}
+function day(iso){try{return new Date(iso).toLocaleDateString(undefined,{month:'long',day:'numeric'})}catch(e){return 'your renewal date'}}
+function rid(){
+  try{if(window.crypto&&crypto.randomUUID)return crypto.randomUUID()}catch(e){}
+  var s='';for(var i=0;i<24;i++)s+=Math.floor(Math.random()*36).toString(36);return s;
+}
+function auth(){return window.KairosAuth||null}
+function signedIn(){var A=auth();return !!(A&&A.token())}
+
+/* Tell the page. Answers true when the page did NOT take over (so do the plain default). */
+function tell(step,detail){
+  var d=detail||{};d.step=step;
+  try{return window.dispatchEvent(new CustomEvent('kairos-pay',{detail:d,cancelable:true}))}catch(e){return true}
+}
+
+/* One call to a payment function with his sign-in. A lost connection is tried once more with the
+   same request id, so Stripe can't make two of anything. */
+function call(fn,body){
+  var A=auth();
+  return (A&&A.refresh?A.refresh():Promise.resolve(null)).then(function(){
+    var t=A&&A.token();
+    if(!t)return {status:401,json:{error:'sign_in'}};
+    function once(){
+      return fetch(FN+fn,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify(body)})
+        .then(function(r){return r.text().then(function(x){var j=null;try{j=x?JSON.parse(x):null}catch(e){}return {status:r.status,json:j||{}}})});
+    }
+    return once().catch(function(){return new Promise(function(ok){setTimeout(ok,1500)}).then(once)})
+      .catch(function(){return {status:0,json:{error:'network'}}});
+  });
+}
+
+function remember(code){try{if(code)sessionStorage.setItem(WANT,JSON.stringify({code:code,at:Date.now()}))}catch(e){}}
+function forget(){try{sessionStorage.removeItem(WANT)}catch(e){}}
+
+function oops(r){
+  var m=r.status===0?"Couldn't reach Kairos. Check your connection and try again."
+    :r.status>=500?'Payments are having a problem right now. Please try again in a minute.'
+    :'Something went wrong. Please try again.';
+  if(tell('error',{status:r.status,error:(r.json||{}).error||null,message:m}))alert(m);
+}
+function signIn(code,btn){
+  remember(code);
+  if(!tell('sign_in',{code:code||null}))return;
+  if(btn&&btn.hasAttribute('data-gate'))btn.click(); /* signed out now, so this click opens the sign-in sheet */
+  else alert('Please sign in first, then tap the button again.');
+}
+
+/* ---- buying ---- */
+function buy(code,btn){
+  if(!CODES[code])return Promise.resolve();
+  return call('checkout',{code:code,request_id:rid()}).then(function(r){
+    var j=r.json||{};
+    if(r.status===200&&j.url){forget();if(tell('checkout',{code:code,url:j.url}))location.assign(j.url);return}
+    if(r.status===401)return signIn(code,btn);
+    if(r.status===409&&j.error==='has_plan'){forget();return j.next==='portal'?fixPayment():change(code)}
+    oops(r);
+  });
+}
+
+function fixPayment(){
+  var m="Your last payment didn't go through. Open billing to update your card?";
+  function proceed(){return portal('home')}
+  if(tell('fix_payment',{message:m,proceed:proceed})&&confirm(m))return proceed();
+}
+
+/* He already has a plan: show what the switch means, then switch. */
+function change(code){
+  return call('change-plan',{code:code,preview:true}).then(function(r){
+    var j=r.json||{}, m;
+    if(r.status!==200)return trouble(r);
+    if(j.change==='none'){
+      m="You're already on "+label(code)+'.';
+      if(tell('same_plan',{code:code,message:m}))alert(m);
+      return;
+    }
+    if(j.change==='upgrade')m='Switch to '+label(code)+' now? You pay '+money(j.charge_now_cents)+' today and get '+CODES[code].credits+' credits. Your new month starts today, and you keep the credits you have.';
+    else if(j.change==='downgrade')m='Switch to '+label(code)+' on '+day(j.effective_at)+'? You keep your current plan and credits until then.';
+    else if(j.change==='keep')m='Stay on '+label(code)+' and call off your switch to '+label(j.drops)+'?';
+    else return oops(r);
+    var id=rid();
+    function proceed(){
+      return call('change-plan',{code:code,request_id:id}).then(function(r2){
+        if(r2.status!==200)return trouble(r2);
+        var d=r2.json||{}, done=d.change==='upgrade'?"Done. You're on "+label(code)+' now. Your new credits will show in a few seconds.'
+          :d.change==='downgrade'?'Done. You switch to '+label(code)+' on '+day(d.effective_at)+'.'
+          :'Done. You stay on '+label(code)+'.';
+        if(tell('changed',{code:code,result:d,message:done}))alert(done);
+      });
+    }
+    if(tell('confirm_change',{code:code,preview:j,message:m,proceed:proceed})&&confirm(m))return proceed();
+  });
+}
+
+function trouble(r){
+  var j=r.json||{}, m;
+  if(r.status===401)return signIn(null,null);
+  if((r.status===402||j.error==='payment_pending')&&j.pay_url){
+    m=r.status===402?'Your card was declined, so your plan did not change. Open the payment page to try another card?'
+      :'A payment for your plan change is still waiting. Open the payment page to finish it?';
+    var pay=function(){location.assign(j.pay_url)};
+    if(tell('payment_failed',{pay_url:j.pay_url,message:m,proceed:pay})&&confirm(m))pay();
+    return;
+  }
+  if(j.error==='fix_payment')return fixPayment();
+  if(j.error==='canceling'){
+    m='Your plan is set to end. To switch to a smaller plan, first turn it back on in billing. Open billing?';
+    var open=function(){return portal('home')};
+    if(tell('canceling',{message:m,proceed:open})&&confirm(m))return open();
+    return;
+  }
+  oops(r);
+}
+
+/* ---- his billing page (Stripe) ---- */
+function portal(flow,btn){
+  flow=flow==='card'||flow==='cancel'?flow:'home';
+  return call('portal',{flow:flow,request_id:rid()}).then(function(r){
+    var j=r.json||{};
+    if(r.status===200&&j.url){if(tell('portal',{flow:flow,url:j.url}))location.assign(j.url);return}
+    if(r.status===401)return signIn(null,btn);
+    if(r.status===409){
+      var m=j.error==='no_plan'?"You don't have a plan to cancel.":"There's no billing yet. Pick a plan or a credit pack first.";
+      if(tell('no_billing',{error:j.error,message:m}))alert(m);
+      return;
+    }
+    oops(r);
+  });
+}
+
+/* One job at a time; the button is marked busy so a double tap does nothing. */
+function run(btn,job){
+  if(busy)return;
+  busy=true;
+  var was=!!btn.disabled;
+  btn.setAttribute('aria-busy','true');
+  if(btn.tagName==='BUTTON')btn.disabled=true;
+  Promise.resolve().then(job).catch(function(){oops({status:0,json:{}})}).then(function(){
+    busy=false;btn.removeAttribute('aria-busy');
+    if(btn.tagName==='BUTTON')btn.disabled=was;
+  });
+}
+
+/* Capture phase: runs before the page's own click handlers (like the sign-in sheet's). */
+document.addEventListener('click',function(e){
+  var t=e.target&&e.target.closest&&e.target.closest(PICK);
+  if(!t)return;
+  var isPlan=t.hasAttribute('data-plan'), code=isPlan?t.getAttribute('data-plan'):null;
+  if(isPlan&&!CODES[code])return;
+  if(!signedIn()){
+    if(t.hasAttribute('data-gate')){remember(code);return} /* the sign-in sheet opens as usual */
+    e.preventDefault();
+    signIn(code,null);
+    return;
+  }
+  e.preventDefault();
+  e.stopPropagation();
+  run(t,isPlan?function(){return buy(code,t)}:function(){return portal(t.getAttribute('data-portal'),t)});
+},true);
+
+/* Signed in after picking a plan: offer to go on to checkout (within 15 minutes, this tab only). */
+function resume(){
+  if(!signedIn()||busy)return;
+  var w=null;try{w=JSON.parse(sessionStorage.getItem(WANT)||'null')}catch(e){}
+  if(!w||!CODES[w.code]||Date.now()-w.at>15*60*1000){if(w)forget();return}
+  forget();
+  var m='Continue to checkout for '+label(w.code)+'?';
+  function proceed(){busy=true;return buy(w.code,null).then(function(){busy=false},function(){busy=false})}
+  if(tell('resume',{code:w.code,message:m,proceed:proceed})&&confirm(m))proceed();
+}
+
+/* Back from Stripe Checkout: chat.html?paid=1 */
+function paidBack(){
+  var q;try{q=new URLSearchParams(location.search)}catch(e){return}
+  if(q.get('paid')!=='1')return;
+  q.delete('paid');
+  try{history.replaceState(null,'',location.pathname+(q.toString()?'?'+q.toString():'')+location.hash)}catch(e){}
+  var m='Thank you! Your payment went through. Your credits will show in a few seconds.';
+  if(tell('paid',{message:m}))setTimeout(function(){alert(m)},400);
+}
+
+function start(){paidBack();resume()}
+window.addEventListener('kairos-auth',function(e){if(e.detail)setTimeout(resume,300)});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(start,0)});
+else setTimeout(start,0);
+
+window.KairosPay={buy:function(code){return buy(code,null)},portal:function(flow){return portal(flow,null)},codes:Object.keys(CODES)};
 })();
 </script>
 <!-- kairos-signin:end -->

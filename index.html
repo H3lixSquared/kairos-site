@@ -533,6 +533,8 @@ html.vt::view-transition-new(kairos-look-btn){animation:none}
 .tnotes{margin-top:34px}
 .tnotes p{font-size:15px;line-height:1.5;color:var(--ink2);max-width:33em}
 .tnotes p+p{margin-top:10px}
+.tnotes .plink{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.tnotes .plink[aria-busy=true],.btn[aria-busy=true]{opacity:.6}
 .tnotes .cred{color:var(--ink);font-weight:600}
 .tnotes .cred span{display:block;white-space:nowrap}
 .tnotes .cred span+span{margin-top:7px}
@@ -1423,7 +1425,7 @@ try{KL.fj=fetch('img/statue/frames.json').then(function(r){return r.ok?r.json():
               <div class="pn">Kairos</div>
               <div class="price"><span class="lit" data-lit data-cut>$19</span><small>a month</small></div>
               <ul class="plist"><li><b>2,000 credits</b> a month</li><li>Remembers you and everyone you talk about</li><li>Checks in before the big moments</li><li>Reads her screenshots</li></ul>
-              <button class="btn gold" data-gate>Get Kairos</button>
+              <button class="btn gold" data-gate data-plan="kairos">Get Kairos</button>
               <small class="fine">Cancel anytime.</small>
             </div>
           </div>
@@ -1441,7 +1443,7 @@ try{KL.fj=fetch('img/statue/frames.json').then(function(r){return r.ok?r.json():
                 <div class="stops" id="proStops" aria-hidden="true"><button type="button" class="on" tabindex="-1" style="text-align:left">$39</button><button type="button" tabindex="-1">$79</button><button type="button" tabindex="-1" style="text-align:right">$149</button></div>
               </div>
               <ul class="plist" aria-live="polite"><li><b id="proCr">5,000 credits</b> a month</li><li><b id="proDeep">500</b> Deep reasoning replies</li><li>Everything in Kairos.</li></ul>
-              <button class="btn line" data-gate>Get Kairos Pro</button>
+              <button class="btn line" data-gate data-plan="pro_39">Get Kairos Pro</button>
               <small class="fine">Cancel anytime.</small>
             </div>
           </div>
@@ -1450,7 +1452,7 @@ try{KL.fj=fetch('img/statue/frames.json').then(function(r){return r.ok?r.json():
         </div>
         <div class="tnotes rv">
           <p class="cred"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#coinS"/></svg>A quick reply is 1 credit.</span> <span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#coinG"/></svg>Deep reasoning is 10.</span></p>
-          <p>Just need a few? Credit packs: 500 for $10, 1,500 for $25. Plans give you about twice as much.</p>
+          <p>Just need a few? Credit packs: <button class="plink" type="button" data-gate data-plan="pack_500">500 for $10</button>, <button class="plink" type="button" data-gate data-plan="pack_1500">1,500 for $25</button>. Plans give you about twice as much.</p>
         </div>
       </div>
     </div>
@@ -3573,6 +3575,235 @@ back.then(function(){return A.refresh()}).then(show);
   sheet.addEventListener('touchend',end);
   sheet.addEventListener('touchcancel',end);
 })();
+})();
+
+/* PAYMENTS (kairos-pay.js runs after this): he tapped a plan or a pack, then signed in: straight on to Stripe,
+   no "Continue to checkout?" box. The Pro button's code follows the slider ($39, $79, $149). */
+window.addEventListener('kairos-pay',function(e){var d=e.detail||{};if(d.step==='resume'&&d.proceed){e.preventDefault();d.proceed()}});
+window.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest&&e.target.closest('.t-pro button[data-plan]');if(!b)return;
+  var r=document.getElementById('proRange'),i=r?Number(r.value):0;
+  b.setAttribute('data-plan',['pro_39','pro_79','pro_149'][i]||'pro_39');
+},true);
+</script>
+<script>
+/* Kairos payments for the site: buy buttons and the billing page. Plain fetch, no library.
+   Load it after auth.js (it uses window.KairosAuth for his sign-in). Stripe hosts every card page,
+   so no card number ever touches the site.
+
+   Buttons (see README.md):
+     data-plan="kairos" | "pro_39" | "pro_79" | "pro_149"   a monthly plan
+     data-plan="pack_500" | "pack_1500"                     a credit pack (one payment)
+     data-portal              his billing page (card, invoices, cancel)
+     data-portal="card"       straight to "update my card"
+     data-portal="cancel"     straight to "cancel my plan"
+   Only <button>s and <a>s (or role="button") with one of these codes count. The plan cards'
+   own data-plan="free|kairos|pro" on their <div>s is left alone.
+
+   Signed out: the click is left to the page (the data-gate sign-in sheet opens) and the plan he picked
+   is remembered, so after he signs in he is asked "Continue to checkout?".
+   Every step fires a "kairos-pay" event on window. A page can show its own message instead of the
+   plain alert/confirm: call event.preventDefault(), and call event.detail.proceed() when he says yes. */
+(function(){
+'use strict';
+var FN='https://fisqzqcfodppnxtazbhl.supabase.co/functions/v1/', WANT='kairos.pay.want', busy=false;
+var CODES={
+  kairos:{name:'Kairos',cents:1900,credits:'2,000',plan:true},
+  pro_39:{name:'Kairos Pro',cents:3900,credits:'5,000',plan:true},
+  pro_79:{name:'Kairos Pro',cents:7900,credits:'10,500',plan:true},
+  pro_149:{name:'Kairos Pro',cents:14900,credits:'20,000',plan:true},
+  pack_500:{name:'500 credits',cents:1000,credits:'500'},
+  pack_1500:{name:'1,500 credits',cents:2500,credits:'1,500'}
+};
+var PICK='button[data-plan],a[data-plan],[role="button"][data-plan],button[data-portal],a[data-portal],[role="button"][data-portal]';
+
+function money(c){return '$'+(c%100?(c/100).toFixed(2):String(c/100))}
+function label(code){var p=CODES[code];return !p?String(code||''):p.plan?p.name+' ('+money(p.cents)+' a month)':p.name+' for '+money(p.cents)}
+function day(iso){try{return new Date(iso).toLocaleDateString(undefined,{month:'long',day:'numeric'})}catch(e){return 'your renewal date'}}
+function rid(){
+  try{if(window.crypto&&crypto.randomUUID)return crypto.randomUUID()}catch(e){}
+  var s='';for(var i=0;i<24;i++)s+=Math.floor(Math.random()*36).toString(36);return s;
+}
+function auth(){return window.KairosAuth||null}
+function signedIn(){var A=auth();return !!(A&&A.token())}
+
+/* Tell the page. Answers true when the page did NOT take over (so do the plain default). */
+function tell(step,detail){
+  var d=detail||{};d.step=step;
+  try{return window.dispatchEvent(new CustomEvent('kairos-pay',{detail:d,cancelable:true}))}catch(e){return true}
+}
+
+/* One call to a payment function with his sign-in. A lost connection is tried once more with the
+   same request id, so Stripe can't make two of anything. */
+function call(fn,body){
+  var A=auth();
+  return (A&&A.refresh?A.refresh():Promise.resolve(null)).then(function(){
+    var t=A&&A.token();
+    if(!t)return {status:401,json:{error:'sign_in'}};
+    function once(){
+      return fetch(FN+fn,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify(body)})
+        .then(function(r){return r.text().then(function(x){var j=null;try{j=x?JSON.parse(x):null}catch(e){}return {status:r.status,json:j||{}}})});
+    }
+    return once().catch(function(){return new Promise(function(ok){setTimeout(ok,1500)}).then(once)})
+      .catch(function(){return {status:0,json:{error:'network'}}});
+  });
+}
+
+function remember(code){try{if(code)sessionStorage.setItem(WANT,JSON.stringify({code:code,at:Date.now()}))}catch(e){}}
+function forget(){try{sessionStorage.removeItem(WANT)}catch(e){}}
+
+function oops(r){
+  var m=r.status===0?"Couldn't reach Kairos. Check your connection and try again."
+    :r.status>=500?'Payments are having a problem right now. Please try again in a minute.'
+    :'Something went wrong. Please try again.';
+  if(tell('error',{status:r.status,error:(r.json||{}).error||null,message:m}))alert(m);
+}
+function signIn(code,btn){
+  remember(code);
+  if(!tell('sign_in',{code:code||null}))return;
+  if(btn&&btn.hasAttribute('data-gate'))btn.click(); /* signed out now, so this click opens the sign-in sheet */
+  else alert('Please sign in first, then tap the button again.');
+}
+
+/* ---- buying ---- */
+function buy(code,btn){
+  if(!CODES[code])return Promise.resolve();
+  return call('checkout',{code:code,request_id:rid()}).then(function(r){
+    var j=r.json||{};
+    if(r.status===200&&j.url){forget();if(tell('checkout',{code:code,url:j.url}))location.assign(j.url);return}
+    if(r.status===401)return signIn(code,btn);
+    if(r.status===409&&j.error==='has_plan'){forget();return j.next==='portal'?fixPayment():change(code)}
+    oops(r);
+  });
+}
+
+function fixPayment(){
+  var m="Your last payment didn't go through. Open billing to update your card?";
+  function proceed(){return portal('home')}
+  if(tell('fix_payment',{message:m,proceed:proceed})&&confirm(m))return proceed();
+}
+
+/* He already has a plan: show what the switch means, then switch. */
+function change(code){
+  return call('change-plan',{code:code,preview:true}).then(function(r){
+    var j=r.json||{}, m;
+    if(r.status!==200)return trouble(r);
+    if(j.change==='none'){
+      m="You're already on "+label(code)+'.';
+      if(tell('same_plan',{code:code,message:m}))alert(m);
+      return;
+    }
+    if(j.change==='upgrade')m='Switch to '+label(code)+' now? You pay '+money(j.charge_now_cents)+' today and get '+CODES[code].credits+' credits. Your new month starts today, and you keep the credits you have.';
+    else if(j.change==='downgrade')m='Switch to '+label(code)+' on '+day(j.effective_at)+'? You keep your current plan and credits until then.';
+    else if(j.change==='keep')m='Stay on '+label(code)+' and call off your switch to '+label(j.drops)+'?';
+    else return oops(r);
+    var id=rid();
+    function proceed(){
+      return call('change-plan',{code:code,request_id:id}).then(function(r2){
+        if(r2.status!==200)return trouble(r2);
+        var d=r2.json||{}, done=d.change==='upgrade'?"Done. You're on "+label(code)+' now. Your new credits will show in a few seconds.'
+          :d.change==='downgrade'?'Done. You switch to '+label(code)+' on '+day(d.effective_at)+'.'
+          :'Done. You stay on '+label(code)+'.';
+        if(tell('changed',{code:code,result:d,message:done}))alert(done);
+      });
+    }
+    if(tell('confirm_change',{code:code,preview:j,message:m,proceed:proceed})&&confirm(m))return proceed();
+  });
+}
+
+function trouble(r){
+  var j=r.json||{}, m;
+  if(r.status===401)return signIn(null,null);
+  if((r.status===402||j.error==='payment_pending')&&j.pay_url){
+    m=r.status===402?'Your card was declined, so your plan did not change. Open the payment page to try another card?'
+      :'A payment for your plan change is still waiting. Open the payment page to finish it?';
+    var pay=function(){location.assign(j.pay_url)};
+    if(tell('payment_failed',{pay_url:j.pay_url,message:m,proceed:pay})&&confirm(m))pay();
+    return;
+  }
+  if(j.error==='fix_payment')return fixPayment();
+  if(j.error==='canceling'){
+    m='Your plan is set to end. To switch to a smaller plan, first turn it back on in billing. Open billing?';
+    var open=function(){return portal('home')};
+    if(tell('canceling',{message:m,proceed:open})&&confirm(m))return open();
+    return;
+  }
+  oops(r);
+}
+
+/* ---- his billing page (Stripe) ---- */
+function portal(flow,btn){
+  flow=flow==='card'||flow==='cancel'?flow:'home';
+  return call('portal',{flow:flow,request_id:rid()}).then(function(r){
+    var j=r.json||{};
+    if(r.status===200&&j.url){if(tell('portal',{flow:flow,url:j.url}))location.assign(j.url);return}
+    if(r.status===401)return signIn(null,btn);
+    if(r.status===409){
+      var m=j.error==='no_plan'?"You don't have a plan to cancel.":"There's no billing yet. Pick a plan or a credit pack first.";
+      if(tell('no_billing',{error:j.error,message:m}))alert(m);
+      return;
+    }
+    oops(r);
+  });
+}
+
+/* One job at a time; the button is marked busy so a double tap does nothing. */
+function run(btn,job){
+  if(busy)return;
+  busy=true;
+  var was=!!btn.disabled;
+  btn.setAttribute('aria-busy','true');
+  if(btn.tagName==='BUTTON')btn.disabled=true;
+  Promise.resolve().then(job).catch(function(){oops({status:0,json:{}})}).then(function(){
+    busy=false;btn.removeAttribute('aria-busy');
+    if(btn.tagName==='BUTTON')btn.disabled=was;
+  });
+}
+
+/* Capture phase: runs before the page's own click handlers (like the sign-in sheet's). */
+document.addEventListener('click',function(e){
+  var t=e.target&&e.target.closest&&e.target.closest(PICK);
+  if(!t)return;
+  var isPlan=t.hasAttribute('data-plan'), code=isPlan?t.getAttribute('data-plan'):null;
+  if(isPlan&&!CODES[code])return;
+  if(!signedIn()){
+    if(t.hasAttribute('data-gate')){remember(code);return} /* the sign-in sheet opens as usual */
+    e.preventDefault();
+    signIn(code,null);
+    return;
+  }
+  e.preventDefault();
+  e.stopPropagation();
+  run(t,isPlan?function(){return buy(code,t)}:function(){return portal(t.getAttribute('data-portal'),t)});
+},true);
+
+/* Signed in after picking a plan: offer to go on to checkout (within 15 minutes, this tab only). */
+function resume(){
+  if(!signedIn()||busy)return;
+  var w=null;try{w=JSON.parse(sessionStorage.getItem(WANT)||'null')}catch(e){}
+  if(!w||!CODES[w.code]||Date.now()-w.at>15*60*1000){if(w)forget();return}
+  forget();
+  var m='Continue to checkout for '+label(w.code)+'?';
+  function proceed(){busy=true;return buy(w.code,null).then(function(){busy=false},function(){busy=false})}
+  if(tell('resume',{code:w.code,message:m,proceed:proceed})&&confirm(m))proceed();
+}
+
+/* Back from Stripe Checkout: chat.html?paid=1 */
+function paidBack(){
+  var q;try{q=new URLSearchParams(location.search)}catch(e){return}
+  if(q.get('paid')!=='1')return;
+  q.delete('paid');
+  try{history.replaceState(null,'',location.pathname+(q.toString()?'?'+q.toString():'')+location.hash)}catch(e){}
+  var m='Thank you! Your payment went through. Your credits will show in a few seconds.';
+  if(tell('paid',{message:m}))setTimeout(function(){alert(m)},400);
+}
+
+function start(){paidBack();resume()}
+window.addEventListener('kairos-auth',function(e){if(e.detail)setTimeout(resume,300)});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(start,0)});
+else setTimeout(start,0);
+
+window.KairosPay={buy:function(code){return buy(code,null)},portal:function(flow){return portal(flow,null)},codes:Object.keys(CODES)};
 })();
 </script>
 <!-- kairos-signin:end -->
