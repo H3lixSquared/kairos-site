@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-0.7 -4.8 128 128" width="240" height="240" role="img" aria-label="Kairos">
+  <title>Kairos</title>
+  <!-- The Kairos mark, carved. No gold and no colour: it shows only through light and shadow, so it sits on any pale marble. -->
+  <defs>
+    <filter id="carve" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".3" numOctaves="2" seed="4" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .9 0 0 0 0" result="na"/>
+      <feGaussianBlur in="SourceAlpha" stdDeviation="3.4" result="b"/>
+      <feComposite in="b" in2="na" operator="arithmetic" k1=".06" k2="1" k3="0" k4="0" result="h"/>
+      <feDiffuseLighting in="h" surfaceScale="-6" diffuseConstant="1" lighting-color="#fff" result="lit"><feDistantLight azimuth="225" elevation="42"/></feDiffuseLighting>
+      <feComponentTransfer in="lit" result="tone">
+        <feFuncR type="table" tableValues=".30 .42 .58 .78 .96"/><feFuncG type="table" tableValues=".31 .43 .59 .79 .97"/><feFuncB type="table" tableValues=".335 .455 .615 .81 .985"/>
+      </feComponentTransfer>
+      <feComposite in="tone" in2="SourceAlpha" operator="in" result="face"/>
+      <feOffset in="SourceAlpha" dx="3.4" dy="4.2" result="sh"/><feGaussianBlur in="sh" stdDeviation="1.7" result="shb"/>
+      <feComposite in="SourceAlpha" in2="shb" operator="out" result="band"/>
+      <feFlood flood-color="#0B1016" flood-opacity=".3"/><feComposite in2="band" operator="in" result="inner"/>
+      <feOffset in="SourceAlpha" dx="2.1" dy="2.6" result="lo"/><feGaussianBlur in="lo" stdDeviation=".5" result="lob"/>
+      <feComposite in="lob" in2="SourceAlpha" operator="out" result="edge"/>
+      <feFlood flood-color="#fff" flood-opacity=".95"/><feComposite in2="edge" operator="in" result="lip"/>
+      <feMerge><feMergeNode in="lip"/><feMergeNode in="face"/><feMergeNode in="inner"/></feMerge>
+    </filter>
+  </defs>
+  <path filter="url(#carve)" d="M30 100 C12 78 14 40 40 24 C62 11 90 22 90 42 C90 56 78 60 76 72 C74 86 88 96 102 88 C108 84 110 76 106 70"
+        fill="none" stroke="#000" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kairos: your file</title>
+<meta name="claude:search" content="Your file, the page where Kairos, private AI counsel for men's dating and relationships, shows what it has learned about a man. His own marble block chips away into a bust as Kairos learns him and as he takes real moments, with thin gold veins for his wins. Below it, on white Greek marble: four quiet pickers for his counsel style, the phrases and habits learned from his own texts as small carved tags, the one pattern Kairos sees in him, a carved tally of moments taken, and a short entry for each person with an erase link. Sample data for a made-up man.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#EEF0F3">
+<link rel="icon" type="image/png" href="icon-64.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/marble2.jpg">
+<link rel="preload" as="image" href="img/statue/f_000.webp">
+<style>
+/* THE LOOK: the same crumbled white Greek marble as the Kairos page and the chat. One big thing only: HIS statue, a block
+   that chips away as Kairos learns him. Everything under it is light: carved capitals, thin cut lines, small stone tags.
+   No cards. Gold is flat and rare: the veins in his statue (his wins), the crack that fills as it learns his voice, and
+   a tiny diamond on anything it learned from him. Only transform and opacity ever move. */
+:root{
+  --ink:#15181C; --ink2:#373C43; --ink3:#5A6068; --ink4:#868C94;
+  --hall:#F1F3F5; --line:rgba(24,30,38,.15); --line-d:rgba(24,30,38,.3); --line-l:rgba(255,255,255,.92);
+  --gold:#B48C3A; --goldtx:#84651F; --goldedge:#6E5418;
+  --caps:"Cinzel","Trajan Pro","Times New Roman",serif;
+  --sans:"Hanken Grotesk",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --pad:22px;
+  /* worn stone corners: small, and a touch uneven */
+  --r:8px 6px 9px 7px/7px 9px 6px 8px; --rs:6px 5px 7px 5px/5px 7px 5px 6px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--hall);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,p,ul{margin:0;padding:0}
+ul{list-style:none}
+:focus-visible{outline:1.5px solid var(--ink3);outline-offset:2px;border-radius:var(--rs)}
+
+#page{position:relative;overflow-x:clip;min-height:100svh}
+/* the marble runs the whole length of the page: the same picture laid end to end, every other one turned over so no seam shows */
+.bg{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:.62}
+.bg i{display:block;height:1200px;background:url(img/marble2.jpg) -120px 0/1200px 1200px}
+.bg i:nth-child(even){transform:scaleY(-1)}
+
+/* carved words: one light from the upper left. A dark edge above and to the left, a white lip below and to the right. */
+.cut{display:inline-block;white-space:pre;color:#555A61;text-shadow:-.7px -1.2px .4px rgba(30,36,46,.62),1.2px 1.6px .3px #fff}
+.cut.l{text-shadow:-1px -1.6px .5px rgba(30,36,46,.64),1.5px 2px .4px #fff}
+.cut.s{text-shadow:-.5px -.9px .3px rgba(30,36,46,.58),.9px 1.2px .2px #fff}
+.rule{display:block;height:0;border-top:1px solid var(--line-d);border-bottom:1px solid var(--line-l)}
+.mark{position:relative;display:block;flex:none;width:24px;height:24px}
+.mark::before{content:"";position:absolute;inset:-14%;background:url(img/mark-s.webp) center/100% 100% no-repeat}
+.dia{display:inline-block;flex:none;width:6px;height:6px;transform:rotate(45deg);background:var(--gold);box-shadow:0 0 0 .7px var(--goldedge)}
+.fine{font-size:12.5px;line-height:1.4;color:var(--ink3)}
+.lab{font-size:10.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--ink3)}
+
+/* ---------- top bar ---------- */
+html{scroll-padding-top:66px} /* a #s-style jump lands below the sticky bar */
+@media (min-width:1024px){html{scroll-padding-top:76px}}
+.top{position:sticky;top:0;z-index:20;height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;
+  background:linear-gradient(#F1F3F5 74%,rgba(241,243,245,0))}
+.icon{width:44px;height:44px;display:grid;place-items:center;border-radius:var(--rs);transition:background .2s}
+.icon:active{background:rgba(21,24,28,.07)}
+.icon svg{width:22px;height:22px}
+.title{display:flex;align-items:center;gap:8px}
+.title b{font-family:var(--caps);font-weight:600;font-size:16px;letter-spacing:.22em;margin-right:-.22em;text-transform:uppercase}
+
+.wrap{position:relative;z-index:1;padding:0 var(--pad) calc(40px + var(--safe-b))}
+
+/* ---------- his statue ---------- */
+.hero{position:relative;text-align:center;padding-bottom:8px}
+/* the picture has empty room above and below the stone, so the box is tucked up under the bar and the name sits right at
+   the foot of the block. Loose pieces that fall below the foot fade out before they reach his name. */
+.statue{display:flex;justify-content:center;pointer-events:none;--hc:clamp(372px,54svh,470px);height:var(--hc);margin:calc(var(--hc)*-.085) 0 calc(var(--hc)*-.062)}
+.st{position:relative;flex:none;height:100%;aspect-ratio:3/4;-webkit-mask-image:linear-gradient(#000 89%,rgba(0,0,0,0) 97%);mask-image:linear-gradient(#000 89%,rgba(0,0,0,0) 97%)}
+.st canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+#cv{filter:saturate(.35) brightness(1.02) contrast(1.03)} /* the block is cooled to match the page marble. The gold sits on its own layer, so it stays gold. */
+#gv{opacity:0;transition:opacity .7s ease}
+#gv.on{opacity:1}
+.floor{position:absolute;left:50%;top:83.5%;width:54%;height:7%;transform:translate3d(-50%,0,0);background:radial-gradient(closest-side,rgba(30,40,56,.36),rgba(30,40,56,.12) 55%,rgba(30,40,56,0))}
+/* the plinth: his name cut under his statue */
+.name{position:relative;z-index:2;display:flex;align-items:center;gap:14px;margin-top:6px;font-family:var(--caps);font-weight:600;font-size:27px;line-height:1.1;letter-spacing:.24em;text-transform:uppercase}
+.name .rule{flex:1}
+.name .cut{margin-right:-.24em;padding-right:.24em}
+.knows{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:9px;font-size:11.5px;font-weight:700;letter-spacing:.19em;text-transform:uppercase;color:var(--ink3)}
+.knows b{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:.08em;min-width:3.1ch;text-align:left}
+.knows .dia{width:5px;height:5px;background:#9AA0A8;box-shadow:none}
+.hero .fine{margin-top:4px}
+.hero .fine em{font-style:normal;color:var(--ink4)}
+
+/* ---------- sections: a small carved label and one cut line. No box. ---------- */
+.sec{padding-top:38px}
+.sh{display:flex;align-items:center;gap:10px;font-family:var(--caps);font-weight:700;font-size:12.5px;line-height:1;letter-spacing:.2em;text-transform:uppercase}
+.sh .rule{flex:1;transform-origin:0 50%}
+.sh .n{font-family:var(--sans);font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:none;color:var(--ink3);font-variant-numeric:tabular-nums}
+
+/* ---------- counsel style: four quiet pickers. Words on a cut line, a small stone peg under the one he chose. ---------- */
+.pick{padding-top:15px}
+.pl{display:flex;align-items:center;justify-content:space-between;height:16px}
+.learned{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:500;color:var(--goldtx);opacity:0;transition:opacity .35s}
+.pick.is-learned .learned{opacity:1}
+.opts{display:grid;grid-template-columns:repeat(var(--n),1fr)}
+.opts button{height:38px;padding-top:5px;font-size:15px;font-weight:500;color:var(--ink4);letter-spacing:-.004em;transition:color .25s;white-space:nowrap}
+.opts button[aria-checked="true"]{color:var(--ink);font-weight:600}
+.track{position:relative;height:11px}
+.track .rule{position:absolute;left:0;right:0;top:4px}
+.track .st{position:absolute;top:2px;width:1px;height:6px;background:rgba(24,30,38,.3);box-shadow:1px 0 0 rgba(255,255,255,.9)}
+.peg{position:absolute;left:0;top:0;height:11px;width:calc(100%/var(--n));transform:translate3d(calc(var(--i)*100%),0,0);transition:transform .42s cubic-bezier(.3,1.25,.5,1)}
+.peg::after{content:"";position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;transform:rotate(45deg);background:#24282E;box-shadow:0 0 0 2px var(--hall),1.5px 1.5px 0 2px rgba(150,160,174,.55);transition:background .35s}
+.pick.is-learned .peg::after{background:var(--gold);box-shadow:0 0 0 .7px var(--goldedge),0 0 0 2px var(--hall),1.5px 1.5px 0 2px rgba(150,160,174,.55)}
+
+/* ---------- his voice: small stone tags, and a crack that fills with gold ---------- */
+.vrow{display:grid;grid-template-columns:58px 1fr;align-items:start;padding-top:14px}
+.vrow .lab{padding-top:8px}
+.tags{display:flex;flex-wrap:wrap;gap:7px 7px}
+/* a phrase he really says: a little chip of stone with the word cut in */
+.tag{padding:4px 10px 5px;border-radius:var(--rs);background:rgba(255,255,255,.64);font-size:14.5px;font-weight:600;letter-spacing:-.004em;color:#4E535A;
+  text-shadow:-.4px -.7px .3px rgba(30,36,46,.4),.8px 1px .2px #fff;box-shadow:inset 0 0 0 1px rgba(24,30,38,.19),1.5px 2px 0 -1px rgba(150,160,174,.55);transform:rotate(var(--t,0deg))}
+/* a habit: cut straight into the marble, no chip */
+.tag.h{background:none;font-weight:500;color:var(--ink2);text-shadow:none;box-shadow:inset 1px 1px 0 rgba(24,30,38,.26),inset -1px -1px 0 rgba(255,255,255,.95);transform:none}
+.meter{padding-top:20px}
+.ml{display:flex;align-items:baseline;justify-content:space-between;font-size:14px;font-weight:500;color:var(--ink2)}
+.ml b{font-size:14px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.crack{position:relative;height:12px;margin-top:5px}
+.crack svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+.crack path{fill:none;stroke-linejoin:miter;stroke-linecap:round}
+.cr-d{stroke:rgba(50,58,70,.6);stroke-width:1}
+.cr-l{stroke:#fff;stroke-width:1}
+.cr-g{stroke:#B68E3B;stroke-width:2}
+.cr-e{stroke:rgba(74,52,10,.5);stroke-width:2.9}
+/* the gold is shown through a window that slides open: the window moves one way and the gold inside it moves back by the same amount */
+.fillc,.filli{position:absolute;inset:0;transition:transform 1.5s cubic-bezier(.25,.7,.2,1) .25s}
+.fillc{overflow:hidden;transform:translate3d(-100%,0,0)}
+.filli{transform:translate3d(100%,0,0)}
+.meter .fine{margin-top:6px}
+
+/* ---------- his pattern ---------- */
+.pname{padding-top:15px;font-family:var(--caps);font-weight:600;font-size:25px;line-height:1.1;letter-spacing:.06em;text-transform:uppercase}
+.pline{margin-top:5px;font-size:15.5px;color:var(--ink2);max-width:30em;text-wrap:pretty}
+.days{position:relative;display:flex;align-items:flex-end;height:30px;margin-top:16px;padding:0 1px}
+.days i{position:relative;flex:1;height:100%}
+.days i.w{margin-left:9px}
+.days i::after{content:"";position:absolute;left:50%;bottom:0;width:1px;margin-left:-.5px;height:5px;background:rgba(24,30,38,.26);box-shadow:1px 0 0 rgba(255,255,255,.9)}
+/* a day he caught it: one deep cut */
+.days i.c::after{width:3px;margin-left:-1.5px;height:22px;border-radius:1px;background:#5F656D;box-shadow:-.8px -1px 0 rgba(22,28,36,.6),1.1px 1.3px 0 #fff}
+.days i.c.x2::after{height:28px}
+.dl{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;font-size:11.5px;color:var(--ink4)}
+.dl b{font-size:12.5px;font-weight:600;color:var(--ink2)}
+
+/* ---------- moments taken: a tally cut in stone, then the record ---------- */
+.tally{display:flex;flex-wrap:wrap;gap:6px 16px;padding-top:16px}
+.tally svg{display:block;height:34px;width:auto;overflow:visible}
+.tally line{stroke-linecap:round;fill:none}
+.t-d{stroke:rgba(22,28,36,.62)} .t-l{stroke:#fff} .t-b{stroke:#6A7078} .t-g{stroke:#B48C3A} .t-gd{stroke:rgba(74,52,10,.62)}
+.rec{padding-top:10px}
+.rec li{display:grid;grid-template-columns:62px 1fr;align-items:baseline;padding:7px 0 6px}
+.rec .d{font-family:var(--caps);font-weight:700;font-size:11px;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+.rec p{font-size:15px;line-height:1.38;color:var(--ink);text-wrap:pretty}
+.rec li.big p{font-weight:600}
+.rec li.big p::after{content:"";display:inline-block;width:6px;height:6px;margin:0 0 2px 9px;transform:rotate(45deg);background:var(--gold);box-shadow:0 0 0 .7px var(--goldedge)}
+.more{margin-top:4px;height:34px;font-size:12.5px;font-weight:600;color:var(--ink3);letter-spacing:.02em}
+
+/* ---------- people: one small entry each ---------- */
+.ppl li{position:relative;display:grid;grid-template-columns:44px 1fr;padding:15px 0 14px;transition:opacity .35s ease,transform .45s cubic-bezier(.3,.7,.2,1)}
+.ppl li+li::before{content:"";position:absolute;left:44px;right:0;top:0;border-top:1px solid var(--line);border-bottom:1px solid rgba(255,255,255,.9)}
+.ppl li.gone{opacity:0;transform:translate3d(18px,0,0)}
+/* her initial on a small tile of stone */
+.ini{width:32px;height:32px;margin-top:1px;border-radius:var(--rs);display:grid;place-items:center;background:rgba(255,255,255,.64);box-shadow:inset 0 0 0 1px rgba(24,30,38,.19),1.5px 2px 0 -1px rgba(150,160,174,.55);
+  font-family:var(--caps);font-weight:700;font-size:15px;color:#555A61;text-shadow:-.5px -.9px .3px rgba(30,36,46,.5),.9px 1.2px .2px #fff}
+.ph{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 9px;min-height:20px;padding-right:58px}
+.ppl li.asking .ph{padding-right:128px}
+.ph b{font-size:16px;font-weight:600;letter-spacing:-.006em}
+.ph span{font-size:12.5px;font-weight:600;color:var(--ink3)}
+.pk{display:grid;grid-template-columns:42px 1fr;align-items:baseline;margin-top:3px;font-size:14.5px;line-height:1.38;color:var(--ink2)}
+.pk .lab{font-size:10px}
+.pk.nx{color:var(--ink);font-weight:500}
+.pe{position:absolute;right:-8px;top:6px;height:38px;display:flex;align-items:center;font-size:12px;color:var(--ink4)}
+.pe button{height:38px;padding:0 8px;font-size:12px;font-weight:500;letter-spacing:.03em;color:var(--ink4)}
+.pe .q{display:none;align-items:center;color:var(--ink2);font-weight:600}
+.pe .q button{color:var(--ink3);font-weight:600}
+.pe .q .yes{color:#8E2F22}
+.pe.ask .e{display:none}
+.pe.ask .q{display:flex}
+.none{padding-top:14px;font-size:14.5px;color:var(--ink3)}
+
+/* ---------- on file: the calm part ---------- */
+.file li{display:grid;grid-template-columns:62px 1fr;align-items:baseline;padding-top:11px}
+.file li:first-child{padding-top:15px}
+.file p{font-size:15px;line-height:1.4;color:var(--ink2);text-wrap:pretty}
+.file p b{font-weight:600;color:var(--ink)}
+.end{padding-top:40px;text-align:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:48px;padding:0 22px;border-radius:var(--r);background:#17191D;color:#EEF0F2;font-size:12.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 0 rgba(255,255,255,.9),0 6px 12px -8px rgba(20,28,40,.55);transition:transform .15s}
+.btn:active{transform:scale(.98)}
+.btn svg{width:15px;height:15px}
+.end .fine{margin-top:13px}
+
+.toast{position:fixed;left:50%;bottom:calc(26px + var(--safe-b));z-index:30;transform:translate3d(-50%,14px,0);background:#17191D;color:#EEF0F2;font-size:13.5px;font-weight:500;padding:9px 15px;border-radius:var(--rs);opacity:0;pointer-events:none;transition:opacity .25s,transform .3s;white-space:nowrap}
+.toast.on{opacity:1;transform:translate3d(-50%,0,0)}
+.skip{position:fixed;left:0;right:0;bottom:calc(22px + var(--safe-b));z-index:25;text-align:center;font-size:10.5px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--ink4);opacity:0;pointer-events:none;transition:opacity .4s}
+.skip span{display:block;margin:0 24px 10px;font-size:14px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--ink2)}
+.carving .skip{opacity:1}
+
+/* ---------- carving in: each part rises out of the stone, its cut line drawn from the left ---------- */
+.rv{opacity:0;transform:translate3d(0,14px,0);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:var(--dl,0s)}
+.rv.in{opacity:1;transform:none}
+.sec.rv .sh .rule{transform:scaleX(0);transition:transform 1s cubic-bezier(.3,.7,.2,1);transition-delay:calc(var(--dl,0s) + .15s)}
+.sec.rv.in .sh .rule{transform:none}
+.now .rv,.now .sec.rv .sh .rule,.now .fillc,.now .filli,.now #gv{transition:none!important}
+
+/* ---------- laptop: the statue stands on the left and stays put, the file scrolls beside it ---------- */
+@media (min-width:1024px){
+  body{font-size:15.5px}
+  .bg i{height:2048px;background-size:2048px 2048px;background-position:-200px 0}
+  .top{height:64px;padding:0 22px;justify-content:flex-start;gap:6px}
+  .top .icon:last-child{display:none}
+  .title b{font-size:17px}
+  .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,580px);column-gap:clamp(48px,6vw,88px);max-width:1216px;margin:0 auto;padding:0 44px}
+  .hero{position:sticky;top:64px;align-self:start;height:calc(100svh - 64px);display:flex;flex-direction:column;justify-content:center;padding:0 0 48px;container-type:inline-size}
+  .statue{--hc:calc(100svh - 236px);height:var(--hc);max-height:760px}
+  @supports (width:1cqw){.statue{--hc:min(calc(100svh - 236px),152cqw,760px)}}
+  .name{font-size:36px;margin-top:8px;gap:18px}
+  .knows{margin-top:13px;font-size:12px}
+  .hero .fine{font-size:13.5px;margin-top:6px}
+  .main{padding:4px 0 88px}
+  .sec{padding-top:46px}
+  .main .sec:first-child{padding-top:20px}
+  .sh{font-size:13px}
+  /* the four pickers sit two by two */
+  #picks{display:grid;grid-template-columns:1fr 1fr;column-gap:40px}
+  .pick{padding-top:17px}
+  .opts button{font-size:15.5px;height:40px}
+  .vrow{grid-template-columns:70px 1fr}
+  .tag{font-size:15px;padding:5px 11px 6px}
+  .ml,.ml b{font-size:15px}
+  .pname{font-size:30px}
+  .pline{font-size:16.5px}
+  .days{height:36px}
+  .days i.c::after{height:26px}
+  .days i.c.x2::after{height:33px}
+  .dl{font-size:12px}.dl b{font-size:13px}
+  .tally svg{height:40px}
+  .rec li,.file li{grid-template-columns:78px 1fr}
+  .rec .d{font-size:11.5px}
+  .rec p,.file p{font-size:16px}
+  .ppl li{grid-template-columns:52px 1fr;padding:17px 0 16px}
+  .ppl li+li::before{left:52px}
+  .ini{width:36px;height:36px;font-size:16.5px}
+  .ph b{font-size:17px}.ph span{font-size:13px}
+  .pk{grid-template-columns:48px 1fr;font-size:15.5px}
+  .end{text-align:left;padding-top:48px}
+}
+@media (prefers-reduced-motion:reduce){
+  .rv,.sec.rv .sh .rule{opacity:1;transform:none;transition:none}
+  .fillc,.filli,.peg,#gv,.ppl li{transition:none}
+  .skip{display:none}
+}
+</style>
+</head>
+<body>
+<div id="page">
+  <div class="bg" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+  <header class="top">
+    <a class="icon" href="chat.html" aria-label="Back to the chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.500 5.500 8 12l6.500 6.500"/></svg></a>
+    <span class="title"><span class="mark"></span><b><span class="cut s">Your</span> <span class="cut s">file</span></b></span>
+    <span class="icon" aria-hidden="true"></span>
+  </header>
+
+  <div class="wrap">
+    <!-- 1. his statue -->
+    <section class="hero" id="hero" aria-label="Your statue">
+      <div class="statue" id="statue" aria-hidden="true"><div class="st">
+        <i class="floor"></i>
+        <canvas id="cv" width="720" height="960"></canvas>
+        <canvas id="gv" width="720" height="960"></canvas>
+      </div></div>
+      <h1 class="name rv"><i class="rule"></i><span class="cut l" id="name"></span><i class="rule"></i></h1>
+      <p class="knows rv"><span>Kairos knows you</span><i class="dia"></i><b id="pct">0%</b></p>
+      <p class="fine rv" id="counts"></p>
+    </section>
+
+    <div class="main" id="main">
+      <!-- 2. counsel style -->
+      <section class="sec rv" id="s-style">
+        <h2 class="sh"><span class="cut s">Counsel</span> <span class="cut s">style</span><i class="rule"></i></h2>
+        <div id="picks"></div>
+      </section>
+
+      <!-- 3. his voice -->
+      <section class="sec rv" id="s-voice">
+        <h2 class="sh"><span class="cut s">Your</span> <span class="cut s">voice</span><i class="rule"></i></h2>
+        <div class="vrow" id="vSays"><span class="lab">Says</span><div class="tags" id="phrases"></div></div>
+        <div class="vrow" id="vWrites"><span class="lab">Writes</span><div class="tags" id="habits"></div></div>
+        <div class="meter">
+          <div class="ml"><span>How well it writes like you</span><b id="vpct"></b></div>
+          <div class="crack" id="crack" role="img"></div>
+          <p class="fine" id="vfine"></p>
+        </div>
+      </section>
+
+      <!-- 4. his pattern -->
+      <section class="sec rv" id="s-pattern">
+        <h2 class="sh"><span class="cut s">Your</span> <span class="cut s">pattern</span><i class="rule"></i></h2>
+        <div id="pattern"></div>
+      </section>
+
+      <!-- 5. moments taken -->
+      <section class="sec rv" id="s-moments">
+        <h2 class="sh"><span class="cut s">Moments</span> <span class="cut s">taken</span><i class="rule"></i><span class="n" id="mcount"></span></h2>
+        <div class="tally" id="tally" role="img"></div>
+        <ul class="rec" id="rec"></ul>
+      </section>
+
+      <!-- 6. people -->
+      <section class="sec rv" id="s-people">
+        <h2 class="sh"><span class="cut s">People</span><i class="rule"></i></h2>
+        <ul class="ppl" id="ppl"></ul>
+      </section>
+
+      <!-- the old file fields, kept calm -->
+      <section class="sec rv" id="s-file">
+        <h2 class="sh"><span class="cut s">On</span> <span class="cut s">file</span><i class="rule"></i></h2>
+        <ul class="file" id="file"></ul>
+      </section>
+
+      <div class="end rv">
+        <a class="btn" href="chat.html"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10H4M9 5l-5 5 5 5"/></svg>Back to the chat</a>
+        <p class="fine" id="endNote">Only you see this.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="skip" aria-hidden="true"><span>The more Kairos knows you, the more of you shows.</span>Tap to skip</div>
+  <div class="toast" id="toast" role="status"></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+var Q=new URLSearchParams(location.search), NS='http://www.w3.org/2000/svg', root=document.documentElement;
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function clamp(v,a,b){return v<a?a:v>b?b:v}
+function RS(seed){var s=(seed*7919+13)%2147483647;return function(){s=(s*16807)%2147483647;return s/2147483647}}
+function f1(v){return Math.round(v*10)/10}
+function unit(v){v=+v||0;return clamp(v>1?v/100:v,0,1)} /* takes 0.42 or 42 */
+function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function ago(n){var d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-n);return iso(d)}
+function day(s){var m=/^(\d{4})-(\d\d)-(\d\d)/.exec(String(s||''));return m?new Date(+m[1],+m[2]-1,+m[3],12):null}
+var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function toast(t){var x=$('#toast');x.textContent=t;x.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){x.classList.remove('on')},1900)}
+
+/* =====================================================================================================
+   THE FILE. Live: the real one from the coach on this Mac (GET /api/me). Anywhere else (the published copy, or opened
+   from disk) it is this made-up file for a made-up man.
+   ===================================================================================================== */
+var SAMPLE={
+  name:'Caleb', goal:'An actual date, not a pen pal.', root_issue:'scarcity', what_lands:'Blunt truth, then one clear move.', current_play:'Ask once, with a day and a place.',
+  statue:{progress:.42, learned_count:31, moments_count:7},
+  style:{length:'short', bluntness:'straight', texts:'write it for me', checkins:'big moments only', learned:['length','bluntness']},
+  voice:{phrases:['ayyy','tbh','lowkey','bet','we\'ll see'], habits:['short lines','lowercase','no periods'], score:.64, samples:18},
+  pattern:{name:'The speech', line:'You explain your goals when she wants lightness.', caught:[ago(25),ago(22),ago(16),ago(9),ago(2)]},
+  moments:[
+    {date:ago(26), kind:'opened', text:'Said hi first at the gym.'},
+    {date:ago(21), kind:'number', text:'Asked for her number. Got it.'},
+    {date:ago(17), kind:'walked away', text:'Walked away clean.'},
+    {date:ago(12), kind:'held', text:'No double text. Held two days.'},
+    {date:ago(8), kind:'reached', text:'Sent the taco text.'},
+    {date:ago(5), kind:'asked', text:'Asked her out. A day and a place.'},
+    {date:ago(3), kind:'date set', text:'Set the date. Thursday at 8.'}
+  ],
+  people:[
+    {id:'s1', name:'Maya', stage:'Date set', last_move:'You asked for Thursday. She said yes.', next:'Confirm Wednesday night. One line.'},
+    {id:'s2', name:'J.', stage:'Gone quiet', last_move:'One light follow-up. No reply.', next:'Nothing. Let it sit.'}
+  ]
+};
+var LIVE=false, DATA=null;
+var ROOT={'confidence':['Confidence.','You don\'t believe you can yet.'],'self-value':['Self-value.','You give too much, too early.'],'scarcity':['Scarcity.','She feels like your only shot.']};
+/* the four pickers. `v` is what gets sent to the coach, `a` are other spellings it may send back */
+var STYLE=[
+  {key:'length', label:'Length', opts:[{v:'one line',t:'One line',a:['oneline','1line','line']},{v:'short',t:'Short',a:['short']},{v:'full',t:'Full',a:['full','long']}]},
+  {key:'bluntness', label:'Bluntness', opts:[{v:'easy',t:'Easy',a:['easy','gentle','soft']},{v:'straight',t:'Straight',a:['straight']},{v:'no mercy',t:'No mercy',a:['nomercy','brutal']}]},
+  {key:'texts', label:'Texts', opts:[{v:'ideas only',t:'Ideas only',a:['ideasonly','ideas']},{v:'write it for me',t:'Write it for me',a:['writeitforme','write','writeit']}]},
+  {key:'checkins', label:'Check-ins', opts:[{v:'never',t:'Never',a:['never','off','none']},{v:'big moments only',t:'Big moments only',a:['bigmomentsonly','bigmoments','big']}]}
+];
+function norm(s){return String(s==null?'':s).toLowerCase().replace(/[^a-z0-9]/g,'')}
+function optIndex(def,val){
+  var n=norm(val),i,j;
+  for(i=0;i<def.opts.length;i++){if(norm(def.opts[i].v)===n)return i;for(j=0;j<def.opts[i].a.length;j++)if(def.opts[i].a[j]===n)return i}
+  return -1;
+}
+function post(path,body){
+  if(!LIVE)return Promise.resolve(true);
+  return fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){if(!r.ok)throw 0;return true});
+}
+
+/* =====================================================================================================
+   1. THE STATUE. The homepage frames, from the rough block (0) to the finished bust (80). `statue.progress` picks the
+   frame. His wins are thin gold veins that climb from the base: they are drawn on a second layer and cut to the shape
+   of the stone in that frame, so the gold only ever sits on marble.
+   ===================================================================================================== */
+var LASTF=80, cv=$('#cv'), ctx=cv.getContext('2d'), gv=$('#gv'), gx=gv.getContext('2d'), frames=[], cur=0, shownPct=-1, pctEl=$('#pct');
+function pad3(i){return ('00'+i).slice(-3)}
+function loadFrame(i,cb){
+  if(frames[i]){if(frames[i].ok&&cb)cb();else if(cb)frames[i].cbs.push(cb);return}
+  var im=new Image(), f=frames[i]={im:im,ok:false,cbs:cb?[cb]:[]};
+  im.onload=function(){f.ok=true;f.cbs.forEach(function(c){c()});f.cbs=[]};
+  im.src='img/statue/f_'+pad3(i)+'.webp';
+}
+function bestFrame(i){ /* the frame asked for, or the nearest one below it that has arrived */
+  for(var k=i;k>=0;k--)if(frames[k]&&frames[k].ok)return k;
+  for(k=i+1;k<=LASTF;k++)if(frames[k]&&frames[k].ok)return k;
+  return -1;
+}
+function drawStatue(){
+  var k=bestFrame(Math.round(cur));if(k<0)return k;
+  ctx.clearRect(0,0,720,960);ctx.drawImage(frames[k].im,0,0,720,960);
+  var p=Math.round(cur/LASTF*100);if(p!==shownPct){shownPct=p;pctEl.textContent=p+'%'}
+  return k;
+}
+/* the veins: a trunk up the middle of the stone, then branches. All below the face, in the frame's own 720 x 960 space. */
+var VEINS=(function(){
+  var raw=[
+    [[352,856],[358,812],[349,768],[362,722],[355,678],[366,636],[358,596]],
+    [[349,768],[322,748],[302,722],[290,690]],
+    [[362,722],[392,704],[410,676],[434,658]],
+    [[358,596],[330,574],[306,550],[290,516],[264,500],[252,472]],
+    [[366,636],[396,614],[420,584],[452,568],[470,538],[484,504]],
+    [[306,550],[313,518],[299,488],[307,458]],
+    [[420,584],[428,550],[415,522],[424,492],[411,466]]
+  ], rnd=RS(41), out=[], total=0;
+  raw.forEach(function(p){
+    var pts=[p[0]],i,j;
+    for(i=1;i<p.length;i++){
+      var a=p[i-1],b=p[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(L/11)),nx=-(b[1]-a[1])/L,ny=(b[0]-a[0])/L;
+      for(j=1;j<=n;j++){var t=j/n,o=j<n?(rnd()-.5)*5.4:0;pts.push([a[0]+(b[0]-a[0])*t+nx*o,a[1]+(b[1]-a[1])*t+ny*o])}
+    }
+    var len=0;for(i=1;i<pts.length;i++)len+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
+    out.push({pts:pts,len:len,from:total});total+=len;
+  });
+  out.total=total;return out;
+})();
+function veinPath(c,v,upto,dx,dy){ /* one vein, drawn from its start for `upto` px */
+  var p=v.pts,left=upto,i;c.beginPath();c.moveTo(p[0][0]+dx,p[0][1]+dy);
+  for(i=1;i<p.length&&left>0;i++){
+    var d=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]),t=Math.min(1,left/d);
+    c.lineTo(p[i-1][0]+(p[i][0]-p[i-1][0])*t+dx,p[i-1][1]+(p[i][1]-p[i-1][1])*t+dy);left-=d;
+  }
+  c.stroke();
+}
+function drawVeins(amount,frameIdx){ /* amount 0..1 of the whole vein tree */
+  gx.globalCompositeOperation='source-over';gx.clearRect(0,0,720,960);
+  if(amount<=0||frameIdx<0)return;
+  var reach=VEINS.total*amount, k=1/clamp((cv.clientHeight||480)/960,.35,1); /* k: picture px per screen px */
+  gx.lineJoin='miter';gx.lineCap='round';
+  [['rgba(52,38,8,.62)',1.85,-.45,-.55],['rgba(255,255,255,.85)',1.35,.65,.75],['#B68E3B',1.4,0,0]].forEach(function(L){
+    gx.strokeStyle=L[0];gx.lineWidth=L[1]*k;
+    VEINS.forEach(function(v){var u=reach-v.from;if(u>0)veinPath(gx,v,Math.min(u,v.len),L[2]*k,L[3]*k)});
+  });
+  gx.globalCompositeOperation='destination-in';gx.drawImage(frames[frameIdx].im,0,0,720,960);
+  gx.globalCompositeOperation='source-over';
+}
+var veinAmt=0, veinRaf=0;
+function growVeins(to,ms){
+  cancelAnimationFrame(veinRaf);gv.classList.add('on');
+  var k=bestFrame(Math.round(cur)),from=veinAmt,t0=performance.now();
+  if(!ms||RM){veinAmt=to;drawVeins(to,k);return}
+  (function step(now){
+    var t=clamp((now-t0)/ms,0,1),e=1-Math.pow(1-t,3);veinAmt=from+(to-from)*e;drawVeins(veinAmt,k);
+    if(t<1)veinRaf=requestAnimationFrame(step);
+  })(t0);
+}
+
+/* =====================================================================================================
+   RENDER: everything under the statue is built from the file
+   ===================================================================================================== */
+function crackPath(w,seed){ /* a hairline that wanders a little, one point every 6 to 16 px */
+  var rnd=RS(seed),x=0,d='M0,6';
+  for(;;){x+=6+rnd()*10;if(x>w-5)break;d+='L'+f1(x)+','+f1(6+(rnd()-.5)*3.2)}
+  return d+'L'+f1(w)+',6';
+}
+function buildCrack(){
+  var box=$('#crack'),w=box.clientWidth||300,d=crackPath(w,7),p=VOICE.p;
+  var svg=function(inner){return '<svg viewBox="0 0 '+w+' 12" preserveAspectRatio="none">'+inner+'</svg>'};
+  box.innerHTML=svg('<path class="cr-l" d="'+d+'" transform="translate(.8 1)"/><path class="cr-d" d="'+d+'"/>')+
+    '<div class="fillc"><div class="filli">'+svg('<path class="cr-e" d="'+d+'" transform="translate(-.3 -.5)"/><path class="cr-g" d="'+d+'"/>')+'</div></div>';
+  box.setAttribute('aria-label','Writes like you: '+Math.round(p*100)+' percent');
+  setCrack();
+}
+var VOICE={p:0,open:false};
+function setCrack(){
+  var a=$('#crack .fillc'),b=$('#crack .filli');if(!a)return;
+  var off=(VOICE.open?(1-VOICE.p):1)*100;
+  a.style.transform='translate3d('+(-off).toFixed(2)+'%,0,0)';b.style.transform='translate3d('+off.toFixed(2)+'%,0,0)';
+}
+function tallySvg(n,start,bigs){ /* up to five strokes: four upright, the fifth cut across them */
+  var w=n===5?50:n*10+4, s='<svg viewBox="0 0 '+w+' 34" aria-hidden="true">', rnd=RS(start+3), i;
+  function stroke(x1,y1,x2,y2,g){
+    var a=g?'t-gd':'t-d',b=g?'t-g':'t-b';
+    return '<line class="'+a+'" x1="'+f1(x1-.8)+'" y1="'+f1(y1-1)+'" x2="'+f1(x2-.8)+'" y2="'+f1(y2-1)+'" stroke-width="3"/>'+
+      '<line class="t-l" x1="'+f1(x1+1.1)+'" y1="'+f1(y1+1.3)+'" x2="'+f1(x2+1.1)+'" y2="'+f1(y2+1.3)+'" stroke-width="2.6"/>'+
+      '<line class="'+b+'" x1="'+f1(x1)+'" y1="'+f1(y1)+'" x2="'+f1(x2)+'" y2="'+f1(y2)+'" stroke-width="2.7"/>';
+  }
+  for(i=0;i<Math.min(n,4);i++){var x=(n===5?9:5)+i*10,t=(rnd()-.5)*3;s+=stroke(x+t,4+rnd()*2.5,x-t,30-rnd()*2.5,bigs[start+i])}
+  if(n===5)s+=stroke(2,25+rnd()*2,48,8+rnd()*2,bigs[start+4]);
+  return s+'</svg>';
+}
+function isBig(m){return m.big===true||(m.big==null&&/date|walk|kiss|first/i.test(String(m.kind||'')))}
+function dateLabel(s){var d=day(s);if(!d)return '';return MON[d.getMonth()]+' '+d.getDate()+(d.getFullYear()!==new Date().getFullYear()?' ’'+String(d.getFullYear()).slice(2):'')}
+
+function render(D){
+  DATA=D;
+  var st=D.statue||{}, sty=D.style||{}, vo=D.voice||{}, mo=(D.moments||[]).slice(), pe=D.people||[];
+  /* statue line */
+  $('#name').textContent=D.name||'You';
+  var bits=[];
+  if(st.learned_count!=null)bits.push(st.learned_count+(st.learned_count===1?' thing learned':' things learned'));
+  var mc=st.moments_count!=null?st.moments_count:mo.length;
+  bits.push(mc+(mc===1?' moment taken':' moments taken'));
+  var c=$('#counts');c.textContent=bits.join(' · ');
+  if(!LIVE){var em=el('em',null,' · sample');c.appendChild(em)}
+
+  /* 2. counsel style */
+  var picks=$('#picks');picks.textContent='';
+  var learned=(sty.learned||[]).map(norm);
+  STYLE.forEach(function(def){
+    var idx=optIndex(def,sty[def.key]), n=def.opts.length;
+    var row=el('div','pick'+(learned.indexOf(norm(def.key))>=0?' is-learned':''));
+    var pl=el('div','pl');pl.appendChild(el('span','lab',def.label));
+    var ln=el('span','learned');ln.appendChild(el('i','dia'));ln.appendChild(document.createTextNode('learned from you'));pl.appendChild(ln);
+    var opts=el('div','opts');opts.style.setProperty('--n',n);opts.setAttribute('role','radiogroup');opts.setAttribute('aria-label',def.label);
+    var track=el('div','track');track.style.setProperty('--n',n);track.appendChild(el('i','rule'));
+    var peg=el('i','peg');peg.style.setProperty('--i',Math.max(0,idx));if(idx<0)peg.style.opacity='0';
+    def.opts.forEach(function(o,i){
+      var b=el('button',null,o.t);b.type='button';b.setAttribute('role','radio');b.setAttribute('aria-checked',i===idx?'true':'false');
+      b.addEventListener('click',function(){
+        var was=$$('button',opts).map(function(x){return x.getAttribute('aria-checked')==='true'}).indexOf(true), wasLearned=row.classList.contains('is-learned');
+        if(was===i)return;
+        function set(j,lr){$$('button',opts).forEach(function(x,k){x.setAttribute('aria-checked',k===j?'true':'false')});peg.style.opacity=j<0?'0':'';peg.style.setProperty('--i',Math.max(0,j));row.classList.toggle('is-learned',lr)}
+        set(i,false); /* he chose it himself now, so the "learned from you" mark goes */
+        post('/api/style',{key:def.key,value:o.v}).catch(function(){set(was,wasLearned);toast('Didn’t save. Try again.')});
+      });
+      opts.appendChild(b);
+      var tick=el('i','st');tick.style.left='calc('+((i+.5)/n*100)+'% - .5px)';track.appendChild(tick);
+    });
+    track.appendChild(peg);row.appendChild(pl);row.appendChild(opts);row.appendChild(track);picks.appendChild(row);
+  });
+
+  /* 3. voice */
+  var ph=$('#phrases'),hb=$('#habits'),tilt=[-1.1,.7,-.4,1,-.8,.5,-.2,.9];ph.textContent='';hb.textContent='';
+  (vo.phrases||[]).forEach(function(p,i){var t=el('span','tag',p);t.style.setProperty('--t',tilt[i%tilt.length]+'deg');ph.appendChild(t)});
+  (vo.habits||[]).forEach(function(h){hb.appendChild(el('span','tag h',h))});
+  $('#vSays').style.display=(vo.phrases||[]).length?'':'none';$('#vWrites').style.display=(vo.habits||[]).length?'':'none';
+  VOICE.p=unit(vo.score);$('#vpct').textContent=Math.round(VOICE.p*100)+'%';
+  var n=+vo.samples||0;
+  $('#vfine').textContent=n?('From '+n+' of your texts. Share more and it sharpens.'):'Drop in a few of your real texts and it starts to sound like you.';
+  buildCrack();
+
+  /* 4. pattern */
+  var pb=$('#pattern');pb.textContent='';
+  if(D.pattern&&D.pattern.name){
+    var h=el('h3','pname');String(D.pattern.name).split(/\s+/).forEach(function(w,i){if(i)h.appendChild(document.createTextNode(' '));h.appendChild(el('span','cut',w))});h.setAttribute('aria-label',D.pattern.name);
+    pb.appendChild(h);if(D.pattern.line)pb.appendChild(el('p','pline',D.pattern.line));
+    var WEEKS=4,N=WEEKS*7,today=new Date();today.setHours(12,0,0,0);
+    var per=[],hit=0,i;for(i=0;i<N;i++)per.push(0);
+    (D.pattern.caught||[]).forEach(function(s){var d=day(s);if(!d)return;var a=Math.round((today-d)/864e5);if(a>=0&&a<N){per[N-1-a]++;hit++}});
+    var days=el('div','days');days.setAttribute('role','img');days.setAttribute('aria-label','Caught '+hit+' times in the last '+WEEKS+' weeks');
+    for(i=0;i<N;i++)days.appendChild(el('i',(i&&i%7===0?'w ':'')+(per[i]?'c'+(per[i]>1?' x2':''):'')));
+    pb.appendChild(days);
+    var dl=el('div','dl');dl.appendChild(el('span',null,WEEKS+' weeks ago'));dl.appendChild(el('b',null,hit?('Caught '+hit+(hit===1?' time':' times')):'Not caught lately'));dl.appendChild(el('span',null,'today'));
+    pb.appendChild(dl);
+  }else{
+    pb.appendChild(el('p','none','Nothing named yet. Kairos names it once it shows up twice.'));
+  }
+
+  /* 5. moments */
+  mo.sort(function(a,b){return String(a.date)<String(b.date)?-1:1});
+  var bigs=mo.map(isBig), tl=$('#tally'), rec=$('#rec'), html='', k;
+  for(k=0;k<mo.length;k+=5)html+=tallySvg(Math.min(5,mo.length-k),k,bigs);
+  tl.innerHTML=html;tl.setAttribute('aria-label',mo.length+' moments taken');tl.style.display=mo.length?'':'none';
+  $('#mcount').textContent=mo.length?String(mo.length):'';
+  rec.textContent='';
+  var old=$('#s-moments .more');if(old)old.remove();
+  if(!mo.length)rec.appendChild(el('li','none','None yet. The first real move goes here.'));
+  var SHOW=7, rev=mo.slice().reverse();
+  rev.forEach(function(m,i){
+    var li=el('li',isBig(m)?'big':'');var d=el('span','d');d.appendChild(el('span','cut s',dateLabel(m.date)));
+    li.appendChild(d);li.appendChild(el('p',null,m.text||m.kind||''));if(i>=SHOW)li.hidden=true;rec.appendChild(li);
+  });
+  if(rev.length>SHOW){
+    var more=el('button','more','Show all '+rev.length);more.type='button';
+    more.addEventListener('click',function(){$$('li',rec).forEach(function(li){li.hidden=false});more.remove()});
+    rec.parentNode.appendChild(more);
+  }
+
+  /* 6. people */
+  var ul=$('#ppl');ul.textContent='';
+  function noPeople(){if(!ul.children.length)ul.appendChild(el('li','none','No one on file.'))}
+  pe.forEach(function(p){
+    var li=el('li'), body=el('div'), head=el('div','ph'), nm=String(p.name||'?');
+    li.appendChild(el('span','ini',nm.replace(/[^A-Za-z0-9]/g,'').charAt(0).toUpperCase()||'?'));
+    head.appendChild(el('b',null,nm));if(p.stage)head.appendChild(el('span',null,p.stage));body.appendChild(head);
+    function line(lab,text,cls){if(!text)return;var r=el('div','pk'+(cls||''));r.appendChild(el('span','lab',lab));r.appendChild(el('span',null,text));body.appendChild(r)}
+    line('Last',p.last_move);line('Next',p.next,' nx');
+    var pe2=el('div','pe'), e=el('button','e','erase'), q=el('span','q'), yes=el('button','yes','Yes'), no=el('button','no','Keep');
+    e.type=yes.type=no.type='button';e.setAttribute('aria-label','Erase '+nm);
+    q.appendChild(document.createTextNode('Erase?'));q.appendChild(yes);q.appendChild(no);pe2.appendChild(e);pe2.appendChild(q);
+    function ask(on){$$('.pe.ask',ul).forEach(function(x){x.classList.remove('ask');x.parentNode.classList.remove('asking')});if(on){pe2.classList.add('ask');li.classList.add('asking');no.focus()}}
+    e.addEventListener('click',function(){ask(true)});
+    no.addEventListener('click',function(){ask(false);e.focus()});
+    yes.addEventListener('click',function(){
+      yes.disabled=true;
+      post('/api/person/erase',{id:p.id}).then(function(){
+        /* she fades out, then the entries under her slide up into the gap */
+        var rest=$$('li',ul).slice($$('li',ul).indexOf(li)+1).concat($$('#s-people ~ *')), tops=rest.map(function(x){return x.offsetTop});
+        function drop(){
+          li.remove();noPeople();
+          rest.forEach(function(x,i){var dy=tops[i]-x.offsetTop;if(!dy||RM)return;x.style.transition='none';x.style.transform='translate3d(0,'+dy+'px,0)';x.offsetHeight;x.style.transition='transform .45s cubic-bezier(.3,.7,.2,1)';x.style.transform='';
+            setTimeout(function(){x.style.transition=''},500)});
+        }
+        if(RM)drop();else{li.classList.add('gone');setTimeout(drop,360)}
+      }).catch(function(){yes.disabled=false;ask(false);toast('Didn’t erase. Try again.')});
+    });
+    li.appendChild(body);li.appendChild(pe2);ul.appendChild(li);
+  });
+  noPeople();
+
+  /* the calm part */
+  var fl=$('#file');fl.textContent='';
+  function row(lab,strong,text){if(!strong&&!text)return;var li=el('li');li.appendChild(el('span','lab',lab));var p=el('p');if(strong){p.appendChild(el('b',null,strong));if(text)p.appendChild(document.createTextNode(' '+text))}else p.textContent=text;li.appendChild(p);fl.appendChild(li)}
+  row('Wants',null,D.goal);row('Now',null,D.current_play);
+  var rk=String(D.root_issue||'').toLowerCase().replace(/[_\s]+/g,'-');
+  if(ROOT[rk])row('Root',ROOT[rk][0],ROOT[rk][1]);else row('Root',null,rk&&rk!=='unknown'?D.root_issue:'Not clear yet.');
+  row('Lands',null,D.what_lands);
+  $('#endNote').textContent=LIVE?'Only you see this.':'A sample file. Yours is only ever seen by you.';
+}
+
+/* =====================================================================================================
+   OPENING. The first time, the block is carved down to where he stands today while the file comes up out of the stone.
+   Tap anywhere to skip. After that the page just opens (and if he has grown since last time, the stone chips from
+   where he left it). Reduced motion: the finished page.
+   ===================================================================================================== */
+var io=null, opened=false, HOLD=+Q.get('hold')||0; /* ?carve=1&hold=0.5 stops the opening half way, for a still */
+function reveal(now){
+  opened=true;root.classList.remove('carving');
+  if(now)root.classList.add('now');
+  var list=$$('.rv');
+  if(now||RM||!('IntersectionObserver' in window)){list.forEach(function(x){x.classList.add('in')});VOICE.open=true;setCrack();if(now)requestAnimationFrame(function(){requestAnimationFrame(function(){root.classList.remove('now')})});return}
+  var n=0;
+  io=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(!e.isIntersecting)return;io.unobserve(e.target);
+      e.target.style.setProperty('--dl',(n++*.09).toFixed(2)+'s');e.target.classList.add('in');
+      if(e.target.id==='s-voice'){VOICE.open=true;setCrack()}
+      setTimeout(function(){n=Math.max(0,n-1)},140);
+    });
+  },{rootMargin:'0px 0px -6% 0px',threshold:.05});
+  list.forEach(function(x){io.observe(x)});
+}
+function open(D){
+  var target=Math.round(unit((D.statue||{}).progress)*LASTF), wins=clamp(((D.statue||{}).moments_count!=null?D.statue.moments_count:(D.moments||[]).length)/10,0,1);
+  var seen=null;try{seen=localStorage.getItem('kairos.file.frame')}catch(e){}
+  var carve=Q.get('carve'), first=carve==='1'||(carve!=='0'&&seen==null), from=first?0:clamp(seen==null?target:+seen||0,0,target);
+  try{localStorage.setItem('kairos.file.frame',String(target))}catch(e){}
+  function settle(now){
+    cur=target;loadFrame(target,function(){drawStatue();pctEl.textContent=Math.round(unit((D.statue||{}).progress)*100)+'%';growVeins(wins,now?0:1100)});
+    if(!opened)reveal(now);
+  }
+  if(RM||carve==='0'||(!first&&from>=target)){settle(carve==='0'||RM);return}
+  /* play the stone from `from` to `target` */
+  var i,done=false,raf=0,t0=0,dur=first?900+target*38:700+(target-from)*45;
+  for(i=from;i<=target;i++)loadFrame(i);
+  cur=from;loadFrame(from,drawStatue);
+  if(first){ /* his name and the rising number are there from the start. The rest comes up once the stone is most of the way. */
+    root.classList.add('carving');
+    $$('.hero .rv').forEach(function(x,i){x.style.setProperty('--dl',(.2+i*.14).toFixed(2)+'s');x.classList.add('in')});
+  }else reveal(false);
+  function finish(now){
+    if(done)return;done=true;cancelAnimationFrame(raf);off();settle(now);
+  }
+  function skip(e){if(e.type==='keydown'&&e.key==='Tab')return;finish(true)}
+  function off(){removeEventListener('pointerdown',skip,true);removeEventListener('keydown',skip,true);removeEventListener('wheel',skip,true)}
+  if(first){addEventListener('pointerdown',skip,true);addEventListener('keydown',skip,true);addEventListener('wheel',skip,{capture:true,passive:true})}
+  function step(now){
+    if(done)return;
+    if(!t0){ /* wait for the first few frames, so the stone never jumps */
+      var need=Math.min(target,from+5),ok=true;for(i=from;i<=need;i++)if(!frames[i]||!frames[i].ok)ok=false;
+      if(!ok){raf=requestAnimationFrame(step);return}
+      t0=now+(first?350:150);
+    }
+    var t=clamp((now-t0)/dur,0,HOLD||1),e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+    cur=from+(target-from)*e;drawStatue();
+    if(first&&!opened&&t>.62)reveal(false);
+    if(HOLD&&t>=HOLD)return;
+    if(t<1)raf=requestAnimationFrame(step);else finish(false);
+  }
+  raf=requestAnimationFrame(step);
+}
+
+function start(D,live){
+  /* for checking the sample only: ?p=0.8 sets how far the stone is carved, ?wins=10 sets how much gold */
+  if(!live&&Q.get('p')!=null)D.statue.progress=+Q.get('p');
+  if(!live&&Q.get('wins')!=null)D.statue.moments_count=+Q.get('wins');
+  LIVE=live;render(D);open(D);
+}
+loadFrame(0,function(){if(!DATA)drawStatue()});
+var local=/^https?:$/.test(location.protocol)&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&Q.get('sample')!=='1';
+if(local){
+  var ac=('AbortController' in window)?new AbortController():null, to=setTimeout(function(){if(ac)ac.abort()},4000);
+  fetch('/api/me',{signal:ac?ac.signal:undefined,headers:{'Accept':'application/json'}}).then(function(r){if(!r.ok)throw 0;return r.json()})
+    .then(function(j){clearTimeout(to);if(!j||typeof j!=='object'||!j.statue)throw 0;start(j,true)})
+    .catch(function(){clearTimeout(to);start(SAMPLE,false)});
+}else start(SAMPLE,false);
+
+var rz=0,lastW=innerWidth;
+addEventListener('resize',function(){if(innerWidth===lastW)return;lastW=innerWidth;clearTimeout(rz);rz=setTimeout(function(){if(DATA){root.classList.add('now');buildCrack();if(veinAmt>0)drawVeins(veinAmt,bestFrame(Math.round(cur)));requestAnimationFrame(function(){requestAnimationFrame(function(){root.classList.remove('now')})})}},150)});
+})();
+</script>
+</body>
+</html>

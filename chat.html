@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kairos: the chat</title>
+<meta name="claude:search" content="The chat screen for Kairos, private AI counsel for men's dating and relationships. A sample conversation with the coach on white Greek marble: he drops in a small screenshot of her texts, one quiet carved line counts the real stories the coach reads while it thinks, the coach gives one short read, and the next move follows as one plain line with a small button that writes it in his own words. His own messages sit on small stone plates. Carved capitals, a carved logo mark, worn soft corners and gilt letters.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#EEF0F3">
+<link rel="icon" type="image/png" href="icon-64.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/marble2.jpg">
+<style>
+/* THE LOOK: the same crumbled white Greek marble as the Kairos page. Carved capitals and a carved mark (plain text-shadow
+   and small pictures, nothing live). Edges are worn soft, never dead square and never a pill. The stone lives in the frame
+   (start screen, top bar, menu, game plan tablet). The conversation stays light: his words sit on a small stone plate,
+   the coach is plain text, and the move is one line under a small gilt label. Only texts between him and HER (her
+   screenshot, the text written for him to send) look like a phone text. */
+:root{
+  --ink:#15181C; --ink2:#373C43; --ink3:#5A6068; --ink4:#868C94;
+  --hall:#F1F3F5; --stone:#E4E7EC; --line:rgba(24,30,38,.15);
+  --gold:#B48C3A; --goldtx:#84651F; --goldedge:#6E5418;
+  --caps:"Cinzel","Trajan Pro","Times New Roman",serif;
+  --sans:"Hanken Grotesk",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --sys:-apple-system,system-ui,"SF Pro Text","Helvetica Neue",Arial,sans-serif; --him:#0A7CFF; --her:#DEDFE3;
+  /* worn stone corners: small, and a touch uneven, the way old marble edges wear smooth */
+  --r:8px 6px 9px 7px/7px 9px 6px 8px; --rs:6px 5px 7px 5px/5px 7px 5px 6px; --rl:11px 9px 12px 10px/10px 12px 9px 11px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background-color:#CCD1D7;background-image:url(img/marble2.jpg);background-blend-mode:multiply;background-size:1000px auto;background-position:-300px -500px;color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;overflow:hidden;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+h1,h2,h3,p,ul{margin:0;padding:0}
+ul{list-style:none}
+
+.app{position:relative;height:100svh;max-width:480px;margin:0 auto;background:var(--hall);overflow:hidden;display:flex;flex-direction:column}
+/* the marble, lifted a little so the words stay sharp in sunlight */
+.app::before{content:"";position:absolute;inset:0;background:url(img/marble2.jpg) -120px -80px/1200px auto;opacity:.62;pointer-events:none}
+@media (min-width:520px){
+  body{display:flex;align-items:center}
+  .app{width:100%;height:min(100svh,900px);border-radius:var(--rl);box-shadow:0 0 0 1px rgba(24,30,38,.2),3px 9px 0 -1px #B9BEC6,0 50px 70px -40px rgba(28,38,54,.7)}
+}
+
+/* carved words: one light from the upper left. A dark edge above and to the left, a white lip below and to the right.
+   Plain text-shadow, the same cut as the Kairos page, so nothing is redrawn while the chat scrolls. */
+.cut{display:inline-block;white-space:pre;color:#555A61;text-shadow:-.7px -1.2px .4px rgba(30,36,46,.62),1.2px 1.6px .3px #fff}
+.cut.l{text-shadow:-1px -1.6px .5px rgba(30,36,46,.64),1.5px 2px .4px #fff}
+.cut.s{text-shadow:-.5px -.9px .3px rgba(30,36,46,.58),.9px 1.2px .2px #fff}
+.cut.g{color:#A88335;text-shadow:-.7px -1.2px .4px rgba(74,52,10,.6),1.2px 1.6px .3px #fff}
+.cut.g.s{text-shadow:-.5px -.9px .3px rgba(74,52,10,.55),.9px 1.2px .2px #fff}
+/* a gilt word: a gold twin on top that fades in */
+.gw{position:relative;display:inline-block}
+.gw .g{position:absolute;left:0;top:0;opacity:0;transition:opacity 1.2s ease .35s}
+.lit .gw .g{opacity:1}
+/* the mark: carved, shown only by light and shadow. The carving is a picture (img/mark-*.webp), drawn once. */
+.mark{position:relative;display:block;flex:none;width:28px;height:28px}
+.mark::before{content:"";position:absolute;inset:-14%;background:url(img/mark-m.webp) center/100% 100% no-repeat}
+.mark.s::before{background-image:url(img/mark-s.webp)}
+.mark.l::before{background-image:url(img/mark-l.webp)}
+/* a piece of broken stone drawn by the script, behind the words that sit on it */
+.ruin{position:absolute;left:0;top:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:visible}
+
+/* ---------- top bar ---------- */
+.top{position:relative;z-index:5;flex:none;height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;
+  background:linear-gradient(rgba(241,243,245,.95) 62%,rgba(241,243,245,0))}
+.icon{width:44px;height:44px;display:grid;place-items:center;border-radius:var(--rs);transition:background .2s}
+.icon:active{background:rgba(21,24,28,.07)}
+.icon svg{width:22px;height:22px}
+.title{display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit}
+.title b{font-family:var(--caps);font-weight:600;font-size:19px;letter-spacing:.2em;text-transform:uppercase}
+
+/* ---------- thread ---------- */
+.scroll{position:relative;z-index:1;flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.thread{padding:14px 20px calc(120px + var(--safe-b))}
+.msg{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translate3d(0,10px,0)}to{opacity:1;transform:none}}
+.him{display:flex;flex-direction:column;align-items:flex-end;gap:8px;margin:6px 0 20px}
+/* his messages to Kairos: a thin plate of grey stone laid on the marble, right side. Kairos's own type, dark ink, no tail.
+   The plate is one small picture stretched from its middle (corners keep their shape): lit from the upper left, its thin
+   side showing below and to the right, and the upper right corner worn off. */
+.him p{position:relative;z-index:0;max-width:82%;padding:8px 16px 11px 14px;font-size:16.5px;line-height:1.38;font-weight:500;color:var(--ink);letter-spacing:-.006em;text-wrap:pretty}
+.him p::before{content:"";position:absolute;z-index:-1;inset:0;border:14px solid transparent;
+  border-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 40 40'%3E%3CclipPath id='o'%3E%3Cpath clip-rule='evenodd' d='M0 0H40V40H0ZM.7 8C.7 3.6 3.5.7 8 .7H26.6L29 3.7L32.5 4.4L34.1 8.3L36.9 9.6L38 12.8V30.4C38 34.8 35.4 37.3 31 37.3H8.4C3.8 37.3.7 34.6.7 30Z'/%3E%3C/clipPath%3E%3CclipPath id='i'%3E%3Cpath d='M.7 8C.7 3.6 3.5.7 8 .7H26.6L29 3.7L32.5 4.4L34.1 8.3L36.9 9.6L38 12.8V30.4C38 34.8 35.4 37.3 31 37.3H8.4C3.8 37.3.7 34.6.7 30Z'/%3E%3C/clipPath%3E%3Cg clip-path='url(%23o)'%3E%3Cpath transform='translate(1.3 2)' d='M.7 8C.7 3.6 3.5.7 8 .7H26.6L29 3.7L32.5 4.4L34.1 8.3L36.9 9.6L38 12.8V30.4C38 34.8 35.4 37.3 31 37.3H8.4C3.8 37.3.7 34.6.7 30Z' fill='%23A7AEB9'/%3E%3C/g%3E%3Cpath d='M.7 8C.7 3.6 3.5.7 8 .7H26.6L29 3.7L32.5 4.4L34.1 8.3L36.9 9.6L38 12.8V30.4C38 34.8 35.4 37.3 31 37.3H8.4C3.8 37.3.7 34.6.7 30Z' fill='%23C4CAD3' fill-opacity='.52'/%3E%3Cg clip-path='url(%23i)'%3E%3Cpath d='M.7 30V8C.7 3.6 3.5.7 8 .7H26.6' fill='none' stroke='%23fff' stroke-opacity='.9' stroke-width='2.4'/%3E%3Cpath d='M26.6.7L29 3.7L32.5 4.4L28.6 6.6Z' fill='%23fff' fill-opacity='.75'/%3E%3Cpath d='M32.5 4.4L34.1 8.3L36.9 9.6L38 12.8L33.4 10.6L31 6.6Z' fill='%238A96A8' fill-opacity='.26'/%3E%3C/g%3E%3Cpath d='M.7 8C.7 3.6 3.5.7 8 .7H26.6L29 3.7L32.5 4.4L34.1 8.3L36.9 9.6L38 12.8V30.4C38 34.8 35.4 37.3 31 37.3H8.4C3.8 37.3.7 34.6.7 30Z' fill='none' stroke='%231E242E' stroke-opacity='.3' stroke-width='.7' stroke-linejoin='round'/%3E%3C/svg%3E") 35% fill/14px stretch}
+/* the text written for him to send HER is the one thing here that looks like a phone text: it is going to her phone */
+.ready span{position:relative;z-index:0;max-width:100%;background:var(--him);color:#fff;border-radius:1.06em;padding:.4em .8em .45em;font-family:var(--sys);font-size:15.5px;line-height:1.3;letter-spacing:-.012em}
+.ready span::before{content:"";position:absolute;z-index:-1;bottom:0;right:-.29em;width:1.41em;height:1.18em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20'%3E%3Cpath fill='%230A7CFF' d='M19 0V11C19 15.6 21.2 18.8 24 20C20.4 20.3 16.8 19.4 14.4 17.6C12.6 19 10.2 20 6.5 20H0V0Z'/%3E%3C/svg%3E") no-repeat 0 0/100% 100%}
+/* a screenshot of her texts that he dropped in. In the thread it is a small thumbnail (.thumb): the same picture made
+   small as a whole, so its tiny words keep their places. */
+.shot{display:block;width:132px;border-radius:15px;overflow:hidden;background:#fff;box-shadow:0 0 0 .5px rgba(24,30,38,.22),0 10px 16px -12px rgba(28,38,54,.55);
+  font-family:var(--sys);font-size:7.3px;line-height:1.25;letter-spacing:-.01em;color:#000;text-align:left;-webkit-text-size-adjust:none;text-size-adjust:none}
+.shot>*{display:block}
+.shot .sh{position:relative;height:4.5em;background:#F5F5F6;border-bottom:.5px solid #E0E1E5}
+.shot .sh::before{content:"";position:absolute;left:50%;top:.6em;width:2.1em;height:2.1em;margin-left:-1.05em;border-radius:50%;background:#C5C8CF}
+.shot .sh::after{content:"";position:absolute;left:50%;top:3.2em;width:4.4em;height:.42em;margin-left:-2.2em;border-radius:1em;background:#D2D4DA}
+.shot .sb{display:flex;flex-direction:column;gap:.85em;padding:1.5em 1em 1.6em;min-height:13.5em}
+.shot .sb i{font-style:normal;max-width:78%;padding:.5em .95em .55em;border-radius:1.3em}
+.shot .sb .a{align-self:flex-start;background:#E4E5E9}
+.shot .sb .b{align-self:flex-end;background:#0A7CFF;color:#fff}
+.shot .sb small{align-self:flex-end;font-size:.78em;color:#8A8D93;margin-top:-.55em}
+.shot .sf{margin:0 1em 1em;height:2.1em;border-radius:1.1em;box-shadow:inset 0 0 0 .5px #CDD0D5}
+.thumb{display:block;width:76px;height:100px}
+.thumb .shot{transform:scale(.576);transform-origin:0 0;box-shadow:0 0 0 1px rgba(24,30,38,.26),0 12px 16px -12px rgba(28,38,54,.5)}
+.coach{font-size:17px;line-height:1.52;color:var(--ink);margin:0 0 14px;letter-spacing:-.003em}
+.note{font-size:12.5px;color:var(--ink3);margin:0 0 8px}
+
+.thinking{display:inline-block;font-size:16px;font-weight:500;margin:2px 0 14px;
+  background:linear-gradient(90deg,#8A9098 0%,#8A9098 38%,#15181C 50%,#8A9098 62%,#8A9098 100%);background-size:240% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:shim 1.7s linear infinite}
+@keyframes shim{from{background-position:120% 0}to{background-position:-120% 0}}
+
+/* the search line: while the coach thinks, one quiet carved line counts the real stories it reads, with the kinds of
+   situation flicking by faintly under it. Each row is a fixed height and only transform and opacity move, so nothing
+   around it reflows. When the reply comes it folds into one small grey line ("Drew on 43 real stories") that stays. */
+.seek{margin:0 0 12px}
+.seek .r{position:relative;height:22px;overflow:hidden;display:flex;align-items:center;white-space:nowrap}
+.seek .in{display:flex;align-items:center;gap:9px;min-width:0}
+.seek .sk{font-family:var(--caps);font-weight:700;font-size:11px;line-height:1.2;letter-spacing:.16em;text-transform:uppercase}
+.seek .n{display:inline-block;min-width:4.6ch;font-size:13px;font-weight:600;color:var(--ink2);font-variant-numeric:tabular-nums}
+.seek .tk{font-size:13.5px;color:var(--ink4)}
+.seek .rs{font-size:13.5px;font-weight:600;color:var(--ink2)}
+.drew,.seek .dr{font-size:12.5px;font-weight:500;color:var(--ink3)}
+.drew{line-height:22px;margin:0 0 2px}
+.seek.done{margin:0 0 2px}
+
+/* the one small chart in the whole demo (Deep only): the ways this can go, the gold one is the likely one. One line tall. */
+.odds{display:flex;align-items:center;gap:11px;margin:-3px 0 15px;font-size:14.5px;line-height:1.3;font-weight:500;color:var(--ink3)}
+.odds svg{flex:none;width:46px;height:20px;overflow:visible}
+.odds path{fill:none;stroke:var(--ink2);stroke-linecap:round;stroke-linejoin:round}
+.odds .gold{stroke:var(--gold)}
+.odds circle{fill:var(--gold)}
+
+/* your move: part of the reply, the same width as the text. A small gilt label with a thin cut line, one line, one quiet button. */
+.move{margin:20px 0 22px}
+.move .k{display:flex;align-items:center;gap:8px;font-family:var(--caps);font-weight:700;font-size:12px;line-height:1;letter-spacing:.2em;text-transform:uppercase}
+.move .k .mark{width:17px;height:17px;margin:-3px 0 -2px -1px}
+.move .k::after{content:"";flex:1;height:1px;margin-left:5px;background:var(--line);box-shadow:0 1px 0 rgba(255,255,255,.9)}
+.move .a{font-size:17px;font-weight:600;line-height:1.4;margin-top:9px;letter-spacing:-.008em}
+.ready{display:flex;align-items:center;min-height:34px;margin-top:10px}
+.ready span{cursor:pointer;animation:rise .45s cubic-bezier(.2,.7,.2,1) both}
+.ready .thinking{margin:0;font-size:14.5px;font-style:normal}
+.write{position:relative;flex:none;height:34px;padding:0 12px 0 10px;border-radius:var(--rs);display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.66);color:var(--ink2);font-size:13.5px;font-weight:600;letter-spacing:-.003em;
+  box-shadow:inset 0 0 0 1px rgba(24,30,38,.2),1.5px 2px 0 -1px rgba(150,160,174,.5);transition:transform .15s,background .2s}
+.write::after{content:"";position:absolute;inset:-6px -4px}
+.write svg{width:14px;height:14px;color:var(--ink3)}
+.write:active{transform:scale(.97);background:#fff}
+.day{margin:26px 0 16px;display:flex;align-items:center;gap:12px;font-family:var(--caps);font-weight:600;font-size:13px;letter-spacing:.2em;text-transform:uppercase}
+.day::before,.day::after{content:"";flex:1;height:1px;background:var(--line);box-shadow:0 1px 0 rgba(255,255,255,.9)}
+
+/* ---------- empty state: the question up top, the three ways in just above the typing box ---------- */
+.empty{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;padding:54px 22px calc(102px + var(--safe-b));opacity:0;pointer-events:none;transition:opacity .4s}
+.app.is-empty .empty{opacity:1;pointer-events:auto}
+.app.is-empty .thread{visibility:hidden}
+.app.has-att .empty{padding-bottom:calc(176px + var(--safe-b))}
+.app.has-att .thread{padding-bottom:calc(194px + var(--safe-b))}
+.hero{margin:auto 0}
+.hero .mark{width:54px;height:54px;margin-bottom:22px}
+.empty h1{font-family:var(--caps);font-weight:600;font-size:43px;line-height:1.06;letter-spacing:.015em;text-transform:uppercase}
+.starts{display:flex;flex-direction:column;align-items:flex-start;gap:9px}
+.starts button{font-size:16px;font-weight:500;padding:12px 16px;border-radius:var(--r);background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 1px rgba(24,30,38,.2),2px 3px 0 -1px rgba(150,160,174,.5);display:flex;align-items:center;gap:10px;transition:transform .15s,background .2s}
+.starts button:active{transform:scale(.98);background:#fff}
+.starts svg{width:15px;height:15px;color:var(--ink3)}
+
+/* ---------- the typing box: a cut block with worn edges ---------- */
+.composer{position:absolute;left:0;right:0;bottom:0;z-index:6;padding:26px 12px calc(12px + var(--safe-b));background:linear-gradient(rgba(241,243,245,0),rgba(241,243,245,.97) 34%)}
+.pill{display:flex;flex-wrap:wrap;align-items:center;gap:5px;min-height:54px;padding:6px;border-radius:var(--r);background:#fff;box-shadow:0 0 0 1px rgba(24,30,38,.24),2px 3px 0 0 rgba(150,160,174,.55),0 14px 24px -16px rgba(28,38,54,.6)}
+.atts{display:none;flex:0 0 100%;padding:6px 6px 4px}
+.pill.has-att .atts{display:flex}
+.att{position:relative;display:block;width:48px;height:62px}
+.att .shot{transform:scale(.364);transform-origin:0 0;box-shadow:0 0 0 1.4px rgba(24,30,38,.3)} /* the same picture, made small as a whole so its tiny words keep their places */
+.att>i{position:absolute;right:-5px;top:-5px;width:15px;height:15px;border-radius:50%;background:rgba(21,24,28,.72) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 15'%3E%3Cpath d='M5 5l5 5M10 5l-5 5' stroke='%23fff' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") center/100% no-repeat}
+.plus{flex:none;width:36px;height:42px;border-radius:var(--rs);display:grid;place-items:center;color:var(--ink2)}
+.plus svg{width:22px;height:22px}
+.plus:active{background:rgba(21,24,28,.06)}
+.mode{flex:none;height:34px;padding:0 8px 0 7px;border-radius:var(--rs);background:#EEF0F3;box-shadow:inset 0 0 0 1px rgba(24,30,38,.1);font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;display:flex;align-items:center;gap:6px;transition:background .2s}
+.mode svg{width:11px;height:11px;color:var(--ink3)}
+.mode .coin{width:19px;height:19px}
+.app.deep .mode .coin{background-image:url(img/coin-gold-s.webp)}
+@media (max-width:430px){#modeName{display:none}.mode{padding:0 7px 0 6px;gap:5px}.mode .coin{width:22px;height:22px}} /* on a phone the coin alone says which mode */
+#input{flex:1;min-width:0;height:42px;border:0;outline:0;background:none;font:inherit;font-size:16px;letter-spacing:-.01em;color:var(--ink);padding:0 0 0 5px}
+#input::placeholder{color:var(--ink3);opacity:1}
+.send{flex:none;position:relative;width:42px;height:42px;border-radius:var(--rs);display:grid;place-items:center;color:var(--ink2);transition:background .25s,color .25s,transform .15s}
+.send svg{position:absolute;width:22px;height:22px;transition:opacity .2s,transform .3s cubic-bezier(.3,1.4,.5,1)}
+.send .arrow{opacity:0;transform:scale(.5) rotate(-40deg)}
+.pill.typing .send{background:#17191D;color:#EEF0F2}
+.pill.typing .send .mic{opacity:0;transform:scale(.5)}
+.pill.typing .send .arrow{opacity:1;transform:none}
+.send:active{transform:scale(.94)}
+
+/* ---------- mode panel ---------- */
+.scrim{position:absolute;inset:0;z-index:7;background:rgba(28,34,44,.3);opacity:0;pointer-events:none;transition:opacity .3s}
+.app.show-mode .scrim,.app.show-menu .scrim{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:10px;right:10px;bottom:calc(76px + var(--safe-b));z-index:8;background:#fff;border-radius:var(--rl);padding:7px;
+  box-shadow:0 0 0 1px rgba(24,30,38,.16),3px 4px 0 0 rgba(150,160,174,.6),0 30px 50px -20px rgba(28,38,54,.6);transform:translate3d(0,24px,0) scale(.97);transform-origin:20% 100%;opacity:0;pointer-events:none;
+  transition:transform .34s cubic-bezier(.2,.9,.3,1),opacity .22s}
+.app.show-mode .sheet{transform:none;opacity:1;pointer-events:auto}
+.opt{width:100%;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:var(--r);text-align:left;transition:background .2s}
+.opt:active,.opt.on{background:#EEF0F3}
+.opt div{flex:1;min-width:0}
+.opt b{display:flex;align-items:center;gap:9px;font-size:16.5px;font-weight:600}
+.opt span{display:block;font-size:13.5px;color:var(--ink3);line-height:1.3}
+.opt em{display:flex;align-items:center;gap:7px;font-style:normal;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink2)}
+/* the coins: the struck Kairos head. Silver is a Normal reply, gold is a Deep one. */
+.coin{display:block;flex:none;width:24px;height:24px;background:url(img/coin-silver-s.webp) center/contain no-repeat}
+.coin.g{background-image:url(img/coin-gold-s.webp)}
+.opt .tick{flex:none;width:20px;height:20px;opacity:0;transition:opacity .2s}
+.opt.on .tick{opacity:1}
+
+/* ---------- menu ---------- */
+.drawer{position:absolute;left:0;top:0;bottom:0;width:min(86%,360px);z-index:9;background:var(--hall);padding:14px 16px calc(16px + var(--safe-b));display:flex;flex-direction:column;
+  transform:translate3d(-104%,0,0);transition:transform .38s cubic-bezier(.2,.85,.25,1);box-shadow:30px 0 60px -30px rgba(28,38,54,.6);overflow-y:auto}
+.drawer::before{content:"";position:absolute;inset:0;background:url(img/marble2.jpg) -700px -300px/1200px auto;opacity:.75;pointer-events:none}
+.drawer>*{position:relative}
+.app.show-menu .drawer{transform:none}
+.drawer .title{height:40px;margin-bottom:14px;align-self:flex-start}
+.newchat{display:flex;align-items:center;justify-content:center;gap:10px;height:48px;padding:0 15px;border-radius:var(--r);background:#17191D;color:#EEF0F2;font-size:12.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;width:100%;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 0 rgba(255,255,255,.9),0 6px 12px -8px rgba(20,28,40,.55)}
+.newchat svg{width:17px;height:17px}
+/* the game plan: a second, smaller tablet */
+.plan{position:relative;margin:30px 2px 26px 0;padding:17px 17px 15px}
+.plan>*:not(.ruin){position:relative;z-index:1}
+.plan h2{font-family:var(--caps);font-weight:700;font-size:15px;line-height:1;letter-spacing:.17em;text-transform:uppercase}
+.plan li{padding-top:12px}
+.plan li span{display:block;font-size:12px;color:var(--ink3);font-weight:600}
+.plan b{display:block;font-size:15.5px;font-weight:600;line-height:1.35;margin-top:1px}
+.plan li.now span{color:var(--goldtx);font-weight:700}
+.chats button{width:100%;text-align:left;padding:11px 12px;border-radius:var(--r);display:block}
+.chats button.on{background:rgba(21,24,28,.07)}
+.chats b{display:block;font-size:15.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chats span{display:block;font-size:12.5px;color:var(--ink3)}
+
+.toast{position:absolute;left:50%;bottom:calc(92px + var(--safe-b));z-index:10;transform:translate3d(-50%,14px,0);background:#17191D;color:#EEF0F2;font-size:13.5px;font-weight:500;padding:9px 15px;border-radius:var(--rs);opacity:0;pointer-events:none;transition:opacity .25s,transform .3s;white-space:nowrap}
+.toast.on{opacity:1;transform:translate3d(-50%,0,0)}
+
+/* "Your file": the quiet way from the menu to what Kairos has learned about him */
+
+/* ---------- live mode: only when the coach on this Mac serves the page (see LIVE MODE in the script) ---------- */
+.app.live .opt em{display:none} /* no coins are spent on the real coach */
+.thumbs{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.thumb img{display:block;width:100%;height:100%;object-fit:cover;object-position:top;border-radius:9px;background:#fff;box-shadow:0 0 0 1px rgba(24,30,38,.26),0 12px 16px -12px rgba(28,38,54,.5)}
+.app.live .atts{gap:12px}
+.att img{display:block;width:48px;height:62px;object-fit:cover;object-position:top;border-radius:6px;background:#fff;box-shadow:0 0 0 1.4px rgba(24,30,38,.3)}
+.ready.lw{margin:-4px 0 22px}
+.app.live .thread>.ready:not(.lw){margin:2px 0 16px}
+.coach.err{color:var(--ink3);font-size:15px}
+.app.live .coach{white-space:pre-line}
+
+/* ---------- the message box grows with him: Enter sends, Shift+Enter starts a new line, pasted threads keep their lines ---------- */
+textarea#input{display:block;resize:none;height:42px;max-height:154px;line-height:22px;padding:10px 0 10px 5px;overflow-y:hidden;scrollbar-width:none;white-space:pre-wrap}
+textarea#input::-webkit-scrollbar{display:none}
+.pill.multi{align-items:flex-end}
+.him p{white-space:pre-line}
+
+/* ---------- jump to the latest message: only when he has scrolled up ---------- */
+.jump{position:absolute;left:50%;bottom:calc(100px + var(--safe-b));z-index:6;width:38px;height:38px;margin-left:-19px;border-radius:50%;display:grid;place-items:center;color:var(--ink2);
+  background:rgba(255,255,255,.88);box-shadow:0 0 0 1px rgba(24,30,38,.2),1.5px 2.5px 0 rgba(150,160,174,.5);opacity:0;transform:translate3d(0,10px,0);pointer-events:none;transition:opacity .2s,transform .25s}
+.jump.on{opacity:1;transform:none;pointer-events:auto}
+.jump svg{width:17px;height:17px}
+
+/* ---------- the game plan folds to one line (he picks; it is remembered) ---------- */
+.plan h2{display:flex;align-items:center;gap:10px;cursor:pointer;-webkit-user-select:none;user-select:none;border-radius:4px}
+.plan h2 .chev{margin-left:auto;width:14px;height:14px;color:var(--ink3);transition:transform .25s}
+.plan.fold h2 .chev{transform:rotate(-90deg)}
+.plan.fold ul{display:none}
+.plan h2:focus-visible{outline:2px solid rgba(24,30,38,.35);outline-offset:5px}
+
+/* ---------- the chat list: rename, pin, delete from a quiet "..." ---------- */
+.chats .row{position:relative}
+.chats .row>.go{padding-right:42px}
+.chats b .pin{display:inline-block;vertical-align:-1px;width:11px;height:11px;margin-right:6px;color:#5F656D;filter:drop-shadow(.8px 1px 0 #fff) drop-shadow(-.4px -.6px 0 rgba(30,36,46,.45))}
+.chats .more{position:absolute;right:5px;top:9px;width:32px;height:32px;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--ink3);opacity:.5;transition:opacity .2s,background .2s}
+.chats .row:hover .more,.chats .more:focus-visible,.chats .row.open .more{opacity:1}
+.chats .more:hover{background:rgba(21,24,28,.06)}
+.chats .more svg{width:16px;height:16px}
+.chats .acts{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 16px;padding:0 12px 10px}
+.chats .acts button{width:auto;display:inline;padding:4px 0;border-radius:0;font-size:13.5px;font-weight:600;color:var(--ink2)}
+.chats .acts button:hover{text-decoration:underline;text-underline-offset:3px}
+.chats .acts .q{font-size:13.5px;color:var(--ink);font-weight:600}
+.chats .acts small{flex-basis:100%;font-size:12px;color:var(--ink4);line-height:1.35}
+.chats .rnbox{display:block;padding:11px 42px 11px 12px;border-radius:var(--r);background:rgba(21,24,28,.07)}
+.chats .rn{display:block;width:100%;font:inherit;font-size:15.5px;font-weight:500;color:var(--ink);background:transparent;border:0;border-bottom:1px solid rgba(24,30,38,.4);border-radius:0;outline:0;padding:0 0 1px;margin:0}
+
+/* ---------- him, at the bottom of the menu: his initial cut in marble, his name, his plan. It opens a small stone menu. ---------- */
+.mewrap{margin-top:auto;position:relative;padding-top:14px}
+.me{display:flex;align-items:center;gap:11px;width:100%;padding:9px 10px;border-radius:var(--r);text-align:left;transition:background .2s}
+.me:hover,.me[aria-expanded="true"]{background:rgba(21,24,28,.06)}
+.me:focus-visible{outline:2px solid rgba(24,30,38,.35);outline-offset:2px}
+.av{position:relative;flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;overflow:hidden;
+  background:#E6E9ED url(img/marble2.jpg) -610px -420px/760px auto;box-shadow:inset 0 0 0 1px rgba(24,30,38,.22),inset 1.5px 2px 0 rgba(255,255,255,.9),inset -1px -1.5px 0 rgba(120,130,146,.35),1px 2px 0 rgba(150,160,174,.5)}
+.av .cut{font-family:var(--caps);font-weight:700;font-size:16px;line-height:1}
+.me .who{flex:1;min-width:0}
+.me .who b{display:block;font-size:15px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me .who small{display:block;font-size:12.5px;color:var(--ink3);line-height:1.3}
+.me>svg{flex:none;width:15px;height:15px;color:var(--ink3)}
+.memenu{position:absolute;left:0;right:0;bottom:calc(100% - 8px);z-index:3;padding:11px 9px 13px;opacity:0;transform:translate3d(0,8px,0);pointer-events:none;visibility:hidden;transition:opacity .18s,transform .22s,visibility 0s .22s}
+.memenu.on{opacity:1;transform:none;pointer-events:auto;visibility:visible;transition:opacity .18s,transform .22s}
+.memenu>*:not(.ruin){position:relative;z-index:1}
+.memenu [role=menuitem]{display:flex;align-items:center;gap:11px;width:100%;padding:10px 12px;border-radius:var(--rs);font-size:15px;font-weight:500;color:var(--ink);text-decoration:none;text-align:left}
+.memenu [role=menuitem]:hover,.memenu [role=menuitem]:focus{background:rgba(21,24,28,.07);outline:0}
+.memenu [role=menuitem] svg{width:16px;height:16px;color:var(--ink3);flex:none}
+.memenu hr{border:0;height:1px;background:rgba(24,30,38,.14);box-shadow:0 1px 0 #fff;margin:5px 10px}
+.app.live .memenu .demo{display:none}
+
+/* ---------- usage and help: small stone panels ---------- */
+.panel{position:absolute;left:12px;right:12px;bottom:calc(14px + var(--safe-b));z-index:11;padding:20px 20px 18px;opacity:0;transform:translate3d(0,14px,0);pointer-events:none;visibility:hidden;
+  transition:opacity .2s,transform .28s cubic-bezier(.2,.9,.3,1)}
+.panel.on{opacity:1;transform:none;pointer-events:auto;visibility:visible}
+.panel>*:not(.ruin){position:relative;z-index:1}
+.panel h3{font-family:var(--caps);font-weight:700;font-size:14px;line-height:1.2;letter-spacing:.17em;text-transform:uppercase;margin:0 40px 4px 0}
+.panel .sub{font-size:13px;color:var(--ink3);margin:0 0 6px}
+.panel dl{margin:0}
+.panel dl div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid rgba(24,30,38,.1)}
+.panel dt{font-size:15px;color:var(--ink2)}
+.panel dd{margin:0;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+.panel .big{display:flex;align-items:center;gap:9px;margin:4px 0 0}
+.panel .big .coin{width:26px;height:26px}
+.panel .big b{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.panel .bar{height:3px;margin:12px 0 6px;background:rgba(24,30,38,.12);border-radius:2px;overflow:hidden}
+.panel .bar i{display:block;height:100%;background:var(--gold);transition:width .4s}
+.panel p{font-size:14.5px;line-height:1.45;color:var(--ink2);margin:12px 0 0}
+.panel .fine{font-size:12.5px;color:var(--ink3);margin-top:6px}
+.panel ol{margin:8px 0 0;padding:0 0 0 20px}
+.panel li{font-size:14.5px;line-height:1.45;color:var(--ink2);padding:5px 0}
+.panel .x{position:absolute;right:8px;top:8px;width:38px;height:38px;display:grid;place-items:center;border-radius:50%;color:var(--ink3);z-index:2}
+.panel .x svg{width:16px;height:16px}
+.app.show-panel .scrim{opacity:1;pointer-events:auto}
+
+/* ---------- small lines under a reply: what it read, and what changed in his file ---------- */
+.fileup{margin:-6px 0 14px}
+
+/* ---------- laptop: the menu stays open on the left, the conversation sits in a centered column ---------- */
+@media (min-width:1024px){
+  body{display:block}
+  .app{max-width:none;width:auto;height:100svh;border-radius:0;box-shadow:none;padding-left:324px}
+  .app::before{background-size:2048px auto;background-position:-200px -300px}
+  .drawer{width:324px;transform:none;transition:none;box-shadow:inset -1px 0 0 rgba(255,255,255,.9);border-right:1px solid rgba(24,30,38,.22);z-index:4;padding:20px 20px 22px}
+  .drawer .title{height:44px;margin-bottom:18px}
+  .scrim{left:324px}
+  .app.show-menu:not(.show-mode) .scrim{opacity:0;pointer-events:none}
+  #menuBtn,.top .title{visibility:hidden}
+  .top{height:64px;padding:0 18px}
+  .thread{max-width:760px;margin:0 auto;padding:16px 28px 150px}
+  .him p{max-width:68%;font-size:17px;padding:9px 18px 12px 16px}
+  .thumb{width:86px;height:112px}
+  .thumb .shot{transform:scale(.652)}
+  .coach{font-size:18px}
+  .seek .r{height:24px}
+  .seek .sk{font-size:11.5px}
+  .seek .n{font-size:13.5px}
+  .seek .tk,.seek .rs{font-size:14.5px}
+  .drew,.seek .dr{font-size:13px}
+  .drew{line-height:24px}
+  .odds{font-size:15px}
+  .move .k{font-size:12.5px}
+  .move .a{font-size:18px}
+  .ready span{font-size:16px}
+  .composer{left:324px;padding:30px 28px 24px}
+  .pill{max-width:760px;margin:0 auto;min-height:60px;padding:8px}
+  #input{font-size:17px}
+  .empty{left:324px;padding:0 28px 120px;justify-content:center}
+  .empty>*{max-width:704px;width:100%;margin-left:max(0px,calc((100% - 704px)/2))}
+  .hero{margin-top:0;margin-bottom:0}
+  .hero .mark{width:64px;height:64px}
+  .empty h1{font-size:66px}
+  .starts{flex-direction:row;flex-wrap:wrap;margin-top:34px}
+  .sheet{left:calc(324px + max(28px,(100% - 1084px)/2));right:auto;width:340px;bottom:98px}
+  .jump{left:calc(50% + 162px)}
+  .panel{left:20px;right:auto;width:330px;bottom:92px}
+  .app.show-panel .scrim{left:0}
+  .toast{left:calc(50% + 162px);bottom:104px}
+}
+@media (prefers-reduced-motion:reduce){
+  .msg,.ready span{animation:none}.thinking{animation:none;color:var(--ink3);-webkit-text-fill-color:var(--ink3)}
+  .gw .g{transition:none}
+  .sheet,.drawer,.scrim{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <button class="icon" id="menuBtn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 8.500h16M4 15.500h10"/></svg></button>
+    <a class="title" href="index.html" aria-label="Kairos home"><span class="mark"></span><b class="cut s">Kairos</b></a>
+    <button class="icon" id="newBtn" aria-label="New chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5H7.500A2.500 2.500 0 0 0 5 7.500v9A2.500 2.500 0 0 0 7.500 19h9a2.500 2.500 0 0 0 2.500-2.500V12"/><path d="M17.800 4.200a1.700 1.700 0 0 1 2.400 2.400L13 13.800l-3.200.8.800-3.200z"/></svg></button>
+  </header>
+
+  <main class="scroll" id="scroll">
+    <div class="thread" id="thread" aria-live="polite"></div>
+  </main>
+  <button class="jump" id="jumpBtn" aria-label="Jump to the latest message" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4v12M5 11l5 5 5-5"/></svg></button>
+
+  <div class="empty" id="empty">
+    <div class="hero">
+      <span class="mark l"></span>
+      <h1 id="emptyH">What's the moment?</h1>
+    </div>
+    <div class="starts">
+      <button data-q="busy">She says she's busy <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></svg></button>
+      <button data-q="read">She left me on read <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></svg></button>
+      <button data-q="fill">My ex texted me <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></svg></button>
+    </div>
+  </div>
+
+  <div class="composer">
+    <div class="pill" id="pill">
+      <div class="atts" id="atts"></div>
+      <button class="plus" id="plusBtn" aria-label="Drop in her texts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5.500v13M5.500 12h13"/></svg></button>
+      <button class="mode" id="modeBtn" aria-label="Reply mode"><i class="coin"></i><span id="modeName">Normal</span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.500 4.500 6 8l3.500-3.500"/></svg></button>
+      <textarea id="input" rows="1" placeholder="Tell me what happened" autocomplete="off" enterkeyhint="send" aria-label="Tell me what happened"></textarea>
+      <button class="send" id="sendBtn" aria-label="Talk or send">
+        <svg class="mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3.500" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v2.500"/></svg>
+        <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5.500M6 11l6-6 6 6"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="scrim" id="scrim"></div>
+
+  <div class="sheet" id="sheet" role="dialog" aria-label="Reply mode">
+    <button class="opt on" data-mode="normal">
+      <div><b>Normal</b><span>Quick</span></div><em aria-label="1 coin">1<i class="coin"></i></em>
+      <svg class="tick" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.500 10.500 8.500 14.500 15.500 6"/></svg>
+    </button>
+    <button class="opt" data-mode="deep">
+      <div><b>Deep</b><span>Sharper, slower</span></div><em aria-label="10 coins">10<i class="coin g"></i></em>
+      <svg class="tick" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.500 10.500 8.500 14.500 15.500 6"/></svg>
+    </button>
+  </div>
+
+  <aside class="drawer" id="drawer" aria-label="Menu">
+    <a class="title" href="index.html" aria-label="Kairos home"><span class="mark"></span><b class="cut s">Kairos</b></a>
+    <button class="newchat" id="newChat2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5.500v13M5.500 12h13"/></svg>New chat</button>
+    <div class="plan" id="plan">
+      <h2 role="button" tabindex="0" aria-expanded="true" aria-controls="planList"><span><span class="cut s">Game</span> <span class="cut s">plan</span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></h2>
+      <ul id="planList">
+        <li><span>Goal</span><b>Get an actual date, not a pen pal.</b></li>
+        <li class="now"><span>Now</span><b>Ask once, with a day and a place.</b></li>
+      </ul>
+    </div>
+    <div class="chats">
+      <button class="on" data-chat="1"><b>Texting 2 weeks, no date yet</b><span>Today</span></button>
+      <button data-chat="2"><b>Left on read for 2 days</b><span>Last week</span></button>
+    </div>
+    <div class="mewrap">
+      <div class="memenu" id="meMenu" role="menu" aria-label="Your account" data-slab="71">
+        <a role="menuitem" tabindex="-1" href="your-file.html"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2.500h6.500L15 6v11.500H5z"/><path d="M11.500 2.500V6H15M7.500 10h5M7.500 13h5"/></svg>Your file</a>
+        <a role="menuitem" tabindex="-1" href="your-file.html#s-style"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3.500 6h13M3.500 14h13"/><circle cx="7.500" cy="6" r="2" fill="#F1F3F5"/><circle cx="12.500" cy="14" r="2" fill="#F1F3F5"/></svg>Counsel style</a>
+        <button role="menuitem" tabindex="-1" data-panel="usagePanel"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4.500 16V11M10 16V5M15.500 16V8.500"/></svg>Usage</button>
+        <button role="menuitem" tabindex="-1" data-panel="helpPanel"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.500"/><path d="M7.800 7.900a2.300 2.300 0 0 1 4.400.900c0 1.500-2.200 1.900-2.200 3.200M10 14.400v.1"/></svg>Help</button>
+        <hr class="demo">
+        <a role="menuitem" tabindex="-1" class="demo" href="index.html"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3.500H4.500v13H8M12.500 6.500 16 10l-3.500 3.500M16 10H8"/></svg>Log out</a>
+      </div>
+      <button class="me" id="meBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="meMenu">
+        <span class="av" aria-hidden="true"><span class="cut s" id="meInit">C</span></span>
+        <span class="who"><b id="meName">Caleb</b><small id="mePlan">Free</small></span>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6.500 8 3.500l3 3M5 9.500l3 3 3-3"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <div class="panel" id="usagePanel" role="dialog" aria-modal="true" aria-labelledby="usageH" data-slab="83">
+    <button class="x" aria-label="Close"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+    <h3 id="usageH"><span class="cut s">Usage</span></h3>
+    <div class="pb" id="usageBody"></div>
+  </div>
+  <div class="panel" id="helpPanel" role="dialog" aria-modal="true" aria-labelledby="helpH" data-slab="91">
+    <button class="x" aria-label="Close"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+    <h3 id="helpH"><span class="cut s">How</span> <span class="cut s">Kairos</span> <span class="cut s">works</span></h3>
+    <ol id="helpList">
+      <li>Kairos remembers your chats and keeps short notes on you and the women you talk about.</li>
+      <li>Your file shows those notes. To change one, just tell Kairos, like "her name is Bailey".</li>
+      <li id="helpPrivate">Only you see your file and your chats.</li>
+      <li>To erase someone, tap erase next to her in Your file. For anything else, tell Kairos "remove that".</li>
+    </ol>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+var app=$('#app'), thread=$('#thread'), scroll=$('#scroll'), input=$('#input'), pill=$('#pill');
+var mode='normal', coins=2140, run=0, NS='http://www.w3.org/2000/svg';
+
+/* a carved headline: every word is its own block, so the line can still wrap */
+function carveH(el,text){
+  el.textContent='';var big=window.matchMedia('(min-width:1024px)').matches;
+  text.split(/\s+/).forEach(function(w,i){if(i)el.appendChild(document.createTextNode(' '));var s=document.createElement('span');s.className='cut'+(big?' l':'');s.textContent=w;el.appendChild(s)});
+  el.setAttribute('aria-label',text);
+}
+
+/* =====================================================================================================
+   THE STONE: the same broken marble as the Kairos page (same edge maths, same light from the upper left).
+   It is kept for the frame, not the messages: the game plan tablet in the menu is drawn once from where its block
+   really sits, as plain shapes and one baked shadow picture. Nothing here runs while the chat scrolls.
+   ===================================================================================================== */
+function RS(seed){var s=(seed*7919+13)%2147483647;return function(){s=(s*16807)%2147483647;return s/2147483647}}
+function f1(v){return (Math.round(v*10)/10)}
+function pstr(p,d){d=d||[0,0];return p.map(function(q){return f1(q[0]+d[0])+','+f1(q[1]+d[1])}).join(' ')}
+function rot(p,c,deg){var a=deg*Math.PI/180,cs=Math.cos(a),sn=Math.sin(a);return p.map(function(q){var x=q[0]-c[0],y=q[1]-c[1];return [c[0]+x*cs-y*sn,c[1]+x*sn+y*cs]})}
+/* a straight run from a to b becomes a chipped one: a slow wander, small teeth, and now and then a bite */
+function jag(a,b,rnd,o){
+  var amp=o.amp==null?2.2:o.amp, bp=o.bite==null?.1:o.bite, wave=o.wave==null?3:o.wave, bd=o.depth||9, st=o.step||1;
+  var dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=-uy,ny=ux;
+  var out=[a.slice()],t=0,ph=rnd()*6.28,lw=50+rnd()*70;
+  function P(t,off){return [a[0]+ux*t+nx*off,a[1]+uy*t+ny*off]}
+  for(;;){
+    t+=(9+rnd()*27)*st; if(t>L-8*st)break;
+    var env=Math.min(1,t/14,(L-t)/14), off=(wave*Math.sin(t/lw+ph)+(rnd()-.4)*2*amp)*env;
+    out.push(P(t,off));
+    if(rnd()<bp&&t<L-46&&t>10){
+      var d=bd*(.55+rnd()*.6),w=(16+rnd()*20)*st;
+      out.push(P(t+w*(.15+rnd()*.15),off+d*(.75+rnd()*.25)));
+      if(rnd()<.6)out.push(P(t+w*(.5+rnd()*.2),off+d*(.5+rnd()*.5)));
+      t+=w; out.push(P(t,off*.6+(rnd()-.5)*amp));
+    }
+  }
+  return out;
+}
+function outline(cs,es,rnd){
+  var p=[];for(var i=0;i<cs.length;i++){var a=cs[i],b=cs[(i+1)%cs.length];if(es[i])p=p.concat(jag(a,b,rnd,es[i]));else p.push(a.slice())}
+  return p;
+}
+var ES={amp:1.1,bite:.09,depth:5,wave:1.1,step:.62}, BRK={amp:2,bite:.25,depth:6,wave:2,step:.6};
+var uid=0;
+function tiles(bb,o,ts){ /* the marble picture, laid edge to edge and flipped every other time so no seam shows */
+  var s='',i0=Math.floor((bb[0]-o[0])/ts),i1=Math.floor((bb[2]-o[0])/ts),j0=Math.floor((bb[1]-o[1])/ts),j1=Math.floor((bb[3]-o[1])/ts),i,j;
+  for(j=j0;j<=j1;j++)for(i=i0;i<=i1;i++){
+    var fx=i&1,fy=j&1,x=o[0]+i*ts,y=o[1]+j*ts;
+    s+='<image href="img/marble2.jpg" width="'+(ts+1)+'" height="'+(ts+1)+'" preserveAspectRatio="none" transform="translate('+f1(fx?x+ts:x)+' '+f1(fy?y+ts:y)+') scale('+(fx?-1:1)+' '+(fy?-1:1)+')"/>';
+  }
+  return s;
+}
+/* one piece of marble: shadow, broken side faces, polished top, chipped rim */
+function piece(p,o){
+  o=o||{};var id='pc'+(++uid), d=o.d||[2.5,7], rnd=RS(o.seed||uid*31), n=p.length, i, str=pstr(p);
+  var img=o.img||[0,0], ts=o.ts||1100, lift=o.lift==null?.06:o.lift, bb=[1e9,1e9,-1e9,-1e9];
+  for(i=0;i<n;i++){bb[0]=Math.min(bb[0],p[i][0]);bb[1]=Math.min(bb[1],p[i][1]);bb[2]=Math.max(bb[2],p[i][0]);bb[3]=Math.max(bb[3],p[i][1])}
+  var shadow=shadowPic(p,d[0]+(o.small?1:3),d[1]+(o.small?2:6),o.sh==null?.34:o.sh,o.small?2.2:6);
+  var sides='<polygon points="'+pstr(p,d)+'" fill="#B9BEC6"/>', hi='', lo='', chips='';
+  for(i=0;i<n;i++){
+    var a=p[i],b=p[(i+1)%n],ex=b[0]-a[0],ey=b[1]-a[1],L=Math.hypot(ex,ey)||1,ox=ey/L,oy=-ex/L;
+    var seg='M'+f1(a[0])+' '+f1(a[1])+'L'+f1(b[0])+' '+f1(b[1]);
+    if(ox*d[0]+oy*d[1]>0){
+      var t=Math.round(176+24*ox+(rnd()-.5)*40), c='rgb('+(t-5)+','+t+','+(t+7)+')';
+      sides+='<polygon points="'+pstr([a,b])+' '+pstr([b,a],d)+'" fill="'+c+'" stroke="'+c+'" stroke-width=".6"/>';
+      lo+=seg;
+    }else hi+=seg;
+  }
+  for(i=0;i<n;i++){ /* little flaked facets along the rim */
+    if(rnd()>(o.chips==null?.2:o.chips))continue;
+    var q0=p[(i+n-1)%n],q1=p[i],q2=p[(i+1)%n],l1=Math.hypot(q1[0]-q0[0],q1[1]-q0[1]),l2=Math.hypot(q2[0]-q1[0],q2[1]-q1[1]);
+    if(l1>26||l2>26||l1<3||l2<3)continue;
+    var ix=-(q1[1]-q0[1])/l1-(q2[1]-q1[1])/l2, iy=(q1[0]-q0[0])/l1+(q2[0]-q1[0])/l2, il=Math.hypot(ix,iy)||1, r=3+rnd()*5.5;
+    var q=[q1[0]+ix/il*r,q1[1]+iy/il*r], lit=(ix+iy)/il>0;
+    chips+='<polygon points="'+pstr([q0,q1,q2,q])+'" fill="'+(lit?'rgba(255,255,255,.8)':'rgba(138,150,168,'+(.2+rnd()*.26).toFixed(2)+')')+'"/>'+
+      '<path d="M'+f1(q0[0])+' '+f1(q0[1])+'L'+f1(q[0])+' '+f1(q[1])+'L'+f1(q2[0])+' '+f1(q2[1])+'" fill="none" stroke="rgba(96,108,126,'+(lit?.42:.3)+')" stroke-width=".6"/>';
+  }
+  var top='<clipPath id="'+id+'"><polygon points="'+str+'"/></clipPath><g clip-path="url(#'+id+')">'+tiles(bb,img,ts)+
+    '<rect x="'+f1(bb[0]-4)+'" y="'+f1(bb[1]-4)+'" width="'+f1(bb[2]-bb[0]+8)+'" height="'+f1(bb[3]-bb[1]+8)+'" fill="#fff" opacity="'+lift+'"/>'+chips+(o.inside||'')+'</g>'+
+    '<path d="'+lo+'" fill="none" stroke="rgba(84,96,114,.4)" stroke-width=".8" stroke-linejoin="round"/>'+
+    '<path d="'+hi+'" fill="none" stroke="#fff" stroke-width="1.1" stroke-linejoin="round" opacity=".95"/>';
+  return shadow+sides+top;
+}
+/* the soft shadow under a piece: blurred once on a small canvas and placed as a plain picture, never a live blur */
+var SHC={};
+function shadowPic(P,dx,dy,a,sig){
+  var key=pstr(P)+'_'+dx+'_'+dy+'_'+a+'_'+sig, e=SHC[key], m=sig*3, x0=1e9, y0=1e9, x1=-1e9, y1=-1e9, i;
+  if(!e){
+    for(i=0;i<P.length;i++){var x=P[i][0]+dx,y=P[i][1]+dy;if(x<x0)x0=x;if(y<y0)y0=y;if(x>x1)x1=x;if(y>y1)y1=y}
+    x0=Math.floor(x0-m);y0=Math.floor(y0-m);x1=Math.ceil(x1+m);y1=Math.ceil(y1+m);
+    var k=sig>3?.5:1, w=Math.ceil((x1-x0)*k), h=Math.ceil((y1-y0)*k);
+    e=SHC[key]={x:x0,y:y0,w:x1-x0,h:y1-y0,url:''};
+    if(w>0&&h>0&&w*h<4e6){try{
+      /* the shape is drawn in the left half and only its shadow, moved one half over, is kept */
+      var c=document.createElement('canvas');c.width=w*2;c.height=h;
+      var g=c.getContext('2d');g.shadowColor='rgba(30,40,58,'+a+')';g.shadowBlur=sig*2*k;g.shadowOffsetX=w;g.shadowOffsetY=0;g.fillStyle='#000';
+      g.beginPath();for(i=0;i<P.length;i++){var px=(P[i][0]+dx-x0)*k,py=(P[i][1]+dy-y0)*k;if(i)g.lineTo(px,py);else g.moveTo(px,py)}g.closePath();g.fill();
+      var o=document.createElement('canvas');o.width=w;o.height=h;o.getContext('2d').drawImage(c,w,0,w,h,0,0,w,h);
+      e.url=o.toDataURL();c.width=c.height=o.width=o.height=0;
+    }catch(err){}}
+  }
+  return e.url?'<image x="'+e.x+'" y="'+e.y+'" width="'+e.w+'" height="'+e.h+'" preserveAspectRatio="none" href="'+e.url+'"/>':'';
+}
+/* a loose flat fragment and tiny crumbs */
+function frag(cx,cy,r,seed){
+  var rnd=RS(seed),k=5+Math.floor(rnd()*2),cs=[],a0=rnd()*6.28,i;
+  for(i=0;i<k;i++){var an=a0+i/k*6.283+(rnd()-.5)*.5,rad=r*(.62+rnd()*.55);cs.push([cx+Math.cos(an)*rad*1.25,cy+Math.sin(an)*rad*.82])}
+  return outline(cs,cs.map(function(){return {amp:.8,bite:.05,depth:3,wave:.7,step:.4}}),rnd);
+}
+function crumbs(list,seed){
+  var rnd=RS(seed),s='';
+  list.forEach(function(c){
+    var k=3+Math.floor(rnd()*2),p=[],a0=rnd()*6.28,i,r=c[2]||2.2;
+    for(i=0;i<k;i++){var an=a0+i/k*6.283+(rnd()-.5)*.9;p.push([c[0]+Math.cos(an)*r*(.7+rnd()*.6),c[1]+Math.sin(an)*r*(.6+rnd()*.5)])}
+    s+='<polygon points="'+pstr(p,[1.1,1.8])+'" fill="rgba(30,40,58,.3)"/><polygon points="'+pstr(p)+'" fill="#F3F5F7" stroke="rgba(110,122,140,.55)" stroke-width=".4"/>';
+  });
+  return s;
+}
+function loose(x,y,r,seed,deg){return piece(rot(frag(x,y,r,seed),[x,y],deg),{seed:seed+3,img:[-420,-240],d:[1.5,3.8],sh:.42,lift:.22,chips:.1,small:1})}
+function ruinSvg(el){
+  var s=el.firstElementChild;
+  if(!s||s.getAttribute('class')!=='ruin'){s=document.createElementNS(NS,'svg');s.setAttribute('class','ruin');s.setAttribute('aria-hidden','true');el.insertBefore(s,el.firstChild)}
+  return s;
+}
+/* draw the stone under a block. Drawn again only when the block's size really changes. */
+function slab(el,seed){ /* a plain slab with its top right corner broken off */
+  var w=el.offsetWidth, h=el.offsetHeight; if(!w||!h)return;
+  var sv=ruinSvg(el), key=w+'x'+h; if(sv.__k===key)return; sv.__k=key;
+  var rnd=RS(seed), c=14+rnd()*8;
+  var pts=outline([[-2,-1],[w-c-8,-2],[w+2,c],[w+2,h+2],[-2,h+1]],[ES,BRK,ES,ES,ES],rnd);
+  sv.innerHTML=piece(pts,{seed:seed+2,img:[-380-seed*3,-220],d:[2.5,6],sh:.3,lift:.24,chips:.14});
+}
+function stone(el){
+  if(el.dataset&&el.dataset.slab){slab(el,+el.dataset.slab);return}
+  var w=el.offsetWidth, h=el.offsetHeight; if(!w||!h)return;
+  var sv=ruinSvg(el), key=w+'x'+h; if(sv.__k===key)return; sv.__k=key;
+  /* the game plan (the only tablet): the lower left corner is gone, and the piece lies where it fell */
+  var rnd=RS(57), pts=outline([[-3,-2],[w+3,-1],[w+2,h+2],[30+rnd()*8,h+3],[-2,h-24-rnd()*6]],[ES,ES,ES,BRK,ES],rnd);
+  sv.innerHTML=piece(pts,{seed:59,img:[-420,-240],d:[3,7],sh:.36,lift:.2,chips:.16})+loose(8,h+5,6.4,31,-24)+crumbs([[22,h+12,1.5],[-1,h-6,1.3]],33);
+}
+var RO=window.ResizeObserver?new ResizeObserver(function(es){es.forEach(function(e){stone(e.target)})}):null;
+function watch(el){stone(el);if(RO)RO.observe(el)}
+watch($('#plan'));watch($('#meMenu'));watch($('#usagePanel'));watch($('#helpPanel'));
+window.addEventListener('resize',function(){stone($('#plan'))});
+
+/* a screenshot of her texts, as a small picture. Her words are the Kairos page's own sample. */
+function shot(kind){
+  var b=kind==='read'
+    ?'<i class="a">haha deal 😂</i><i class="b">so when am i getting that taco spot you promised</i><small><b>Read</b> Tuesday</small>'
+    :'<i class="b">we should hang sometime</i><i class="a">omg i wish, this week is insane 😩 maybe next week?</i>';
+  return '<span class="shot" role="img" aria-label="Screenshot of her texts"><span class="sh"></span><span class="sb">'+b+'</span><span class="sf"></span></span>';
+}
+
+/* the coach's real words (sample chats). One short message per reply. The move is the idea; the text is written only when he asks,
+   in his own style from the thread (lower case, no fuss). */
+var CHATS={
+  1:{mode:'normal',shot:'busy',him:"been texting this girl all day every day for 2 weeks but we havent actually met up yet. she says shes busy",
+     coach:"Two weeks of all day texting and no date. You're not building tension, you're burning it out. Texting is the warmup, not the thing itself.",
+     seek:{like:43,picked:5,worked:11,sits:['busy, no date yet']},
+     move:{a:"Ask once, with a day and a place.",t:"you free thursday? drinks at lantern at 8"}},
+  2:{mode:'deep',shot:'read',him:"left on read for 2 days. should i double text or is that pathetic",
+     coach:"One follow-up isn't pathetic. What looks pathetic is the \"hey?\" or \"did i do something\" text, or sending three of them.",
+     seek:{like:47,picked:5,worked:13,sits:['ghosted','double text']},
+     move:{a:"Send one light text tomorrow afternoon.",t:"still owe you that taco spot, free thursday?"},
+     later:{when:"Thursday",q:"so did the taco text land, or is it still quiet?"}}
+};
+/* WHAT THE COACH REALLY DOES while it thinks, and what this line may say about it.
+   The story search is a keyword scan: his words are matched to a situation (SITUATIONS in ~/coach/src/stories.ts) and
+   the library of 1,440 stories is scanned for that situation. The coach then gets the counts (how many matched, how many
+   worked) plus the 5 closest stories, and those 5 are what it actually reads. CLAIMS.md holds 87 tested rules, and all
+   of them are in the coach's prompt.
+   So the line says: "Searching stories like yours" counting up to the MATCHED number (never the whole library), then
+   "Reading the 5 closest" ticking 1 to 5, then (Deep, real questions) "Checking tested rules" up to 87. After the reply a
+   small grey line says "Read the 5 closest of 43 like yours". Never "read 1,440".
+   Small turns ("ok", "write it in my words", a short follow-up on the same thing) pull no stories, so they show only a
+   quiet "Thinking", and no grey line after. The sample chats' counts came from running the real search on their words. */
+var LIB={stories:1440,rules:87};
+function drewText(c,deep){return drewLine({matched:c.seek.like,picked:c.seek.picked},deep?{count:LIB.rules}:null)}
+
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
+function el(html){var d=document.createElement('div');d.innerHTML=html;return d.firstElementChild}
+function put(node){thread.appendChild(node);return node}
+function toBottom(now){var top=scroll.scrollHeight;if(RM||now)scroll.scrollTop=top;else scroll.scrollTo({top:top,behavior:'smooth'})}
+
+function addHim(t,pic){
+  var n=put(el('<div class="msg him">'+(pic?'<span class="thumb">'+shot(pic)+'</span>':'')+(t?'<p>'+esc(t)+'</p>':'')+'</div>'));
+  var th=$('.thumb',n), sh=th&&$('.shot',th); /* the thumbnail's box follows the small picture's real height */
+  if(sh&&sh.offsetHeight)th.style.height=Math.round(sh.offsetHeight*th.offsetWidth/sh.offsetWidth)+'px';
+  return n;
+}
+function addCoach(t){return put(el('<p class="msg coach">'+esc(t)+'</p>'))}
+function addNote(t){return put(el('<p class="msg note">'+esc(t)+'</p>'))}
+function addDrew(c,deep){return put(el('<p class="msg drew">'+esc(drewText(c,deep))+'</p>'))}
+
+/* the search line (numbers: see LIB above). Normal: read the stories, then settle on how many are like his and how many
+   worked. Deep adds a second step: weigh the tested rules. Then the line folds into the small grey "Drew on" line.
+   Only text, transform and opacity change; every row keeps its height. */
+function seekLabel(t){return '<span class="in"><span class="sk cut s">'+esc(t)+'</span><b class="n">0</b></span>'}
+function tr(y){return 'translate3d(0,'+y+'px,0)'}
+function rollIn(n,y,ms,ease){if(n&&n.animate)return n.animate([{opacity:0,transform:tr(y)},{opacity:1,transform:'none'}],{duration:ms,easing:ease||'cubic-bezier(.2,.7,.2,1)',fill:'backwards'})}
+function flick(n){if(n&&n.animate)n.animate([{opacity:.25,transform:tr(5)},{opacity:1,transform:'none'}],{duration:90,easing:'ease-out'})}
+function rollOut(n,y,ms){if(n&&n.animate)return n.animate([{opacity:1,transform:'none'},{opacity:0,transform:tr(y)}],{duration:ms,easing:'ease-in',fill:'forwards'})}
+function swapRow(row,html){ /* the old words roll up and out, the new ones roll in from below */
+  return new Promise(function(done){
+    var a=rollOut(row.firstElementChild,-8,140);
+    setTimeout(function(){row.innerHTML=html;rollIn(row.firstElementChild,8,210);setTimeout(done,210)},a?140:0);
+  });
+}
+/* PACE, the same for the live coach and the sample: the scan counts up to the real number of matches over about 2.5 s,
+   the closest few tick by about one a second while the coach is really reading, then "Writing..." holds until the reply.
+   If the reply is already here, whatever is left runs quickly but visibly (well under a second), never a snap. */
+function pacer(){var p={fast:false,w:[]};p.go=function(){if(p.fast)return;p.fast=true;var w=p.w;p.w=[];w.forEach(function(f){f()})};return p}
+function pwait(ms,pace){ /* a pause that shortens to a beat once the reply is here */
+  return new Promise(function(ok){
+    if(RM){ok();return}
+    if(pace.fast){setTimeout(ok,Math.min(ms,40));return}
+    var t=setTimeout(ok,ms);pace.w.push(function(){clearTimeout(t);setTimeout(ok,40)});
+  });
+}
+function pswap(row,html,pace){ /* swapRow, quicker once the reply is here */
+  return new Promise(function(done){
+    var q=RM||pace.fast, o=q?40:140, i=q?60:210, a=RM?null:rollOut(row.firstElementChild,-8,o);
+    setTimeout(function(){row.innerHTML=html;if(!RM)rollIn(row.firstElementChild,8,i);setTimeout(done,RM?0:i)},a?o:0);
+  });
+}
+function countUp(n,to,ms,pace,me){ /* the count runs up to the real total, easing in */
+  return new Promise(function(done){
+    if(RM||!to){n.textContent=num(to);done(me===run);return}
+    var p=0,last=0,shown=-1;
+    function f(now){
+      if(me!==run||!n.isConnected){done(false);return}
+      if(!last)last=now;
+      p=Math.min(1,p+(now-last)/(pace.fast?120:ms));last=now;
+      var v=Math.round(to*(1-Math.pow(1-p,2.2)));
+      if(v!==shown){n.textContent=num(v);shown=v}
+      if(p<1)requestAnimationFrame(f);else done(true);
+    }
+    requestAnimationFrame(f);
+  });
+}
+async function tickUp(n,k,ms,pace,me){ /* 1, 2, 3...: one of the closest stories at a time */
+  for(var i=1;i<=k;i++){if(me!==run||!n.isConnected)return false;n.textContent=i;flick(n);if(i<k)await pwait(ms,pace)}
+  await pwait(Math.min(ms,500),pace);
+  return me===run;
+}
+function readingLabel(s){return s.picked<s.matched?'Reading the '+s.picked+' closest':s.matched===1?'Reading the one story':'Reading all '+s.matched}
+function readLine(s){return s.picked<s.matched?'Read the '+s.picked+' closest of '+num(s.matched)+' like yours':s.matched===1?'Read the one story like yours':'Read all '+s.matched+' stories like yours'}
+function drewLine(s,r){ /* the small grey line left under the reply ('' = none) */
+  if(s&&r)return readLine(s)+' · '+num(r.count)+' tested rules checked';
+  if(s)return readLine(s);
+  if(r)return 'Checked '+num(r.count)+' tested rules';
+  return '';
+}
+function found(s){return '<span class="in rs">'+num(s.matched)+' like yours · '+num(s.worked)+' worked</span>'}
+/* the thinking line for one reply. s: {matched, picked, worked, situations} or null (no stories went in);
+   r: {count} or null (Deep, real questions only). Resolves when every step has been shown. */
+async function think(box,s,r,pace,me,t0){
+  var rows=$$('.r',box);
+  if(s){
+    await pswap(rows[0],seekLabel('Searching stories like yours'),pace);
+    rows[1].innerHTML='<span class="in tk">'+esc((s.situations||[]).join(' · '))+'</span>';
+    if(!await countUp($('.n',rows[0]),s.matched,2500,pace,me))return false;
+    await pswap(rows[1],found(s),pace);
+    await pwait(450,pace);if(me!==run)return false;
+    await pswap(rows[0],seekLabel(readingLabel(s)),pace);
+    if(!await tickUp($('.n',rows[0]),s.picked,1000,pace,me))return false;
+  }
+  if(r){
+    await pswap(rows[0],seekLabel('Checking tested rules'),pace);
+    await pswap(rows[1],s?'<span class="in rs">'+esc(readLine(s))+'</span>':'<span class="in tk"></span>',pace);
+    if(!await countUp($('.n',rows[0]),r.count,1800,pace,me))return false;
+    await pswap(rows[1],'<span class="in rs">All '+num(r.count)+' checked</span>',pace);
+    await pwait(450,pace);if(me!==run)return false;
+  }
+  if(!s&&!r)await pwait(Math.max(0,1100-(Date.now()-t0)),pace); /* a small turn: only a quiet "Thinking" */
+  return me===run;
+}
+/* fold: the top row becomes the small grey line and the rest fade away under it; with nothing read, the line just goes */
+async function foldBox(box,text,pace){
+  if(!text){box.remove();return}
+  $$('.r',box).slice(1).forEach(function(x){rollOut(x,0,140)});
+  await pswap($('.r',box),'<span class="in dr">'+esc(text)+'</span>',pace||{fast:false});
+  $$('.r',box).slice(1).forEach(function(x){x.remove()});
+  box.classList.add('done');box.removeAttribute('aria-hidden');
+}
+async function seek(c,deep,me){ /* the sample follows the same rules: its real counts, the 5 closest, then a short "Writing" */
+  var box=put(el('<div class="msg seek" aria-hidden="true"><div class="r">'+plainLabel('Thinking')+'</div><div class="r"><span class="in tk"></span></div></div>'));
+  toBottom();
+  var pace=pacer(), s={matched:c.seek.like,picked:c.seek.picked,worked:c.seek.worked,situations:c.seek.sits}, r=deep?{count:LIB.rules}:null;
+  if(!await think(box,s,r,pace,me,Date.now()))return false;
+  await foldBox(box,drewLine(s,r));if(me!==run)return false;
+  var w=put(el('<div class="msg"><span class="thinking">Writing...</span></div>'));toBottom();
+  await wait(900);w.remove();
+  return me===run;
+}
+function addOdds(){ /* the one small chart: four ways it can go, the gold one is the likely one */
+  return put(el('<p class="msg odds"><svg viewBox="0 0 60 26" aria-hidden="true"><path stroke-width=".8" d="M0 13H8L20 10.500L36 6L58 2.500"/><path stroke-width="1" d="M0 13H8L22 14.500L40 16.500L58 17"/><path stroke-width=".8" d="M0 13H8L20 16L36 20.500L58 23.500"/><path class="gold" stroke-width="2.2" d="M0 13H8L22 12L40 10.500L57 9"/><circle cx="57.500" cy="9" r="2.600"/></svg>Most often, she replies.</p>'));
+}
+function addLater(c){put(el('<div class="msg day"><span class="cut s">'+esc(c.when)+'</span></div>'));var n=addCoach(c.q);input.placeholder='Tell me what she said';return n}
+function gilt(text){return text.split(' ').map(function(w){return '<span class="gw"><span class="cut s">'+esc(w)+'</span><span class="cut g s" aria-hidden="true">'+esc(w)+'</span></span>'}).join(' ')}
+function addMove(m,still){
+  var n=put(el('<div class="msg move'+(still?' lit':'')+'"><div class="k"><span class="mark s"></span><span>'+gilt('Your move')+'</span></div>'+
+    '<p class="a">'+esc(m.a)+'</p>'+
+    '<div class="ready"><button class="write" data-t="'+esc(m.t)+'"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.200 2.600a1.400 1.400 0 0 1 2 2L5.600 12.200l-2.700.700.700-2.700z"/></svg>Write it in my words</button></div></div>'));
+  if(!still)requestAnimationFrame(function(){requestAnimationFrame(function(){n.classList.add('lit')})});
+  return n;
+}
+function written(box,t){box.classList.add('done');box.innerHTML='<span role="button" aria-label="Copy this text" data-t="'+esc(t)+'">'+esc(t)+'</span>'}
+function wait(ms){return new Promise(function(r){setTimeout(r,RM?0:ms)})}
+
+function showChat(id,opt){ /* everything at once */
+  run++;thread.innerHTML='';app.classList.remove('is-empty');
+  var c=CHATS[id];setMode(c.mode,true);opt=opt||{};
+  addHim(c.him,c.shot);addDrew(c,c.mode==='deep');addCoach(c.coach);
+  if(c.reading)addOdds();
+  var mv=addMove(c.move,true);
+  if(c.later||opt.written)written($('.ready',mv),c.move.t);
+  if(c.later)addLater(c.later);
+  $$('.msg,.ready span',thread).forEach(function(m){m.style.animation='none'});
+  scroll.scrollTop=0;markChat(id);
+}
+async function playReply(c,note,free){ /* the coach answers: one short message, then the move as one more line */
+  var me=++run, deep=mode==='deep';
+  if(!free)spend(deep?10:1);
+  if(note)addNote(note);
+  if(RM)addDrew(c,deep); /* reduced motion: no counting, just the final line */
+  else if(!await seek(c,deep,me))return;
+  if(me!==run)return;
+  addCoach(c.coach);toBottom();await wait(950+c.coach.length*5);if(me!==run)return;
+  if(c.reading&&deep){addOdds();toBottom();await wait(900);if(me!==run)return}
+  addMove(c.move);toBottom();
+}
+async function playChat(id){
+  run++;thread.innerHTML='';app.classList.remove('is-empty');
+  var c=CHATS[id];
+  addHim(c.him,c.shot);markChat(id);
+  await wait(500);playReply(c,null,id===1);
+}
+function spend(n){
+  coins=Math.max(0,coins-n);var t=coins.toLocaleString('en-US');$$('.coins').forEach(function(e){e.textContent=t});
+  var bar=$('#usageBody .bar i');if(bar)bar.style.width=Math.round(coins/2140*100)+'%';
+}
+
+/* typing, dropping in a screenshot, sending */
+var att=null;
+function fit(){ /* the box grows with what he types or pastes, up to 7 lines, then scrolls */
+  input.style.height='42px';var h=Math.min(input.scrollHeight,154);
+  input.style.height=h+'px';input.style.overflowY=input.scrollHeight>154?'auto':'hidden';pill.classList.toggle('multi',h>44);
+}
+function syncPill(){fit();pill.classList.toggle('typing',input.value.trim().length>0||!!att);pill.classList.toggle('has-att',!!att);app.classList.toggle('has-att',!!att)}
+function attach(kind){
+  att=kind||null;
+  $('#atts').innerHTML=att?'<button class="att" aria-label="Remove the screenshot">'+shot(att)+'<i></i></button>':'';
+  if(att){var b=$('.att'),sh=$('.shot',b);if(sh.offsetHeight)b.style.height=Math.round(sh.offsetHeight*.364)+'px'}
+  syncPill();
+}
+input.addEventListener('input',syncPill);
+function send(){
+  if(LIVE)return liveSendFromInput();
+  var v=input.value.trim(), pic=att;
+  if(!v&&!pic){toast('Voice comes later');return}
+  input.value='';attach(null);input.blur();
+  if(app.classList.contains('is-empty')){thread.innerHTML='';app.classList.remove('is-empty')}
+  addHim(v,pic);toBottom();
+  playReply(CHATS[topic?topic.chat:2],'Sample reply');
+}
+$('#sendBtn').addEventListener('click',send);
+input.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}});
+/* the plus drops in a screenshot of her texts (a sample picture here) */
+$('#plusBtn').addEventListener('click',function(){if(LIVE){fileIn.click();return}attach(att?null:(topic&&topic.chat===2?'read':'busy'))});
+$('#atts').addEventListener('click',function(e){
+  if(LIVE){var a=e.target.closest&&e.target.closest('.att');if(a)livePics(pics.filter(function(x,i){return i!==+a.dataset.i}));return}
+  attach(null);
+});
+
+/* "write it in my words" turns the idea into one text in his own style. Tap the text to copy it. */
+thread.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('.write');
+  if(b&&LIVE){if(busy)toast('One sec, Kairos is still writing');else liveSend('write it in my words',[]);return}
+  if(b){
+    var box=b.parentNode, t=b.dataset.t, me=run;
+    box.innerHTML='<em class="thinking">Writing...</em>';
+    setTimeout(function(){if(me!==run||!box.isConnected)return;written(box,t);if(scroll.scrollHeight-scroll.scrollTop-scroll.clientHeight<160)toBottom()},RM?0:1100);
+    return;
+  }
+  var s=e.target.closest&&e.target.closest('.ready span[data-t]');if(!s)return;
+  var txt=s.dataset.t, done=function(){toast('Copied')};
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){legacy(txt);done()})}
+    else{legacy(txt);done()}
+  }catch(err){legacy(txt);done()}
+});
+function legacy(t){var a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove()}
+
+/* mode panel */
+function setMode(m,quiet){
+  mode=m;app.classList.toggle('deep',m==='deep');$('#modeName').textContent=m==='deep'?'Deep':'Normal';
+  $$('.opt').forEach(function(o){o.classList.toggle('on',o.dataset.mode===m)});
+}
+$('#modeBtn').addEventListener('click',function(){app.classList.toggle('show-mode');app.classList.remove('show-menu')});
+$$('.opt').forEach(function(o){o.addEventListener('click',function(){setMode(o.dataset.mode);setTimeout(function(){app.classList.remove('show-mode')},220)})});
+$('#scrim').addEventListener('click',function(){app.classList.remove('show-mode','show-menu');closePanel(true)});
+
+/* menu: button, or swipe in from the left edge */
+function menu(on){
+  app.classList.toggle('show-menu',on);app.classList.remove('show-mode');if(!on)meOpen(false);
+  if(on&&LIVE)liveMe(1).then(function(d){if(d){ME=d;setMe(d);setPlan(d);setChats(d);markChat(CH.on)}});
+}
+$('#menuBtn').addEventListener('click',function(){menu(true)});
+var sx=null,sy=0,fromEdge=false;
+app.addEventListener('touchstart',function(e){var t=e.touches[0],r=app.getBoundingClientRect();sx=t.clientX;sy=t.clientY;fromEdge=(sx-r.left)<28},{passive:true});
+app.addEventListener('touchend',function(e){
+  if(sx==null)return;var t=e.changedTouches[0],dx=t.clientX-sx,dy=Math.abs(t.clientY-sy);
+  if(fromEdge&&dx>46&&dy<60)menu(true);
+  else if(app.classList.contains('show-menu')&&dx<-46&&dy<60)menu(false);
+  sx=null;
+},{passive:true});
+function empty(){run++;menu(false);app.classList.add('is-empty');markChat(0);setMode('normal');if(LIVE)livePics([]);else attach(null);input.placeholder=PH}
+function newChat(){empty();if(LIVE)LIVE_NEW=true}
+$('#newBtn').addEventListener('click',newChat);
+$('#newChat2').addEventListener('click',newChat);
+$$('.starts button').forEach(function(b){b.addEventListener('click',function(){
+  if(LIVE){input.value=b.firstChild.textContent.trim()+'. ';syncPill();input.focus();return}
+  if(b.dataset.q==='read'){playChat(2)}
+  else if(b.dataset.q==='busy'){playChat(1)}
+  else{input.value=b.firstChild.textContent.trim()+'. ';syncPill();input.focus()}
+})});
+
+var tt=0;function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},2200)}
+
+/* first view: the empty box, ready to type. A topic in the address (#left-on-read, #ghosted, #ex, #first-date, #busy) sets the words.
+   #q=... carries what he typed on the page. #sample plays the first sample live. #static, #written, #deep, #empty, #mode, #menu, #end, #typing, #attach open other views. */
+var TOPICS={
+  'left-on-read':{h:"Left on read?",chat:2},
+  'ghosted':{h:"She went quiet?",chat:2},
+  'ex':{h:"About your ex.",chat:1},
+  'first-date':{h:"First date?",chat:1},
+  'busy':{h:"She's \"busy\"?",chat:1}
+};
+var PH='Tell me what happened', parts=location.hash.replace('#','').split('&'), h=parts[0]||'', q='', topic=null;
+parts.forEach(function(p){if(p.indexOf('q=')===0){try{q=decodeURIComponent(p.slice(2))}catch(e){}}else if(TOPICS[p]){topic=TOPICS[p]}});
+carveH($('#emptyH'),topic?topic.h:"What's the moment?");
+input.placeholder=PH;
+function demoStart(){
+CH.list=sampleChats();renderChats();
+if(q){thread.innerHTML='';app.classList.remove('is-empty');addHim(q);
+  playReply(CHATS[topic?topic.chat:2],'Sample reply',true)}
+else if(h==='sample')playChat(1);
+else if(h==='static')showChat(1);
+else if(h==='written')showChat(1,{written:1});
+else if(h==='deep'){showChat(2);scroll.scrollTop=scroll.scrollHeight}
+else if(h==='mode'){showChat(1);scroll.scrollTop=scroll.scrollHeight;app.classList.add('show-mode')}
+else if(h==='menu'){showChat(1);menu(true)}
+else if(h==='me'){showChat(1);menu(true);meOpen(true)}
+else if(h==='usage'){showChat(1);showPanel('usagePanel')}
+else if(h==='help'){showChat(1);showPanel('helpPanel')}
+else if(h==='end'){showChat(1);scroll.scrollTop=scroll.scrollHeight}
+else if(h==='typing'){showChat(1);scroll.scrollTop=scroll.scrollHeight;input.value='she said maybe next week';syncPill()}
+else if(h==='attach'){empty();attach('busy')}
+else empty();
+}
+
+/* =====================================================================================================
+   THE CHAT LIST: rename (double-click the name, or "..."), pin (pinned chats sit on top with a small cut pin),
+   delete (asks first, right there, no pop-up). Live: saved on the coach (POST /api/chat). Sample: in this browser.
+   ===================================================================================================== */
+var PIN='<svg class="pin" viewBox="0 0 12 12" fill="currentColor" role="img" aria-label="Pinned"><path d="M4.200 1h3.600l-.5 3.300 2 1.700v1H6.600L6 11.300 5.400 7H2.700V6l2-1.700z"/></svg>';
+var DOTS='<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="3.500" cy="8" r="1.300"/><circle cx="8" cy="8" r="1.300"/><circle cx="12.500" cy="8" r="1.300"/></svg>';
+var CH={list:[],on:0,open:0,ask:0,newest:0};
+var SAMPLE_CHATS=[{id:1,name:'Texting 2 weeks, no date yet',when:'Today'},{id:2,name:'Left on read for 2 days',when:'Last week'}];
+function sampleStore(){try{return JSON.parse(localStorage.getItem('kairos.sampleChats')||'{}')||{}}catch(e){return {}}}
+function sampleChats(){
+  var st=sampleStore(),n=st.names||{},pin=st.pinned||{},del=st.deleted||{};
+  return SAMPLE_CHATS.filter(function(c){return !del[c.id]}).map(function(c){return {id:c.id,name:n[c.id]||c.name,pinned:!!pin[c.id],when:c.when}})
+    .sort(function(a,b){return (b.pinned?1:0)-(a.pinned?1:0)});
+}
+function chatById(id){for(var i=0;i<CH.list.length;i++)if(CH.list[i].id===id)return CH.list[i];return {}}
+function renderChats(){
+  var box=$('.chats');box.innerHTML='';
+  CH.list.forEach(function(c){
+    var open=CH.open===c.id;
+    var row=el('<div class="row'+(open?' open':'')+'" data-id="'+c.id+'"><button class="go'+(c.id===CH.on?' on':'')+'" data-chat="'+c.id+'"><b>'+(c.pinned?PIN:'')+esc(c.name)+'</b><span>'+esc(c.when)+'</span></button>'+
+      (c.id===-1?'':'<button class="more" aria-label="More for this chat" aria-expanded="'+open+'">'+DOTS+'</button>')+'</div>');
+    if(open)row.appendChild(el(CH.ask===c.id
+      ?'<div class="acts"><span class="q">Delete this chat?</span><button data-a="yes">Yes</button><button data-a="keep">Keep</button><small>'+(LIVE?'It only leaves this list. Kairos still remembers it.':'It only leaves this list.')+'</small></div>'
+      :'<div class="acts"><button data-a="rename">Rename</button><button data-a="pin">'+(c.pinned?'Unpin':'Pin')+'</button><button data-a="delete">Delete</button></div>'));
+    box.appendChild(row);
+  });
+}
+function markChat(id){CH.on=id;$$('.chats .go').forEach(function(b){b.classList.toggle('on',+b.dataset.chat===id)})}
+function openChat(id){menu(false);if(LIVE)liveOpen(id);else showChat(id)}
+function startRename(id){
+  CH.open=0;CH.ask=0;renderChats();
+  var row=$('.chats .row[data-id="'+id+'"]'),go=row&&$('.go',row);if(!go)return;
+  var c=chatById(id),box=el('<div class="go rnbox"><input class="rn" maxlength="60" aria-label="Chat name"><span>'+esc(c.when||'')+'</span></div>'),inp=$('input',box),done=false;
+  inp.value=c.name||'';go.replaceWith(box);
+  function finish(save){if(done)return;done=true;var v=inp.value.replace(/\s+/g,' ').trim();if(save&&v!==c.name)chatEdit(id,{name:v});else renderChats()}
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();finish(true)}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();finish(false)}});
+  inp.addEventListener('blur',function(){finish(true)});
+  inp.focus();inp.select();
+}
+function chatEdit(id,change){
+  CH.open=0;CH.ask=0;
+  if(!LIVE){
+    var st=sampleStore();st.names=st.names||{};st.pinned=st.pinned||{};st.deleted=st.deleted||{};
+    if('name' in change){if(change.name)st.names[id]=change.name;else delete st.names[id]}
+    if('pinned' in change){if(change.pinned)st.pinned[id]=1;else delete st.pinned[id]}
+    if(change.deleted)st.deleted[id]=1;
+    try{localStorage.setItem('kairos.sampleChats',JSON.stringify(st))}catch(e){}
+    CH.list=sampleChats();renderChats();markChat(CH.on);
+    if(change.deleted&&CH.on===id)empty();
+    return;
+  }
+  fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({id:id},change))})
+    .then(function(r){if(!r.ok)throw 0;return r.json()})
+    .then(function(d){CH.newest=d.chat||0;setChatList(d.chats);markChat(CH.on);if(change.deleted&&CH.on===id)empty()})
+    .catch(function(){toast("Couldn't save that");renderChats()});
+}
+$('.chats').addEventListener('click',function(e){
+  var t=e.target,row=t.closest&&t.closest('.row');if(!row||t.closest('.rn'))return;
+  var id=+row.dataset.id;
+  if(t.closest('.more')){CH.open=CH.open===id?0:id;CH.ask=0;renderChats();var m=$('.chats .row[data-id="'+id+'"] .more');if(m)m.focus();return}
+  var a=t.closest('[data-a]');
+  if(a){
+    var k=a.dataset.a;
+    if(k==='rename')startRename(id);
+    else if(k==='pin')chatEdit(id,{pinned:!chatById(id).pinned});
+    else if(k==='delete'){CH.ask=id;renderChats();var y=$('.chats [data-a="keep"]');if(y)y.focus()}
+    else if(k==='keep'){CH.ask=0;CH.open=0;renderChats()}
+    else if(k==='yes')chatEdit(id,{deleted:true});
+    return;
+  }
+  if(t.closest('.go')&&!t.closest('.rnbox')){CH.open=0;openChat(id)}
+});
+$('.chats').addEventListener('dblclick',function(e){
+  var b=e.target.closest&&e.target.closest('.go b'),row=b&&b.closest('.row');if(!row||row.dataset.id==='-1')return;
+  e.preventDefault();startRename(+row.dataset.id);
+});
+
+/* the game plan folds to one line; the choice is remembered on this browser */
+var planH=$('#plan h2');
+function setFold(f){$('#plan').classList.toggle('fold',f);planH.setAttribute('aria-expanded',String(!f));try{localStorage.setItem('kairos.planFold',f?'1':'0')}catch(e){}}
+try{if(localStorage.getItem('kairos.planFold')==='1'){$('#plan').classList.add('fold');planH.setAttribute('aria-expanded','false')}}catch(e){}
+planH.addEventListener('click',function(){setFold(!$('#plan').classList.contains('fold'))});
+planH.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();planH.click()}});
+
+/* jump to the latest message, shown only when he has scrolled up */
+var jump=$('#jumpBtn');
+function jumpSync(){
+  var far=scroll.scrollHeight-scroll.scrollTop-scroll.clientHeight>320&&!app.classList.contains('is-empty');
+  if(far)jump.style.bottom=($('.composer').offsetHeight+6)+'px';
+  jump.classList.toggle('on',far);jump.tabIndex=far?0:-1;
+}
+scroll.addEventListener('scroll',jumpSync,{passive:true});
+jump.addEventListener('click',function(){toBottom()});
+
+/* =====================================================================================================
+   HIM, at the bottom of the menu: his initial cut in marble, his name and plan. It opens a small stone menu
+   (Your file, Counsel style, Usage, Help; Log out only in the sample, since there are no accounts yet).
+   ===================================================================================================== */
+var meBtn=$('#meBtn'),meMenu=$('#meMenu'),openPanel=null;
+function meItems(){return $$('[role=menuitem]',meMenu).filter(function(x){return getComputedStyle(x).display!=='none'})}
+function meOpen(on,focusFirst){
+  meMenu.classList.toggle('on',on);meBtn.setAttribute('aria-expanded',String(on));
+  if(on){stone(meMenu);if(focusFirst){var f=meItems()[0];if(f)f.focus()}}
+}
+meBtn.addEventListener('click',function(e){meOpen(!meMenu.classList.contains('on'),e.detail===0)});
+meBtn.addEventListener('keydown',function(e){if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();meOpen(true,true)}});
+meMenu.addEventListener('keydown',function(e){
+  var it=meItems(),i=it.indexOf(document.activeElement);
+  if(e.key==='ArrowDown'){e.preventDefault();it[(i+1)%it.length].focus()}
+  else if(e.key==='ArrowUp'){e.preventDefault();it[(i-1+it.length)%it.length].focus()}
+  else if(e.key==='Home'){e.preventDefault();it[0].focus()}
+  else if(e.key==='End'){e.preventDefault();it[it.length-1].focus()}
+  else if(e.key==='Tab'){meOpen(false)}
+  else if(e.key===' '&&document.activeElement&&document.activeElement.tagName==='A'){e.preventDefault();document.activeElement.click()}
+});
+meMenu.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-panel]');if(b){e.preventDefault();meOpen(false);showPanel(b.dataset.panel)}});
+document.addEventListener('click',function(e){if(meMenu.classList.contains('on')&&!(e.target.closest&&e.target.closest('.mewrap')))meOpen(false)});
+document.addEventListener('keydown',function(e){
+  if(e.key!=='Escape')return;
+  if(openPanel){closePanel();return}
+  if(meMenu.classList.contains('on')){meOpen(false);meBtn.focus()}
+});
+
+/* usage and help: small stone panels */
+function showPanel(id){
+  var p=$('#'+id);if(!p)return;
+  if(openPanel)closePanel(true);
+  if(id==='usagePanel')fillUsage();
+  if(!window.matchMedia('(min-width:1024px)').matches)menu(false); /* phone: the menu slides away under it */
+  app.classList.add('show-panel');p.classList.add('on');openPanel=p;stone(p);
+  setTimeout(function(){var x=$('.x',p);if(x)x.focus()},40);
+}
+function closePanel(quiet){
+  if(!openPanel)return;openPanel.classList.remove('on');app.classList.remove('show-panel');openPanel=null;
+  if(!quiet&&window.matchMedia('(min-width:1024px)').matches)meBtn.focus();
+}
+$$('.panel .x').forEach(function(b){b.addEventListener('click',function(){closePanel()})});
+/* what he used: live, counted from his real messages this week; the sample shows its coins */
+function fillUsage(){
+  var b=$('#usageBody');
+  if(!LIVE){
+    b.innerHTML='<p class="sub">Your coins</p><div class="big"><i class="coin"></i><b class="coins">'+coins.toLocaleString('en-US')+'</b></div>'+
+      '<div class="bar" aria-hidden="true"><i style="width:'+Math.round(coins/2140*100)+'%"></i></div>'+
+      '<dl><div><dt>Normal reply</dt><dd>1 coin</dd></div><div><dt>Deep reading</dt><dd>10 coins</dd></div></dl>';
+    return;
+  }
+  function draw(u){
+    if(!u){b.innerHTML='<p class="sub">This week</p><p>Close and reopen Kairos to see this week\'s numbers.</p><p>No limit on your test account.</p>';return} /* an older Kairos sends no counts: never show made-up zeros */
+    var since=u.deep_since&&u.deep_since>Date.now()-7*864e5?'<p class="fine">Deep readings are counted from '+esc(new Date(u.deep_since).toLocaleDateString('en-US',{month:'short',day:'numeric'}))+'.</p>':'';
+    b.innerHTML='<p class="sub">This week</p><dl><div><dt>Messages</dt><dd>'+num(u.messages)+'</dd></div><div><dt>Deep readings</dt><dd>'+num(u.deep)+'</dd></div>'+
+      '<div><dt>Screenshot reads</dt><dd>'+num(u.screenshots)+'</dd></div></dl><p>No limit on your test account.</p>'+since;
+    if(openPanel)stone(openPanel);
+  }
+  draw(ME&&ME.usage);
+  liveMe(1).then(function(d){if(d){ME=d;if(openPanel&&openPanel.id==='usagePanel')draw(d.usage)}});
+}
+
+/* =====================================================================================================
+   LIVE MODE: the real coach. It turns on only when this page is served by the coach on this Mac
+   (cd ~/coach && npm run web, then http://127.0.0.1:8951/chat.html; 8952 is for a test copy) and /api/health answers.
+   Anywhere else (the published copy, a file, another port) the sample above runs.
+   In live mode: his real chats load, his messages go to the coach, the coach's real texts come back, and the
+   thinking line is driven by the coach's real progress lines:
+     {phase:"chat", id}                                                   which chat this message went in
+     {phase:"stories", matched, picked, worked, situations}               sent ONLY when stories really went into this reply
+     {phase:"rules", count}                                               the tested rules in its prompt (real questions only)
+     {phase:"writing"}, {phase:"reply", texts, write}, then {phase:"file", lines} once his notes are updated
+   No stories line = none were used: just a quiet "Thinking". Every number shown is the real one. No coins, no check-ins.
+   CHATS: the coach has one conversation with him and remembers all of it. A chat in the list is a stretch of that
+   conversation, from a New chat to the next one (see ~/coach/src/webstate.ts). New messages always go in the newest chat.
+   Deleting a chat only hides it from this list.
+   ===================================================================================================== */
+var LIVE=false, busy=false, pics=[], fileIn=null, LIVE_NEW=false, ME=null;
+var CAN_LIVE=location.protocol==='http:'&&/^127\.0\.0\.1:(8951|8952)$/.test(location.host);
+var PEN='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.200 2.600a1.400 1.400 0 0 1 2 2L5.600 12.200l-2.700.700.700-2.700z"/></svg>';
+function num(n){return Number(n||0).toLocaleString('en-US')}
+function liveHealth(){
+  if(!CAN_LIVE)return Promise.resolve(false);
+  return new Promise(function(done){
+    var t=setTimeout(function(){done(false)},2500);
+    fetch('/api/health',{cache:'no-store'}).then(function(r){return r.ok?r.json():null})
+      .then(function(j){clearTimeout(t);done(!!(j&&j.ok&&j.app==='kairos'))},function(){clearTimeout(t);done(false)});
+  });
+}
+function liveMe(limit){return fetch('/api/me?limit='+(limit||200),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
+
+/* his history: a carved day line when the day changes, his words on stone, the coach's plain text */
+function dayName(ms){
+  var d=new Date(ms),n=new Date(),y=new Date();y.setDate(n.getDate()-1);
+  if(d.toDateString()===n.toDateString())return 'Today';
+  if(d.toDateString()===y.toDateString())return 'Yesterday';
+  return d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+}
+function addDay(ms){put(el('<div class="msg day"><span class="cut s">'+esc(dayName(ms))+'</span></div>'))}
+/* an old screenshot is gone (deleted after it was read), so its thumbnail is drawn from the words copied out of it */
+function shotFrom(tr){
+  var rows=[];
+  String(tr||'').split('\n').forEach(function(l){var m=/^(HIM|HER):\s*(.+)$/.exec(l.trim());if(m)rows.push('<i class="'+(m[1]==='HIM'?'b':'a')+'">'+esc(m[2])+'</i>')});
+  rows=rows.slice(-4);
+  return '<span class="shot" role="img" aria-label="Screenshot of her texts"><span class="sh"></span><span class="sb">'+(rows.join('')||'<i class="a">...</i>')+'</span><span class="sf"></span></span>';
+}
+function addHimLive(t,urls,tr){
+  var th=(urls||[]).map(function(u){return '<span class="thumb"><img src="'+u+'" alt="Screenshot of her texts"></span>'}).join('');
+  if(!th&&tr!=null)th='<span class="thumb">'+shotFrom(tr)+'</span>';
+  var n=put(el('<div class="msg him">'+(th?'<span class="thumbs">'+th+'</span>':'')+(t?'<p>'+esc(t)+'</p>':'')+'</div>'));
+  $$('.thumb',n).forEach(function(x){var sh=$('.shot',x);if(sh&&sh.offsetHeight)x.style.height=Math.round(sh.offsetHeight*x.offsetWidth/sh.offsetWidth)+'px'});
+  return n;
+}
+/* a coach text that is only a quoted line is the text written for him to send HER, so it looks like a phone text (tap to copy) */
+function addCoachLive(t){
+  var m=/^["“]([^"“”]+)["”]$/.exec(String(t).trim());
+  if(!m)return addCoach(t);
+  return put(el('<div class="msg ready"><span role="button" aria-label="Copy this text" data-t="'+esc(m[1])+'">'+esc(m[1])+'</span></div>'));
+}
+/* "Write it in my words", only under a reply that gives him a move to send her (the coach says so: write:true).
+   Never under a plain read of what's going on. It sends "write it in my words" as his next message. */
+function addWrite(){
+  $$('.lw',thread).forEach(function(x){x.remove()});
+  put(el('<div class="msg ready lw"><button class="write">'+PEN+'Write it in my words</button></div>'));
+}
+/* the small grey line when his own correction changed his file ("her name is Bailey"). Only when something really changed. */
+function fileLine(lines){
+  var n=el('<p class="msg drew fileup">'+esc('Updated your file: '+lines.join('; '))+'</p>'),lw=$('.lw',thread);
+  if(lw)thread.insertBefore(n,lw);else put(n);
+  return n;
+}
+/* one chat on screen. d.newest false = an older chat: no write button there, new messages go in the newest chat */
+function liveRender(d){
+  run++;thread.innerHTML='';var last=0,h=(d&&d.history)||[];
+  h.forEach(function(m){
+    if(!last||new Date(m.at).toDateString()!==new Date(last).toDateString())addDay(m.at);
+    last=m.at;
+    if(m.role==='him')addHimLive(m.text,null,m.screenshot?m.transcript:null);
+    else{
+      var dl=drewLine(m.read&&m.read.picked?{matched:m.read.matched,picked:m.read.picked}:null,m.rules?{count:m.rules}:null);
+      if(dl)put(el('<p class="msg drew">'+esc(dl)+'</p>'));
+      (m.texts&&m.texts.length?m.texts:[m.text]).forEach(function(t){addCoachLive(t)});
+      if(m.file&&m.file.length)fileLine(m.file);
+    }
+  });
+  if(!h.length){empty();return}
+  app.classList.remove('is-empty');
+  var lm=h[h.length-1];
+  if(lm.role==='coach'&&lm.kind!=='checkin'&&(lm.write||lm.write==null)&&d.newest!==false)addWrite();
+  $$('.msg',thread).forEach(function(m){m.style.animation='none'});
+  scroll.scrollTop=scroll.scrollHeight;jumpSync();
+}
+/* the menu: his real game plan (short lines from his notes, naming who it's about), his chats, and him */
+function clip(s){s=String(s||'').trim();if(s.length>120)s=s.slice(0,117).replace(/\s+\S*$/,'')+'...';return s.charAt(0).toUpperCase()+s.slice(1)}
+function setPlan(d){
+  var plan=$('#plan'),g=clip(d.goal),n=clip(d.current_play);
+  app.classList.toggle('noplan',!g&&!n);
+  if(!g&&!n){plan.style.display='none';return}
+  plan.style.display='';
+  $('ul',plan).innerHTML=(g?'<li><span>Goal</span><b>'+esc(g)+'</b></li>':'')+(n?'<li class="now"><span>Now</span><b>'+esc(n)+'</b></li>':'');
+}
+function setMe(d){
+  var n=String((d&&d.name)||'').trim()||'You';
+  $('#meName').textContent=n;$('#meInit').textContent=n.charAt(0).toUpperCase();$('#mePlan').textContent=(d&&d.plan)||'Personal';
+}
+function setChatList(list){
+  CH.list=(list||[]).map(function(c){return {id:c.id,name:c.name,pinned:!!c.pinned,when:dayName(c.last_at)}});
+  renderChats();
+}
+function setChats(d){
+  if(!d.chats){ /* an older Kairos (before chats): one chat, all of it */
+    var h=d.history||[];CH.newest=-1;
+    CH.list=[{id:-1,name:'Your chat with Kairos',pinned:false,when:h.length?dayName(h[h.length-1].at):'Start here'}];renderChats();return;
+  }
+  CH.newest=d.chat||0;setChatList(d.chats);
+}
+function liveOpen(id){
+  markChat(id);
+  if(id===-1){liveMe(200).then(function(d){if(d)liveRender(d);markChat(-1)});return Promise.resolve()}
+  return fetch('/api/chat?id='+id,{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(d){
+    if(!d){toast("Couldn't open that chat");return}
+    liveRender(d);markChat(id);
+  }).catch(function(){toast("Couldn't open that chat")});
+}
+
+/* screenshots of her texts: the + button, paste (Cmd+V) or drag one in. Up to 4. */
+function livePics(list){
+  pics=list.slice(0,4);
+  $('#atts').innerHTML=pics.map(function(p,i){return '<button class="att" data-i="'+i+'" aria-label="Remove this screenshot"><img src="'+p.url+'" alt=""><i></i></button>'}).join('');
+  att=pics.length?'live':null;syncPill();
+}
+function addFiles(files){
+  var list=Array.prototype.filter.call(files||[],function(f){return /^image\//.test(f.type)||/\.(heic|heif)$/i.test(f.name)});
+  if(!list.length)return false;
+  if(pics.length+list.length>4)toast('Up to 4 screenshots at a time');
+  list.slice(0,Math.max(0,4-pics.length)).forEach(function(f){
+    if(f.size>12*1024*1024){toast('That picture is too big');return}
+    var r=new FileReader();
+    r.onload=function(){
+      var u=String(r.result);
+      if(!/^data:image\//.test(u))u=u.replace(/^data:[^;,]*/,'data:image/heic'); /* iPhone photos can come in with no type */
+      if(pics.length<4)livePics(pics.concat([{url:u}]));
+    };
+    r.readAsDataURL(f);
+  });
+  return true;
+}
+
+/* one send: his message on stone, then the thinking line follows the coach's real progress at a human pace, then its texts */
+function lineQueue(){var a=[],w=null;return{push:function(e){if(w){var f=w;w=null;f(e)}else a.push(e)},next:function(){return a.length?Promise.resolve(a.shift()):new Promise(function(r){w=r})}}}
+function stream(body,qu){
+  fetch('/api/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(res){
+    if(!res.ok||!res.body)return res.json().then(function(j){qu.push({phase:'error',message:j&&j.error});qu.push({phase:'end'})},function(){qu.push({phase:'error'});qu.push({phase:'end'})});
+    var rd=res.body.getReader(),dec=new TextDecoder(),buf='';
+    function line(l){l=l.trim();if(l){try{qu.push(JSON.parse(l))}catch(e){}}}
+    function pump(){return rd.read().then(function(x){
+      if(x.done){line(buf);qu.push({phase:'end'});return}
+      buf+=dec.decode(x.value,{stream:true});var i;
+      while((i=buf.indexOf('\n'))>=0){line(buf.slice(0,i));buf=buf.slice(i+1)}
+      return pump();
+    })}
+    return pump();
+  }).catch(function(){qu.push({phase:'error',message:"Kairos isn't answering. Is the Kairos window still open?"});qu.push({phase:'end'})});
+}
+function plainLabel(t){return '<span class="in"><span class="sk cut s">'+esc(t)+'</span></span>'}
+function liveSendFromInput(){
+  var v=input.value.trim(),imgs=pics.slice();
+  if(!v&&!imgs.length){toast('Voice comes later');return}
+  if(busy){toast('One sec, Kairos is still writing');return}
+  input.value='';livePics([]);input.blur();
+  /* reading an older chat: Kairos has one memory, so new messages go in the newest chat */
+  if(!LIVE_NEW&&CH.on&&CH.on!==-1&&CH.on!==CH.newest&&!app.classList.contains('is-empty')){
+    toast('Sent in your latest chat');
+    if(CH.newest)liveOpen(CH.newest).then(function(){liveSend(v,imgs)});
+    else{thread.innerHTML='';markChat(0);liveSend(v,imgs)}
+    return;
+  }
+  liveSend(v,imgs);
+}
+async function liveSend(text,imgs){
+  busy=true;var me=++run,deep=mode==='deep',qu=lineQueue(),pace=pacer(),t0=Date.now();
+  if(app.classList.contains('is-empty')){thread.innerHTML='';app.classList.remove('is-empty')}
+  $$('.lw',thread).forEach(function(x){x.remove()});
+  addHimLive(text,imgs.map(function(i){return i.url}));
+  var box=put(el('<div class="msg seek" aria-hidden="true"><div class="r">'+plainLabel(imgs.length?(imgs.length>1?'Reading your screenshots':'Reading your screenshot'):'Thinking')+'</div><div class="r"><span class="in tk"></span></div></div>'));
+  var st={s:null,r:null,ready:false,started:false,waiting:false,texts:null,write:false,fail:null,file:null,over:false},waiters=[];
+  function poke(){var w=waiters;waiters=[];w.forEach(function(f){f()})}
+  function until(f){return new Promise(function(ok){(function c(){if(f())ok();else waiters.push(c)})()})}
+  function done(){return st.texts!==null||st.fail!==null||st.over}
+  toBottom();
+  var body={text:text,mode:deep?'deep':'normal',images:imgs.map(function(i){return i.url})};
+  if(LIVE_NEW)body.new_chat=true;
+  stream(body,qu);
+  (async function(){ /* the coach's real progress lines, as they come */
+    for(;;){
+      var e=await qu.next();
+      if(e.phase==='waiting')st.waiting=true;
+      else if(e.phase==='chat'){st.started=true;LIVE_NEW=false;CH.newest=e.id;if(me===run)markChat(e.id)}
+      else if(e.phase==='screenshot')st.started=true;
+      else if(e.phase==='stories'){
+        st.started=true;
+        var pk=e.picked==null?Math.min(5,e.matched||0):e.picked; /* an older Kairos sent no "picked": it passed up to 5 */
+        st.s=pk&&e.matched?{matched:e.matched,picked:pk,worked:e.worked||0,situations:e.situations||[]}:null;
+      }
+      else if(e.phase==='rules'){st.started=true;st.r=deep&&e.count?{count:e.count}:null}
+      else if(e.phase==='writing'){st.started=true;st.ready=true}
+      else if(e.phase==='reply'){st.texts=e.texts||[];st.write=e.write==null?true:!!e.write;pace.go()}
+      else if(e.phase==='error'){st.fail=e.message||'';pace.go()}
+      else if(e.phase==='file')st.file=e.lines||[];
+      else if(e.phase==='end'){st.over=true;pace.go()}
+      poke();
+      if(e.phase==='end')return;
+    }
+  })();
+  await until(function(){return st.ready||done()||(st.waiting&&!st.started)});
+  if(!st.ready&&!done()&&me===run){ /* another message is still being answered */
+    await pswap($('.r',box),plainLabel('Waiting on your last message'),pace);
+    await until(function(){return st.started||st.ready||done()});
+    if(!st.ready&&!done()&&me===run)await pswap($('.r',box),plainLabel(imgs.length?'Reading your screenshot':'Thinking'),pace);
+    await until(function(){return st.ready||done()});
+  }
+  var writing=null;
+  if(me===run&&st.ready){
+    await think(box,st.s,st.r,pace,me,t0);
+    if(me===run){
+      await foldBox(box,drewLine(st.s,st.r),pace);
+      if(!done()){writing=put(el('<div class="msg"><span class="thinking">Writing...</span></div>'));toBottom()}
+    }
+  }else if(me===run)await foldBox(box,'',pace);
+  await until(done);
+  if(writing)writing.remove();
+  if(me===run){
+    if(st.texts&&st.texts.length){
+      for(var i=0;i<st.texts.length;i++){addCoachLive(st.texts[i]);toBottom();if(i<st.texts.length-1)await wait(500+Math.min(st.texts[i].length*4,900))}
+      if(st.write)addWrite();
+      toBottom();
+    }else{
+      var n=addCoach(st.fail||'Kairos stopped before answering. Try again.');n.classList.add('err');toBottom();
+    }
+  }
+  busy=false;
+  /* his notes update right after the reply; if he corrected his file, one small grey line says what changed */
+  await until(function(){return st.file!==null||st.over});
+  if(me===run&&st.file&&st.file.length&&st.texts&&st.texts.length){fileLine(st.file);if(scroll.scrollHeight-scroll.scrollTop-scroll.clientHeight<220)toBottom()}
+  liveMe(1).then(function(d){if(d){ME=d;setMe(d);setPlan(d);setChats(d)}});
+}
+function liveStart(){
+  LIVE=true;app.classList.add('live');
+  fileIn=document.createElement('input');fileIn.type='file';fileIn.accept='image/*';fileIn.multiple=true;fileIn.hidden=true;app.appendChild(fileIn);
+  fileIn.addEventListener('change',function(){addFiles(fileIn.files);fileIn.value=''});
+  document.addEventListener('paste',function(e){var f=e.clipboardData&&e.clipboardData.files;if(f&&f.length&&addFiles(f))e.preventDefault()});
+  app.addEventListener('dragover',function(e){e.preventDefault()});
+  app.addEventListener('drop',function(e){e.preventDefault();addFiles(e.dataTransfer&&e.dataTransfer.files)});
+  input.placeholder=PH;
+  $('#helpPrivate').textContent='Only you see your file and your chats. They stay on this Mac.';
+  setMe(null);CH.list=[];renderChats();
+  liveMe(200).then(function(d){
+    if(!d){empty();toast("Couldn't load your chat");return}
+    ME=d;setMe(d);setPlan(d);setChats(d);liveRender(d);markChat(d.chat||(d.chats?0:-1));
+    if(q){input.value=q;syncPill()}
+  });
+}
+liveHealth().then(function(ok){if(ok)liveStart();else demoStart()});
+})();
+</script>
+</body>
+</html>

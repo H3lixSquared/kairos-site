@@ -1,0 +1,470 @@
+{
+ "note": "Sample conversations. Real Kairos replies to situations drawn from real stories, with details changed.",
+ "cases": [
+  {
+   "id": "busy",
+   "title": "She's always \"busy\"",
+   "stage": "Talking stage",
+   "moments": [
+    {
+     "type": "him",
+     "text": "been talking to this girl from hinge for like 3 weeks. first week she was texting me all day, now its one reply every few hours and she keeps saying shes swamped with exams. we havent even met yet. do i keep texting or what"
+    },
+    {
+     "type": "kairos",
+     "texts": [
+      "Three weeks of texting and no date is the real problem here, not the exams. When a chat drags on that long without meeting, it basically always fades. The early buzz runs out and you turn into a pen pal.",
+      "Stop keeping the convo going. Send one text like: \"good luck with exams. let's get a drink once you're done, when's your last one?\" Then go quiet and let her answer.",
+      "If she gives you a day, she's in and exams were real. If it's \"maybe, we'll see\" with no time, she's already checked out and you let it go. Either way you'll know in a day, way better than another 3 weeks of slow replies."
+     ]
+    },
+    {
+     "type": "read",
+     "text": "When a chat drags on that long without meeting, it basically always fades."
+    },
+    {
+     "type": "move",
+     "text": "good luck with exams. let's get a drink once you're done, when's your last one?"
+    },
+    {
+     "type": "time",
+     "text": "That night"
+    },
+    {
+     "type": "him",
+     "text": "ok i asked her like you said. she said:"
+    },
+    {
+     "type": "her",
+     "text": "omg i wish, this week is insane 😩 maybe next week?"
+    },
+    {
+     "type": "kairos",
+     "texts": [
+      "That's not a no, but it's not a yes either. \"Maybe next week\" with no day is a door she's leaving half open.",
+      "Send one text and pin it down: \"haha no stress. tues or wed next week?\" Two options is an easy yes. Then don't text again until she answers.",
+      "If she picks one, she's in and the exams were real. If she dodges again, you have your answer and you stop putting time in. A girl who wants to meet you finds a day."
+     ]
+    },
+    {
+     "type": "read",
+     "text": "A girl who wants to meet you finds a day."
+    },
+    {
+     "type": "move",
+     "text": "haha no stress. tues or wed next week?"
+    },
+    {
+     "type": "checkin",
+     "text": "she pick tues or wed?"
+    },
+    {
+     "type": "end",
+     "text": "Tuesday, Wednesday, or another dodge?"
+    }
+   ],
+   "card": {
+    "her": "omg i wish, this week is insane 😩 maybe next week?",
+    "herKind": "text",
+    "context": "Three weeks of texting. No date yet. She says she's swamped.",
+    "read": "A girl who wants to meet you finds a day.",
+    "move": {
+     "kind": "text",
+     "text": "haha no stress. tues or wed next week?"
+    },
+    "then": {
+     "checkin": "she pick tues or wed?",
+     "end": "Tuesday, Wednesday, or another dodge?"
+    }
+   }
+  },
+  {
+   "id": "ex-new-year",
+   "title": "\"Happy new year :)\"",
+   "stage": "The ex",
+   "moments": [
+    {
+     "type": "him",
+     "text": "my ex broke up with me in september. no contact since, like 100 days. tonight she sent \"happy new year, hope you're doing well :)\". i want her back but i also kind of hate her right now. what do i say"
+    },
+    {
+     "type": "kairos",
+     "texts": [
+      "100 days of silence and she pops up. That's a door-knock text, and most exes send one eventually. She's checking if you're still there. She isn't asking to come back.",
+      "Say less than you want to. \"Thanks, hope you're doing well too.\" No question, no feelings, no shot about the breakup. Then put the phone down. If she actually wants something, she has to be the one to say it.",
+      "Wanting her back and hating her come from the same place right now. Either one in your reply hands her the remote again, and a short calm text is the only answer that keeps it in your hand."
+     ]
+    },
+    {
+     "type": "read",
+     "text": "She's checking if you're still there. She isn't asking to come back."
+    },
+    {
+     "type": "move",
+     "text": "Thanks, hope you're doing well too."
+    },
+    {
+     "type": "time",
+     "text": "An hour later"
+    },
+    {
+     "type": "her",
+     "text": "honestly i've been thinking about you a lot"
+    },
+    {
+     "type": "kairos",
+     "texts": [
+      "There it is. She's testing the water. \"Thinking about you\" costs her nothing and tells you nothing yet.",
+      "Don't match it and don't unload 100 days of feelings. Send something like \"yeah? what's been on your mind.\" Calm, a little curious, and now she has to say what she actually wants.",
+      "Exes reaching back out is common. Actually getting back together for good is rare. She's the one who left, so if this goes anywhere it's because she tells you what's different, not because you made it easy for her."
+     ]
+    },
+    {
+     "type": "read",
+     "text": "\"Thinking about you\" costs her nothing and tells you nothing yet."
+    },
+    {
+     "type": "move",
+     "text": "yeah? what's been on your mind."
+    },
+    {
+     "type": "checkin",
+     "text": "so what'd she say when you asked what's on her mind"
+    },
+    {
+     "type": "end",
+     "text": "What's been on her mind?"
+    }
+   ],
+   "card": {
+    "her": "happy new year, hope you're doing well :)",
+    "herKind": "text",
+    "context": "She ended it in September. A hundred days of silence. Then this.",
+    "read": "She's checking if you're still there. She isn't asking to come back.",
+    "move": {
+     "kind": "text",
+     "text": "Thanks, hope you're doing well too."
+    },
+    "then": {
+     "her": "honestly i've been thinking about you a lot",
+     "end": "What's been on her mind?"
+    }
+   }
+  },
+  {
+   "id": "dresser",
+   "title": "\"Did you change your sheets?\"",
+   "stage": "First meet",
+   "moments": [
+    {
+     "type": "him",
+     "text": "girl from hinge asked me to come over and help build a dresser for our first time meeting lol. then she asked if i changed my sheets recently. is this what i think it is"
+    },
+    {
+     "type": "kairos",
+     "texts": [
+      "Yeah man, it's what you think. Nobody asks a guy about his sheets because she cares about his laundry.",
+      "The dresser is cover so neither of you has to say it out loud. Play along, build the thing, be fun, and when there's a lull, make the move. And change your sheets anyway.",
+      "The only way this dies is if you make her spell it out. She already wrote the whole script, all you have to do is show up and not make it awkward."
+     ]
+    },
+    {
+     "type": "read",
+     "text": "Nobody asks a guy about his sheets because she cares about his laundry."
+    },
+    {
+     "type": "end",
+     "text": "He's on his way. Sheets changed."
+    }
+   ],
+   "card": {
+    "her": "come help me build a dresser? also… did you change your sheets recently",
+    "herKind": "text",
+    "context": "A Hinge match. Their first time meeting.",
+    "read": "Nobody asks a guy about his sheets because she cares about his laundry.",
+    "move": {
+     "kind": "do",
+     "text": "Play along, build the thing, be fun, and when there's a lull, make the move."
+    },
+    "then": {
+     "end": "He's on his way. Sheets changed."
+    }
+   }
+  },
+  {
+   "id": "quiet-after-date",
+   "title": "Great date. Then nothing.",
+   "stage": "After the first date",
+   "moments": [
+    {
+     "type": "him",
+     "text": "first date saturday was honestly great. 3 hours, she hugged me at the end and said she'd check her schedule for next week. i texted sunday asking about thursday, she said \"let me see!\" and now its tuesday and nothing. do i text again"
+    },
+    {
+     "type": "kairos",
+     "texts": [
+      "Yeah, text her once more. A 3 hour date that ends in a hug doesn't sound like a girl who's out. \"Let me see\" with no follow-up usually means life got busy and an open-ended ask was easy to let slide.",
+      "Thursday's too close now, so drop it and give her something concrete: \"still want to grab that drink? I'm free Saturday around 7, thinking [specific spot].\" Pick the day and the place so all she has to say is yes.",
+      "After that the ball's in her court. If she's in, she says yes or offers another day. If she dodges again or goes quiet, that's your answer, and a third text won't change it."
+     ]
+    },
+    {
+     "type": "read",
+     "text": "A 3 hour date that ends in a hug doesn't sound like a girl who's out."
+    },
+    {
+     "type": "time",
+     "text": "Before he could send it"
+    },
+    {
+     "type": "him",
+     "text": "i didnt text. she just watched my story and liked it. thats it. no message"
+    },
+    {
+     "type": "kairos",
+     "texts": [
+      "A story like is the cheapest signal there is. It means she hasn't written you off, but it costs her zero effort. She's keeping you warm, not chasing.",
+      "It does make your text easier though. She literally just looked at you, so send the Saturday ask now. Don't mention the story, don't open with chat, just the plan.",
+      "The like means the door's still open. Only a yes to a real plan tells you she wants to walk through it."
+     ]
+    },
+    {
+     "type": "read",
+     "text": "A story like is the cheapest signal there is."
+    },
+    {
+     "type": "move",
+     "text": "still want to grab that drink? I'm free Saturday around 7, thinking [specific spot]."
+    },
+    {
+     "type": "end",
+     "text": "One text. Saturday at 7. Her move."
+    }
+   ],
+   "card": {
+    "her": "She liked your story.",
+    "herKind": "notice",
+    "context": "A great three-hour first date. Then three days of nothing. Then this.",
+    "read": "A story like is the cheapest signal there is.",
+    "move": {
+     "kind": "text",
+     "text": "still want to grab that drink? I'm free Saturday around 7, thinking [specific spot]."
+    },
+    "then": {
+     "end": "One text. Saturday at 7. Her move."
+    }
+   }
+  },
+  {
+   "id": "coworker-bf",
+   "title": "She has a boyfriend",
+   "stage": "Work",
+   "moments": [
+    {
+     "type": "him",
+     "text": "girl at work flirts with me constantly. touches my arm, asks me to help with stuff she can obviously do herself. she has a boyfriend of 2 years. yesterday she said \"if i was single...\" and laughed and walked off. what is this"
+    },
+    {
+     "type": "kairos",
+     "texts": [
+      "That's a girl enjoying your attention with zero risk. \"If I was single\" is the safest flirt there is: she gets the buzz, keeps the boyfriend, and walks off laughing while you're left decoding it.",
+      "Does she like you a bit? Probably. But a woman who's into you and done with him ends it. One who's into you and not done says \"if I was single\" and keeps you close.",
+      "Right now you're not her next guy, you're her ego boost and her backup plan. Guys who hang around in that spot usually just watch her stay with him."
+     ]
+    },
+    {
+     "type": "read",
+     "text": "\"If I was single\" is the safest flirt there is"
+    },
+    {
+     "type": "time",
+     "text": "Thursday"
+    },
+    {
+     "type": "her",
+     "text": "drinks after work friday? the group is going"
+    },
+    {
+     "type": "kairos",
+     "texts": [
+      "That's a group invite with a little extra on it. She wants you there, but \"the group\" means nothing's at stake for her. Same move as \"if I was single.\"",
+      "Go, it's work drinks, skipping looks weird. But don't spend the night glued to her. Talk to everyone, have a good time, and leave while it's still fun, before she does.",
+      "Drinks plus a taken girl who's into you is exactly when a guy ends up as her secret thing. If she wants you, she knows where the exit from her relationship is. Your job is to look like a guy with his own life, not one waiting by the door."
+     ]
+    },
+    {
+     "type": "read",
+     "text": "Your job is to look like a guy with his own life, not one waiting by the door."
+    },
+    {
+     "type": "checkin",
+     "text": "how'd drinks go? she stick close to you or no"
+    },
+    {
+     "type": "end",
+     "text": "Friday. Drinks. He leaves first."
+    }
+   ],
+   "card": {
+    "her": "drinks after work friday? the group is going",
+    "herKind": "text",
+    "context": "She flirts with him at work. She has a boyfriend of two years.",
+    "read": "\"If I was single\" is the safest flirt there is",
+    "move": {
+     "kind": "do",
+     "text": "Talk to everyone, have a good time, and leave while it's still fun, before she does."
+    },
+    "then": {
+     "checkin": "how'd drinks go? she stick close to you or no",
+     "end": "Friday. Drinks. He leaves first."
+    }
+   }
+  },
+  {
+   "id": "too-fast",
+   "title": "\"We're moving too fast\"",
+   "stage": "Early days",
+   "moments": [
+    {
+     "type": "him",
+     "text": "slept with this girl on our first date friday and we talked till 4am about how good this could be. saw her again saturday and i told her i really like her. today she texted \"this is a lot, i think we're moving too fast\". did i ruin it"
+    },
+    {
+     "type": "kairos",
+     "texts": [
+      "Not ruined, but it's wobbling. Sleeping with her Friday isn't the problem, plenty of serious couples start that way. The problem is everything you stacked on top of it: 4am talks about your future, then \"I really like you\" the very next day.",
+      "That much intensity that fast tells her you're already all in after two days, and that freaks people out even when they had fun. Guys who drop big early confessions mostly watch her pull back. The few who recovered said it once, then just kept taking her out like it was no big deal.",
+      "\"Moving too fast\" isn't her saying stop. It's her saying slow down. If you answer with a big emotional text explaining yourself, you prove her right."
+     ]
+    },
+    {
+     "type": "read",
+     "text": "\"Moving too fast\" isn't her saying stop. It's her saying slow down."
+    },
+    {
+     "type": "end",
+     "text": "One text could save it. Or end it."
+    }
+   ],
+   "card": {
+    "her": "this is a lot, i think we're moving too fast",
+    "herKind": "text",
+    "context": "Slept together on the first date. Told her he really likes her the next day.",
+    "read": "\"Moving too fast\" isn't her saying stop. It's her saying slow down.",
+    "move": {
+     "kind": "do",
+     "text": "The few who recovered said it once, then just kept taking her out like it was no big deal."
+    },
+    "then": {
+     "end": "One text could save it. Or end it."
+    }
+   }
+  },
+  {
+   "id": "ski-trip",
+   "title": "Cold for a month. Then a ski trip.",
+   "stage": "Mixed signals",
+   "moments": [
+    {
+     "type": "him",
+     "text": "went on one date with a girl in october, it went well but she went cold right after. a month of basically nothing. today out of nowhere she asks if i want to come on a ski trip with her and her friends next weekend. wtf do i do"
+    },
+    {
+     "type": "kairos",
+     "texts": [
+      "Go. Girls who are done with you don't usually invite you skiing with their friends. The month of nothing means she was lukewarm or had something else going, but this tells you the door's open again. One thing to check first: make sure they're not just short a body to split the cabin.",
+      "Say yes like it's no big deal, no \"omg where'd you go.\" On the trip, be the fun guy with her friends, not the guy glued to her side waiting for a crumb. If she's warm, make a move by night two. If she keeps you at arm's length the whole weekend, that's your answer and you got a ski trip out of it.",
+      "Bringing you around her friends is her checking if you fit. Win them over and they'll do more for you than anything you could text her."
+     ]
+    },
+    {
+     "type": "read",
+     "text": "Win them over and they'll do more for you than anything you could text her."
+    },
+    {
+     "type": "checkin",
+     "text": "you tell her yes on the ski trip? what'd she say"
+    },
+    {
+     "type": "end",
+     "text": "He says yes. Night two is coming."
+    }
+   ],
+   "card": {
+    "her": "want to come on a ski trip with me and my friends next weekend?",
+    "herKind": "text",
+    "context": "One good date in October. Then a month of nothing.",
+    "read": "Win them over and they'll do more for you than anything you could text her.",
+    "move": {
+     "kind": "do",
+     "text": "Say yes like it's no big deal, no \"omg where'd you go.\""
+    },
+    "then": {
+     "checkin": "you tell her yes on the ski trip? what'd she say",
+     "end": "He says yes. Night two is coming."
+    }
+   }
+  },
+  {
+   "id": "bad-timing",
+   "title": "\"Ask me again sometime\"",
+   "stage": "Asking her out",
+   "moments": [
+    {
+     "type": "him",
+     "text": "been hanging out with a girl from my climbing gym 3 times, all kind of vague hangouts. last night at the end i asked if she wanted to go on a real date and she said \"aw im flattered, the timing is just bad right now, ask me again sometime?\" what does that even mean"
+    },
+    {
+     "type": "kairos",
+     "texts": [
+      "Most of the time it means a soft no. \"Timing's bad\" with no reason and no new date is how a lot of women turn a guy down while keeping things nice, especially one she'll keep seeing at the gym every week.",
+      "Notice what she did there. \"Ask me again sometime\" puts the whole thing back on you, and she doesn't have to say yes or no. If she was into you and actually swamped, she'd have said \"I can't this month, how about January?\"",
+      "Three vague hangouts didn't help either. By the time you asked, she'd already started thinking of you as gym friend. Guys who stay close after this and wait for the timing to fix itself almost never get the date. When she's into you, timing tends to fix itself."
+     ]
+    },
+    {
+     "type": "read",
+     "text": "When she's into you, timing tends to fix itself."
+    },
+    {
+     "type": "time",
+     "text": "The next day"
+    },
+    {
+     "type": "him",
+     "text": "she just sent me a meme like nothing happened lol"
+    },
+    {
+     "type": "kairos",
+     "texts": [
+      "Yeah, that's her saying \"we're cool, right?\" She turned you down nicely and now she's making sure things aren't weird at the gym.",
+      "Don't read it as a door opening. If she wanted the date, she'd be the one bringing up timing. A meme is her keeping you right where she's comfortable having you, as the gym friend she sends memes to."
+     ]
+    },
+    {
+     "type": "read",
+     "text": "A meme is her keeping you right where she's comfortable having you"
+    },
+    {
+     "type": "end",
+     "text": "Gym friend, or the guy she can't stop thinking about?"
+    }
+   ],
+   "card": {
+    "her": "aw im flattered, the timing is just bad right now, ask me again sometime?",
+    "herKind": "text",
+    "context": "Three vague hangouts from the climbing gym. Then he asked her out.",
+    "read": "When she's into you, timing tends to fix itself.",
+    "move": {
+     "kind": "do",
+     "text": "Don't read it as a door opening."
+    },
+    "then": {
+     "notice": "She sent a meme. Like nothing happened.",
+     "end": "Gym friend, or the guy she can't stop thinking about?"
+    }
+   }
+  }
+ ],
+ "howto": "Each case has 'card' (the 4-tap version: her text, the read, the move, then) and 'moments' (the full chat, shown only behind 'Read the full chat'). card.read, card.move.text and card.then.checkin are verbatim coach output; her/context/end are our framing."
+}
