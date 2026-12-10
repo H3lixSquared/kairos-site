@@ -152,7 +152,7 @@ ul{list-style:none}
 .drew{line-height:22px;margin:0 0 2px}
 .seek.done{margin:0 0 2px}
 
-/* the one small chart in the whole demo (Deep only): the ways this can go, the gold one is the likely one. One line tall. */
+/* the one small chart in the whole demo (Deep reasoning only): the ways this can go, the gold one is the likely one. One line tall. */
 .odds{display:flex;align-items:center;gap:11px;margin:-3px 0 15px;font-size:14.5px;line-height:1.3;font-weight:500;color:var(--ink3)}
 .odds svg{flex:none;width:46px;height:20px;overflow:visible}
 .odds path{fill:none;stroke:var(--ink2);stroke-linecap:round;stroke-linejoin:round}
@@ -175,6 +175,106 @@ ul{list-style:none}
 .write:active{transform:scale(.97);background:#fff}
 .day{margin:26px 0 16px;display:flex;align-items:center;gap:12px;font-family:var(--caps);font-weight:600;font-size:13px;letter-spacing:.2em;text-transform:uppercase}
 .day::before,.day::after{content:"";flex:1;height:1px;background:var(--line);box-shadow:0 1px 0 rgba(255,255,255,.9)}
+
+/* ---------- credits: one plain silver coin is a Normal reply (1 credit), a small gold stack is Deep reasoning (10) ---------- */
+.cs-f{fill:#E6E8EC;stroke:#555A62;stroke-width:1.1}
+.cs-e{fill:#A9AEB6;stroke:#555A62;stroke-width:1.1;stroke-linejoin:round}
+.cs-r{fill:none;stroke:#8A8F98;stroke-width:.9}
+.cg-f{fill:#D6AE58;stroke:#6E5418;stroke-width:1.1}
+.cg-e{fill:#A98430;stroke:#6E5418;stroke-width:1.1;stroke-linejoin:round}
+.cg-r{fill:none;stroke:#8E6E24;stroke-width:.9}
+.cico{display:block;flex:none;width:24px;height:24px;overflow:visible}
+.opt em{font-size:14.5px;gap:8px;white-space:nowrap}
+.opt .wp{display:none;flex:none;font-style:normal;font-size:12.5px;font-weight:600;color:var(--ink3);white-space:nowrap}
+.app.free .opt[data-mode="deep"] em,.app.free .opt[data-mode="deep"] .tick{display:none}
+.app.free .opt[data-mode="deep"] .wp{display:block}
+.panel .big .cico{width:27px;height:27px}
+.panel .big small{font-size:13px;color:var(--ink3);font-weight:500;margin-left:2px;align-self:flex-end;padding-bottom:4px}
+.panel .fine a{color:inherit;text-underline-offset:3px}
+/* the way to reach us: one quiet line at the very end of the menu. It sits in the menu's own bottom edge, so nothing above it moves. */
+.drawer .ask{margin:1px 0 -15px 10px;font-size:11.5px;line-height:14px;color:var(--ink3);white-space:nowrap}
+.drawer .ask a{color:inherit;text-underline-offset:2px}
+
+/* DEEP REASONING, switched on. The silver coin steps back and three gold coins drop into a stack, one after the other,
+   then one small glint. A thin gold vein runs once along the top of the typing box and stays while Deep reasoning is on.
+   Only transform and opacity move, each thing moves once, and nothing loops. */
+.mode .cn{position:relative;flex:none;width:21px;height:21px}
+.mode .cn svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+.c-s{transition:opacity .2s,transform .26s}
+.c-g g{opacity:0;transform:translate(0,-7px);transition:opacity .14s,transform .14s}
+.app.deep .c-s{opacity:0;transform:scale(.6)}
+.app.deep .c-g g{opacity:1;transform:none;transition:opacity .18s,transform .44s cubic-bezier(.3,1.7,.5,1)}
+.app.deep .c-g .c1{transition-delay:.26s}
+.app.deep .c-g .c2{transition-delay:.37s}
+.app.deep .c-g .c3{transition-delay:.48s}
+.cn .gl{position:absolute;right:-5px;top:-6px;width:12px;height:12px;opacity:0;background:#B48C3A;pointer-events:none;
+  -webkit-clip-path:polygon(50% 0,59% 41%,100% 50%,59% 59%,50% 100%,41% 59%,0 50%,41% 41%);clip-path:polygon(50% 0,59% 41%,100% 50%,59% 59%,50% 100%,41% 59%,0 50%,41% 41%)}
+.app.deepfx .cn .gl{animation:glint .8s .84s cubic-bezier(.3,.7,.3,1) both}
+@keyframes glint{0%{opacity:0;transform:scale(.2) rotate(-45deg)}40%{opacity:1;transform:scale(1) rotate(0deg)}100%{opacity:0;transform:scale(.35) rotate(45deg)}}
+.app.deep .mode{box-shadow:inset 0 0 0 1px rgba(116,87,26,.5)}
+.pill{position:relative}
+.vein{position:absolute;left:11px;right:11px;top:-1px;height:2px;overflow:hidden;pointer-events:none;opacity:0;transform:translate3d(-101%,0,0);transition:opacity .3s,transform 0s .3s}
+.vein i{position:absolute;left:0;top:0;width:100%;height:100%;transform:translate3d(101%,0,0);transition:transform 0s .3s;
+  background:linear-gradient(90deg,rgba(180,140,58,0),#B48C3A 7%,#B48C3A 93%,rgba(180,140,58,0))}
+.app.deep .vein{opacity:1;transform:none;transition:opacity .2s .3s,transform .8s .3s cubic-bezier(.4,.1,.2,1)}
+.app.deep .vein i{transform:none;transition:transform .8s .3s cubic-bezier(.4,.1,.2,1)}
+@media (max-width:430px){.mode .cn{width:23px;height:23px}}
+
+/* a Deep reasoning reply, as it lands: a thin gold thread is drawn once down its side, and its small grey line carries the
+   gold stack. The thread stays, so he can tell later which replies were Deep reasoning. */
+.coach.dp{position:relative}
+.coach.dp::before{content:"";position:absolute;left:-12px;top:.38em;bottom:.34em;width:1.5px;background:var(--gold);transform-origin:50% 0;animation:thread .8s .1s cubic-bezier(.3,.7,.2,1) both}
+.coach.dp.st::before{animation:none}
+@keyframes thread{from{opacity:0;transform:scaleY(0)}to{opacity:1;transform:none}}
+.dl{display:inline-flex;align-items:flex-start;gap:6px;white-space:normal}
+.dl .cico{width:15px;height:15px;margin-top:3px}
+.dl b{font-weight:600;color:var(--ink2)}
+.drew .dl .cico{animation:stackin .5s .15s cubic-bezier(.3,1.6,.5,1) both}
+.drew.st .dl .cico{animation:none}
+@keyframes stackin{from{opacity:0;transform:translate3d(0,-6px,0)}to{opacity:1;transform:none}}
+
+/* ---------- under every Kairos reply: copy, thumbs up, thumbs down, try again, and when it came ----------
+   Small and grey. On a phone they are always there. On a laptop they show on the newest reply, and on an older one
+   when he points at it. */
+.ma{display:flex;flex-wrap:wrap;align-items:center;gap:0 2px;margin:-6px 0 22px -8px;color:var(--ink3)}
+.move+.ma{margin-top:-12px}
+.ma button{position:relative;flex:none;width:32px;height:32px;border-radius:var(--rs);display:grid;place-items:center;color:var(--ink3);transition:color .15s,background .15s,transform .15s}
+.ma button::after{content:"";position:absolute;inset:-6px -1px}
+.ma button svg{grid-area:1/1;width:16px;height:16px;transition:opacity .16s,transform .22s cubic-bezier(.3,1.5,.5,1)}
+.ma button:active{transform:scale(.9)}
+.ma button:focus-visible{outline:2px solid rgba(24,30,38,.4);outline-offset:-2px}
+.ma button[aria-pressed="true"]{color:var(--ink)}
+.ma button[aria-pressed="true"] svg{fill:currentColor;fill-opacity:.2}
+.ma .i1{opacity:0;transform:scale(.5)}
+.ma .ok .i0{opacity:0;transform:scale(.5)}
+.ma .ok .i1{opacity:1;transform:none}
+.ma .when{position:relative;margin-left:8px;font-size:12px;font-weight:500;color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ma time,.ma .tip{display:inline-block;transition:opacity .16s,transform .2s}
+.ma .tip{position:absolute;left:0;top:0;font-weight:600;color:var(--ink);pointer-events:none;opacity:0;transform:translate3d(0,4px,0)}
+.ma.copied time{opacity:0;transform:translate3d(0,-4px,0)}
+.ma.copied .tip{opacity:1;transform:none}
+.ma .off{flex:0 0 100%;display:none;align-items:center;gap:6px;max-width:400px;margin:4px 0 2px 8px}
+.ma.open .off{display:flex;animation:rise .3s cubic-bezier(.2,.7,.2,1) both}
+.ma .off input{flex:1;min-width:0;height:36px;font:inherit;font-size:16px;color:var(--ink);background:transparent;border:0;border-bottom:1px solid rgba(24,30,38,.45);border-radius:0;outline:0;padding:0 2px}
+.ma .off input::placeholder{color:var(--ink3);opacity:1}
+.ma .off input:focus{border-bottom-color:var(--ink)}
+.ma .off button{width:36px;height:36px}
+.ma .thx{flex:0 0 100%;margin:6px 0 2px 8px;font-size:13px;color:var(--ink3);animation:rise .3s both}
+@media (hover:hover) and (min-width:1024px){
+  .ma{opacity:0;transition:opacity .18s}
+  .ma.hv,.ma:hover,.ma:focus-within,.ma.keep,.ma.open,.ma.last{opacity:1}
+  .ma button:hover{background:rgba(21,24,28,.07);color:var(--ink)}
+}
+@media (min-width:1024px){
+  .coach.dp::before{left:-16px}
+  .ma .when{font-size:12.5px}
+  .drawer .ask{margin:4px 0 -18px 10px}
+  .dl .cico{width:16px;height:16px;margin-top:3.5px}
+}
+@media (prefers-reduced-motion:reduce){
+  .c-s,.c-g g,.app.deep .c-g g,.vein,.vein i,.app.deep .vein,.app.deep .vein i,.ma button svg,.ma .tip,.ma time{transition:none}
+  .app.deepfx .cn .gl,.coach.dp::before,.drew .dl .cico,.ma.open .off,.ma .thx{animation:none}
+}
 
 /* ---------- empty state: the question up top, the three ways in just above the typing box ---------- */
 .empty{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;padding:54px 22px calc(102px + var(--safe-b));opacity:0;pointer-events:none;transition:opacity .4s}
@@ -203,9 +303,7 @@ ul{list-style:none}
 .plus:active{background:rgba(21,24,28,.06)}
 .mode{flex:none;height:34px;padding:0 8px 0 7px;border-radius:var(--rs);background:#EEF0F3;box-shadow:inset 0 0 0 1px rgba(24,30,38,.1);font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;display:flex;align-items:center;gap:6px;transition:background .2s}
 .mode svg{width:11px;height:11px;color:var(--ink3)}
-.mode .coin{width:19px;height:19px}
-.app.deep .mode .coin{background-image:url(img/coin-gold-s.webp)}
-@media (max-width:430px){#modeName{display:none}.mode{padding:0 7px 0 6px;gap:5px}.mode .coin{width:22px;height:22px}} /* on a phone the coin alone says which mode */
+@media (max-width:430px){#modeName{display:none}.mode{padding:0 7px 0 6px;gap:5px}} /* on a phone the picture alone says which mode */
 #input{flex:1;min-width:0;height:42px;border:0;outline:0;background:none;font:inherit;font-size:16px;letter-spacing:-.01em;color:var(--ink);padding:0 0 0 5px}
 #input::placeholder{color:var(--ink3);opacity:1}
 .send{flex:none;position:relative;width:42px;height:42px;border-radius:var(--rs);display:grid;place-items:center;color:var(--ink2);transition:background .25s,color .25s,transform .15s}
@@ -229,9 +327,6 @@ ul{list-style:none}
 .opt b{display:flex;align-items:center;gap:9px;font-size:16.5px;font-weight:600}
 .opt span{display:block;font-size:13.5px;color:var(--ink3);line-height:1.3}
 .opt em{display:flex;align-items:center;gap:7px;font-style:normal;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink2)}
-/* the coins: the struck Kairos head. Silver is a Normal reply, gold is a Deep one. */
-.coin{display:block;flex:none;width:24px;height:24px;background:url(img/coin-silver-s.webp) center/contain no-repeat}
-.coin.g{background-image:url(img/coin-gold-s.webp)}
 .opt .tick{flex:none;width:20px;height:20px;opacity:0;transition:opacity .2s}
 .opt.on .tick{opacity:1}
 
@@ -264,7 +359,7 @@ ul{list-style:none}
 /* "Your file": the quiet way from the menu to what Kairos has learned about him */
 
 /* ---------- live mode: only when the coach on this Mac serves the page (see LIVE MODE in the script) ---------- */
-.app.live .opt em{display:none} /* no coins are spent on the real coach */
+.app.live .opt em{display:none} /* no credits are spent on the real coach */
 .thumbs{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
 .thumb img{display:block;width:100%;height:100%;object-fit:cover;object-position:top;border-radius:9px;background:#fff;box-shadow:0 0 0 1px rgba(24,30,38,.26),0 12px 16px -12px rgba(28,38,54,.5)}
 .app.live .atts{gap:12px}
@@ -342,7 +437,6 @@ textarea#input::-webkit-scrollbar{display:none}
 .panel dt{font-size:15px;color:var(--ink2)}
 .panel dd{margin:0;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
 .panel .big{display:flex;align-items:center;gap:9px;margin:4px 0 0}
-.panel .big .coin{width:26px;height:26px}
 .panel .big b{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
 .panel .bar{height:3px;margin:12px 0 6px;background:rgba(24,30,38,.12);border-radius:2px;overflow:hidden}
 .panel .bar i{display:block;height:100%;background:var(--gold);transition:width .4s}
@@ -510,6 +604,19 @@ html.night .memenu [role=menuitem] circle{fill:#333231}
 html.night .memenu hr{background:var(--line-d);box-shadow:0 1px 0 var(--line-l)}
 html.night .panel dl div{border-bottom-color:rgba(255,255,255,.12)}
 html.night .panel .bar{background:rgba(255,255,255,.14)}
+/* credits, message actions and Deep reasoning after dark */
+html.night .cs-f{fill:#D3D6DB;stroke:#101010}
+html.night .cs-e{fill:#8E9299;stroke:#101010}
+html.night .cs-r{stroke:#7C8087}
+html.night .cg-f{fill:#DDB862;stroke:#3A2C0C}
+html.night .cg-e{fill:#A8842F;stroke:#3A2C0C}
+html.night .cg-r{stroke:#8A6A1E}
+html.night .cn .gl{background:#F3DDA4}
+html.night .app.deep .mode{box-shadow:inset 0 0 0 1px rgba(221,185,106,.55)}
+html.night .vein i{background:linear-gradient(90deg,rgba(205,165,82,0),#CDA552 7%,#CDA552 93%,rgba(205,165,82,0))}
+html.night .ma button:focus-visible{outline-color:rgba(255,255,255,.45)}
+html.night .ma .off input{border-bottom-color:rgba(255,255,255,.45)}
+@media (hover:hover) and (min-width:1024px){html.night .ma button:hover{background:rgba(255,255,255,.09)}}
 @media (min-width:520px){html.night .app{box-shadow:0 0 0 1px rgba(255,255,255,.14),3px 9px 0 -1px #000,0 50px 70px -40px rgba(0,0,0,.9)}}
 @media (min-width:1024px){
   html.night{--lx:324px}
@@ -522,6 +629,10 @@ html.night .panel .bar{background:rgba(255,255,255,.14)}
 <script>if(/(^|\.)textkairos\.com$/.test(location.hostname)){!function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length\&\&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a\&\&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures getActiveMatchingSurveys getSurveys onSessionId".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);posthog.init("phc_oUSHgiFA9wBfmMAW8VaNhEy2wrj4bm43UYheQ5kn8HZW",{api_host:"https://us.i.posthog.com",person_profiles:"identified_only",mask_all_text:false,mask_all_element_attributes:false,disable_session_recording:true})}</script>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <symbol id="coinS" viewBox="0 0 24 24"><path class="cs-e" d="M3 11.200v2.800a9 4.800 0 0 0 18 0v-2.800"/><ellipse class="cs-f" cx="12" cy="11.200" rx="9" ry="4.800"/><ellipse class="cs-r" cx="12" cy="11.200" rx="5.700" ry="2.700"/></symbol>
+  <symbol id="coinG" viewBox="0 0 24 24"><path class="cg-e" d="M3.500 15.500v2.400a8.500 4.200 0 0 0 17 0v-2.400"/><ellipse class="cg-f" cx="12" cy="15.500" rx="8.500" ry="4.200"/><path class="cg-e" d="M3.500 11.200v2.400a8.500 4.200 0 0 0 17 0v-2.400"/><ellipse class="cg-f" cx="12" cy="11.200" rx="8.500" ry="4.200"/><path class="cg-e" d="M3.500 6.900v2.400a8.500 4.200 0 0 0 17 0v-2.400"/><ellipse class="cg-f" cx="12" cy="6.900" rx="8.500" ry="4.200"/><ellipse class="cg-r" cx="12" cy="6.900" rx="5.200" ry="2.300"/></symbol>
+</defs></svg>
 <div class="app" id="app">
   <div class="lamp" aria-hidden="true"><i></i></div>
   <header class="top">
@@ -549,9 +660,10 @@ html.night .panel .bar{background:rgba(255,255,255,.14)}
 
   <div class="composer">
     <div class="pill" id="pill">
+      <span class="vein" aria-hidden="true"><i></i></span>
       <div class="atts" id="atts"></div>
       <button class="plus" id="plusBtn" aria-label="Drop in her texts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5.500v13M5.500 12h13"/></svg></button>
-      <button class="mode" id="modeBtn" aria-label="Reply mode"><i class="coin"></i><span id="modeName">Normal</span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.500 4.500 6 8l3.500-3.500"/></svg></button>
+      <button class="mode" id="modeBtn" aria-label="Reply mode: Normal, 1 credit"><span class="cn" aria-hidden="true"><svg class="c-s" viewBox="0 0 24 24"><path class="cs-e" d="M3 11.200v2.800a9 4.800 0 0 0 18 0v-2.800"/><ellipse class="cs-f" cx="12" cy="11.200" rx="9" ry="4.800"/><ellipse class="cs-r" cx="12" cy="11.200" rx="5.700" ry="2.700"/></svg><svg class="c-g" viewBox="0 0 24 24"><g class="c1"><path class="cg-e" d="M3.500 15.500v2.400a8.500 4.200 0 0 0 17 0v-2.400"/><ellipse class="cg-f" cx="12" cy="15.500" rx="8.500" ry="4.200"/></g><g class="c2"><path class="cg-e" d="M3.500 11.200v2.400a8.500 4.200 0 0 0 17 0v-2.400"/><ellipse class="cg-f" cx="12" cy="11.200" rx="8.500" ry="4.200"/></g><g class="c3"><path class="cg-e" d="M3.500 6.900v2.400a8.500 4.200 0 0 0 17 0v-2.400"/><ellipse class="cg-f" cx="12" cy="6.900" rx="8.500" ry="4.200"/><ellipse class="cg-r" cx="12" cy="6.900" rx="5.200" ry="2.300"/></g></svg><i class="gl"></i></span><span id="modeName">Normal</span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.500 4.500 6 8l3.500-3.500"/></svg></button>
       <textarea id="input" rows="1" placeholder="Tell me what happened" autocomplete="off" enterkeyhint="send" aria-label="Tell me what happened"></textarea>
       <button class="send" id="sendBtn" aria-label="Talk or send">
         <svg class="mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3.500" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v2.500"/></svg>
@@ -564,11 +676,11 @@ html.night .panel .bar{background:rgba(255,255,255,.14)}
 
   <div class="sheet" id="sheet" role="dialog" aria-label="Reply mode">
     <button class="opt on" data-mode="normal">
-      <div><b>Normal</b><span>Quick</span></div><em aria-label="1 coin">1<i class="coin"></i></em>
+      <div><b>Normal</b><span>Quick</span></div><em><svg class="cico" viewBox="0 0 24 24" aria-hidden="true"><use href="#coinS"/></svg>1 credit</em>
       <svg class="tick" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.500 10.500 8.500 14.500 15.500 6"/></svg>
     </button>
     <button class="opt" data-mode="deep">
-      <div><b>Deep</b><span>Sharper, slower</span></div><em aria-label="10 coins">10<i class="coin g"></i></em>
+      <div><b>Deep reasoning</b><span>Sharper, slower</span></div><em><svg class="cico" viewBox="0 0 24 24" aria-hidden="true"><use href="#coinG"/></svg>10 credits</em><i class="wp">With a plan</i>
       <svg class="tick" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.500 10.500 8.500 14.500 15.500 6"/></svg>
     </button>
   </div>
@@ -603,10 +715,11 @@ html.night .panel .bar{background:rgba(255,255,255,.14)}
       </div>
       <button class="me" id="meBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="meMenu">
         <span class="av" aria-hidden="true"><span class="cut s" id="meInit">C</span></span>
-        <span class="who"><b id="meName">Caleb</b><small id="mePlan">Free</small></span>
+        <span class="who"><b id="meName">Caleb</b><small id="mePlan">Kairos</small></span>
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6.500 8 3.500l3 3M5 9.500l3 3 3-3"/></svg>
       </button>
     </div>
+    <p class="ask">Questions? <a href="mailto:support@textkairos.com">support@textkairos.com</a></p>
   </aside>
 
   <div class="panel" id="usagePanel" role="dialog" aria-modal="true" aria-labelledby="usageH" data-slab="83">
@@ -623,6 +736,7 @@ html.night .panel .bar{background:rgba(255,255,255,.14)}
       <li id="helpPrivate">Only you see your file and your chats.</li>
       <li>To erase someone, tap erase next to her in Your file. For anything else, tell Kairos "remove that".</li>
     </ol>
+    <p class="fine">Questions? <a href="mailto:support@textkairos.com">support@textkairos.com</a></p>
   </div>
 
   <div class="toast" id="toast"></div>
@@ -634,7 +748,7 @@ html.night .panel .bar{background:rgba(255,255,255,.14)}
 var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 var app=$('#app'), thread=$('#thread'), scroll=$('#scroll'), input=$('#input'), pill=$('#pill');
-var mode='normal', coins=2140, run=0, NS='http://www.w3.org/2000/svg';
+var mode='normal', credits=1840, run=0, NS='http://www.w3.org/2000/svg';
 
 /* a carved headline: every word is its own block, so the line can still wrap */
 function carveH(el,text){
@@ -809,7 +923,7 @@ var CHATS={
    worked) plus the 5 closest stories, and those 5 are what it actually reads. CLAIMS.md holds 87 tested rules, and all
    of them are in the coach's prompt.
    So the line says: "Searching stories like yours" counting up to the MATCHED number (never the whole library), then
-   "Reading the 5 closest" ticking 1 to 5, then (Deep, real questions) "Checking tested rules" up to 87. After the reply a
+   "Studying the 5 closest" ticking 1 to 5, then (Deep reasoning, real questions) "Checking tested rules" up to 87. After the reply a
    small grey line says "Read the 5 closest of 43 like yours". Never "read 1,440".
    Small turns ("ok", "write it in my words", a short follow-up on the same thing) pull no stories, so they show only a
    quiet "Thinking", and no grey line after. The sample chats' counts came from running the real search on their words. */
@@ -829,10 +943,10 @@ function addHim(t,pic){
 }
 function addCoach(t){return put(el('<p class="msg coach">'+esc(t)+'</p>'))}
 function addNote(t){return put(el('<p class="msg note">'+esc(t)+'</p>'))}
-function addDrew(c,deep){return put(el('<p class="msg drew">'+esc(drewText(c,deep))+'</p>'))}
+function addDrew(c,deep){return put(el('<p class="msg drew">'+drewHtml(drewText(c,deep),deep)+'</p>'))}
 
 /* the search line (numbers: see LIB above). Normal: read the stories, then settle on how many are like his and how many
-   worked. Deep adds a second step: weigh the tested rules. Then the line folds into the small grey "Drew on" line.
+   worked. Deep reasoning adds a second step: weigh the tested rules. Then the line folds into the small grey "Drew on" line.
    Only text, transform and opacity change; every row keeps its height. */
 function seekLabel(t){return '<span class="in"><span class="sk cut s">'+esc(t)+'</span><b class="n">0</b></span>'}
 function tr(y){return 'translate3d(0,'+y+'px,0)'}
@@ -846,7 +960,7 @@ function swapRow(row,html){ /* the old words roll up and out, the new ones roll 
   });
 }
 /* PACE, the same for the live coach and the sample: the scan counts up to the real number of matches over about 2.5 s,
-   the closest few tick by about one a second while the coach is really reading, then "Writing..." holds until the reply.
+   the closest few tick by about one a second while the coach really goes through them, then "Writing..." holds until the reply.
    If the reply is already here, whatever is left runs quickly but visibly (well under a second), never a snap. */
 function pacer(){var p={fast:false,w:[]};p.go=function(){if(p.fast)return;p.fast=true;var w=p.w;p.w=[];w.forEach(function(f){f()})};return p}
 function pwait(ms,pace){ /* a pause that shortens to a beat once the reply is here */
@@ -882,7 +996,7 @@ async function tickUp(n,k,ms,pace,me){ /* 1, 2, 3...: one of the closest stories
   await pwait(Math.min(ms,500),pace);
   return me===run;
 }
-function readingLabel(s){return s.picked<s.matched?'Reading the '+s.picked+' closest':s.matched===1?'Reading the one story':'Reading all '+s.matched}
+function studyLabel(s){return s.picked<s.matched?'Studying the '+s.picked+' closest':s.matched===1?'Studying the one story':'Studying all '+s.matched}
 function readLine(s){return s.picked<s.matched?'Read the '+s.picked+' closest of '+num(s.matched)+' like yours':s.matched===1?'Read the one story like yours':'Read all '+s.matched+' stories like yours'}
 function drewLine(s,r){ /* the small grey line left under the reply ('' = none) */
   if(s&&r)return readLine(s)+' · '+num(r.count)+' tested rules checked';
@@ -892,7 +1006,7 @@ function drewLine(s,r){ /* the small grey line left under the reply ('' = none) 
 }
 function found(s){return '<span class="in rs">'+num(s.matched)+' like yours · '+num(s.worked)+' worked</span>'}
 /* the thinking line for one reply. s: {matched, picked, worked, situations} or null (no stories went in);
-   r: {count} or null (Deep, real questions only). Resolves when every step has been shown. */
+   r: {count} or null (Deep reasoning, real questions only). Resolves when every step has been shown. */
 async function think(box,s,r,pace,me,t0){
   var rows=$$('.r',box);
   if(s){
@@ -901,7 +1015,7 @@ async function think(box,s,r,pace,me,t0){
     if(!await countUp($('.n',rows[0]),s.matched,2500,pace,me))return false;
     await pswap(rows[1],found(s),pace);
     await pwait(450,pace);if(me!==run)return false;
-    await pswap(rows[0],seekLabel(readingLabel(s)),pace);
+    await pswap(rows[0],seekLabel(studyLabel(s)),pace);
     if(!await tickUp($('.n',rows[0]),s.picked,1000,pace,me))return false;
   }
   if(r){
@@ -915,10 +1029,10 @@ async function think(box,s,r,pace,me,t0){
   return me===run;
 }
 /* fold: the top row becomes the small grey line and the rest fade away under it; with nothing read, the line just goes */
-async function foldBox(box,text,pace){
+async function foldBox(box,text,pace,deep){
   if(!text){box.remove();return}
   $$('.r',box).slice(1).forEach(function(x){rollOut(x,0,140)});
-  await pswap($('.r',box),'<span class="in dr">'+esc(text)+'</span>',pace||{fast:false});
+  await pswap($('.r',box),'<span class="in dr">'+drewHtml(text,deep)+'</span>',pace||{fast:false});
   $$('.r',box).slice(1).forEach(function(x){x.remove()});
   box.classList.add('done');box.removeAttribute('aria-hidden');
 }
@@ -927,7 +1041,7 @@ async function seek(c,deep,me){ /* the sample follows the same rules: its real c
   toBottom();
   var pace=pacer(), s={matched:c.seek.like,picked:c.seek.picked,worked:c.seek.worked,situations:c.seek.sits}, r=deep?{count:LIB.rules}:null;
   if(!await think(box,s,r,pace,me,Date.now()))return false;
-  await foldBox(box,drewLine(s,r));if(me!==run)return false;
+  await foldBox(box,drewLine(s,r),null,deep);if(me!==run)return false;
   var w=put(el('<div class="msg"><span class="thinking">Writing...</span></div>'));toBottom();
   await wait(900);w.remove();
   return me===run;
@@ -935,7 +1049,11 @@ async function seek(c,deep,me){ /* the sample follows the same rules: its real c
 function addOdds(){ /* the one small chart: four ways it can go, the gold one is the likely one */
   return put(el('<p class="msg odds"><svg viewBox="0 0 60 26" aria-hidden="true"><path stroke-width=".8" d="M0 13H8L20 10.500L36 6L58 2.500"/><path stroke-width="1" d="M0 13H8L22 14.500L40 16.500L58 17"/><path stroke-width=".8" d="M0 13H8L20 16L36 20.500L58 23.500"/><path class="gold" stroke-width="2.2" d="M0 13H8L22 12L40 10.500L57 9"/><circle cx="57.500" cy="9" r="2.600"/></svg>Most often, she replies.</p>'));
 }
-function addLater(c){put(el('<div class="msg day"><span class="cut s">'+esc(c.when)+'</span></div>'));var n=addCoach(c.q);input.placeholder='Tell me what she said';return n}
+function addLater(c){
+  var d=put(el('<div class="msg day"><span class="cut s">'+esc(c.when)+'</span></div>')), n=addCoach(c.q);
+  addActs({text:c.q,at:Date.now()-2*6e4,again:function(){var x=d;while(x){var nx=x.nextSibling;thread.removeChild(x);x=nx}addLater(c);toBottom()}});
+  input.placeholder='Tell me what she said';return n;
+}
 function gilt(text){return text.split(' ').map(function(w){return '<span class="gw"><span class="cut s">'+esc(w)+'</span><span class="cut g s" aria-hidden="true">'+esc(w)+'</span></span>'}).join(' ')}
 function addMove(m,still){
   var n=put(el('<div class="msg move'+(still?' lit':'')+'"><div class="k"><span class="mark s"></span><span>'+gilt('Your move')+'</span></div>'+
@@ -950,10 +1068,12 @@ function wait(ms){return new Promise(function(r){setTimeout(r,RM?0:ms)})}
 function showChat(id,opt){ /* everything at once */
   run++;thread.innerHTML='';app.classList.remove('is-empty');
   var c=CHATS[id];setMode(c.mode,true);opt=opt||{};
-  addHim(c.him,c.shot);addDrew(c,c.mode==='deep');addCoach(c.coach);
-  if(c.reading)addOdds();
+  var dp=mode==='deep';
+  addHim(c.him,c.shot);addDrew(c,dp).classList.add('st');var co=addCoach(c.coach);if(dp)co.classList.add('dp','st');
+  if(c.odds)addOdds();
   var mv=addMove(c.move,true);
   if(c.later||opt.written)written($('.ready',mv),c.move.t);
+  addActs({text:sampleText(c),at:Date.now()-(c.later?6*864e5:2*6e4),again:againReply(c,null)});
   if(c.later)addLater(c.later);
   $$('.msg,.ready span',thread).forEach(function(m){m.style.animation='none'});
   scroll.scrollTop=0;markChat(id);
@@ -965,9 +1085,9 @@ async function playReply(c,note,free){ /* the coach answers: one short message, 
   if(RM)addDrew(c,deep); /* reduced motion: no counting, just the final line */
   else if(!await seek(c,deep,me))return;
   if(me!==run)return;
-  addCoach(c.coach);toBottom();await wait(950+c.coach.length*5);if(me!==run)return;
-  if(c.reading&&deep){addOdds();toBottom();await wait(900);if(me!==run)return}
-  addMove(c.move);toBottom();
+  var co=addCoach(c.coach);if(deep)co.classList.add('dp');toBottom();await wait(950+c.coach.length*5);if(me!==run)return;
+  if(c.odds&&deep){addOdds();toBottom();await wait(900);if(me!==run)return}
+  addMove(c.move);addActs({text:sampleText(c),again:againReply(c,note)});toBottom();
 }
 async function playChat(id){
   run++;thread.innerHTML='';app.classList.remove('is-empty');
@@ -976,9 +1096,122 @@ async function playChat(id){
   await wait(500);playReply(c,null,id===1);
 }
 function spend(n){
-  coins=Math.max(0,coins-n);var t=coins.toLocaleString('en-US');$$('.coins').forEach(function(e){e.textContent=t});
-  var bar=$('#usageBody .bar i');if(bar)bar.style.width=Math.round(coins/2140*100)+'%';
+  credits=Math.max(0,credits-n);var t=credits.toLocaleString('en-US');$$('.crn').forEach(function(e){e.textContent=t});
+  var bar=$('#usageBody .bar i');if(bar)bar.style.width=Math.round(credits/CAP*100)+'%';
 }
+
+/* ---------- under every Kairos reply: copy, thumbs up, thumbs down, try again, and when it came ----------
+   FOR WHOEVER WIRES THIS UP. Each button carries data-act (copy | up | down | retry) and data-mid (the message id).
+   Every tap also fires one "kairos-act" event on the document:
+     detail = {act, mid, on, text, note}
+       act   copy | up | down | retry
+       mid   the message id (the coach's own id when it sends one, else one made here)
+       on    for the thumbs: true = pressed, false = taken back
+       text  the reply's words
+       note  what he typed in "What was off?" (only on the second "down" event, sent when he submits the box)
+   Copy and the thumbs work here already. Try again replays the sample. On the real coach it calls
+   window.KairosRetry({mid, text}) if that is defined, and does nothing else. */
+var MSEQ=0, REPLY={};
+var MA_IC={
+  copy:'<svg class="i0" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="9.5" height="9.5" rx="2"/><path d="M13 7V5.3a1.8 1.8 0 0 0-1.8-1.8H5.3a1.8 1.8 0 0 0-1.8 1.8v5.900A1.8 1.8 0 0 0 5.3 13H7"/></svg><svg class="i1" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10.5 8.5 14.5 15.5 6"/></svg>',
+  up:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.6 9.200 9.700 3.300c1.200 0 2.100.9 2.100 2.100 0 .3 0 .6-.1.900l-.6 2.300h3.800c1.100 0 1.900 1 1.700 2.100l-.9 4.400c-.2.900-.9 1.500-1.800 1.500H6.600z"/><path d="M6.6 9.200H4.300c-.5 0-.9.4-.9.900v5.600c0 .5.4.9.9.9h2.300"/></svg>',
+  down:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="rotate(180 10 10)"><path d="M6.6 9.200 9.700 3.300c1.200 0 2.100.9 2.100 2.100 0 .3 0 .6-.1.900l-.6 2.300h3.800c1.100 0 1.900 1 1.700 2.100l-.9 4.400c-.2.900-.9 1.500-1.800 1.500H6.600z"/><path d="M6.6 9.200H4.300c-.5 0-.9.4-.9.900v5.600c0 .5.4.9.9.9h2.300"/></g></svg>',
+  retry:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 10.300a6 6 0 1 1-1.900-4.700"/><path d="M16.300 2.900v3.400h-3.400"/></svg>',
+  go:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg>'
+};
+function rel(ms){
+  var s=Math.max(0,Date.now()-ms)/1000;
+  if(s<60)return 'now';
+  if(s<3600)return Math.floor(s/60)+' min ago';
+  if(s<86400)return Math.floor(s/3600)+' hr ago';
+  return new Date(ms).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+}
+function markLast(){var a=$$('.ma',thread);a.forEach(function(x,i){x.classList.toggle('last',i===a.length-1)})}
+/* o: {mid, at, text, again (the sample only: how to play this reply once more), before (a node to sit in front of)} */
+function addActs(o){
+  var mid=String(o.mid==null?'m'+(++MSEQ):o.mid), at=+o.at||Date.now(), id=esc(mid);
+  REPLY[mid]={text:o.text||'',again:o.again||null};
+  function b(act,label,pressed){return '<button type="button" data-act="'+act+'" data-mid="'+id+'" aria-label="'+label+'"'+(pressed?' aria-pressed="false"':'')+'>'+MA_IC[act]+'</button>'}
+  var n=el('<div class="msg ma" data-mid="'+id+'">'+b('copy','Copy')+b('up','Good reply',1)+b('down','Bad reply',1)+b('retry','Try again')+
+    '<span class="when"><time data-at="'+at+'" datetime="'+new Date(at).toISOString()+'">'+rel(at)+'</time><span class="tip" aria-hidden="true">Copied</span></span>'+
+    '<form class="off" novalidate><input type="text" maxlength="160" placeholder="What was off?" aria-label="What was off? (optional)" autocomplete="off" enterkeyhint="send"><button type="submit" aria-label="Send">'+MA_IC.go+'</button></form></div>');
+  if(o.before&&o.before.parentNode===thread)thread.insertBefore(n,o.before);else put(n);
+  markLast();return n;
+}
+setInterval(function(){$$('.ma time',thread).forEach(function(t){var v=rel(+t.dataset.at);if(t.textContent!==v)t.textContent=v})},30000);
+function fireAct(act,mid,on,note){
+  var r=REPLY[mid]||{};
+  try{document.dispatchEvent(new CustomEvent('kairos-act',{detail:{act:act,mid:mid,on:on,text:r.text||'',note:note||''}}))}catch(e){}
+}
+function copyText(txt,done){
+  done=done||function(){};
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){legacy(txt);done()})}
+    else{legacy(txt);done()}
+  }catch(err){legacy(txt);done()}
+}
+function isLatest(box){ /* nothing of his comes after it */
+  return !$$('.him',thread).some(function(h){return box.compareDocumentPosition(h)&4})&&box.classList.contains('last');
+}
+thread.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('.ma button[data-act]');if(!b)return;
+  var box=b.closest('.ma'), mid=box.dataset.mid, act=b.dataset.act, r=REPLY[mid]||{}, on=true;
+  if(act==='copy'){
+    copyText(r.text||'');b.classList.add('ok');box.classList.add('copied');b.setAttribute('aria-label','Copied');
+    clearTimeout(b._t);b._t=setTimeout(function(){b.classList.remove('ok');box.classList.remove('copied');b.setAttribute('aria-label','Copy')},1700);
+  }else if(act==='up'||act==='down'){
+    on=b.getAttribute('aria-pressed')!=='true';
+    $$('button[aria-pressed]',box).forEach(function(x){x.setAttribute('aria-pressed','false')});
+    b.setAttribute('aria-pressed',on?'true':'false');
+    var ask=act==='down'&&on, th=$('.thx',box);if(th)th.remove();
+    box.classList.toggle('keep',on);box.classList.toggle('open',ask);
+    if(ask&&window.matchMedia('(hover:hover) and (min-width:1024px)').matches)$('.off input',box).focus(); /* on a phone the box just waits: no keyboard jumps up */
+    if(ask&&box.classList.contains('last')&&scroll.scrollHeight-scroll.scrollTop-scroll.clientHeight<200)toBottom();
+  }else if(act==='retry'){
+    if(LIVE){if(typeof window.KairosRetry==='function')window.KairosRetry({mid:mid,text:r.text||''});else toast('Try again comes soon')}
+    else if(r.again&&isLatest(box)){fireAct(act,mid,true);r.again();return}
+    else toast('Try again works on the newest reply');
+  }
+  fireAct(act,mid,on);
+});
+thread.addEventListener('submit',function(e){
+  var f=e.target.closest&&e.target.closest('.ma .off');if(!f)return;
+  e.preventDefault();
+  var box=f.closest('.ma'), inp=$('input',f), v=inp.value.trim();
+  if(v)fireAct('down',box.dataset.mid,true,v);
+  inp.value='';inp.blur();box.classList.remove('open');
+  if(v){var t=el('<span class="thx" role="status">Thanks.</span>');box.appendChild(t);setTimeout(function(){if(t.isConnected)t.remove()},2200)}
+});
+/* on a laptop the row under an older reply shows while he points anywhere at that reply */
+thread.addEventListener('mouseover',function(e){
+  var m=e.target.closest&&e.target.closest('.msg'), hit=null;
+  if(m&&m.parentNode===thread&&!m.classList.contains('him')&&!m.classList.contains('day')){
+    for(var x=m;x;x=x.nextElementSibling){if(x.classList.contains('ma')){hit=x;break}if(x!==m&&x.classList.contains('him'))break}
+  }
+  $$('.ma.hv',thread).forEach(function(x){if(x!==hit)x.classList.remove('hv')});
+  if(hit)hit.classList.add('hv');
+});
+thread.addEventListener('mouseleave',function(){$$('.ma.hv',thread).forEach(function(x){x.classList.remove('hv')})});
+/* the small grey line of a Deep reasoning reply carries the gold stack */
+function drewHtml(text,deep){
+  return deep?'<span class="dl"><svg class="cico" viewBox="0 0 24 24" aria-hidden="true"><use href="#coinG"/></svg><span><b>Deep reasoning</b> · '+esc(text)+'</span></span>':esc(text);
+}
+function sampleText(c){return c.coach+'\n\nYour move: '+c.move.a}
+function againReply(c,note){return function(){
+  var hs=$$('.him',thread), last=hs[hs.length-1];if(!last)return;
+  while(last.nextSibling)thread.removeChild(last.nextSibling);
+  playReply(c,note,true);
+}}
+
+/* A FREE PLAN has no Deep reasoning. He still sees the choice; tapping it opens the plans.
+   The real coach turns this on when it says his plan is "Free". For a still of the sample: chat.html?plan=free.
+   To open the plans some other way (a sheet, say), define window.KairosPlans=function(){...}. */
+var FREE=false, CAP=2000;
+function setFree(on){
+  FREE=!!on;app.classList.toggle('free',FREE);
+  if(FREE&&mode==='deep')setMode('normal',true);
+}
+function openPlans(){if(typeof window.KairosPlans==='function')window.KairosPlans();else location.href='index.html#pricing'}
 
 /* typing, dropping in a screenshot, sending */
 var att=null;
@@ -1023,18 +1256,19 @@ thread.addEventListener('click',function(e){
     return;
   }
   var s=e.target.closest&&e.target.closest('.ready span[data-t]');if(!s)return;
-  var txt=s.dataset.t, done=function(){toast('Copied')};
-  try{
-    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){legacy(txt);done()})}
-    else{legacy(txt);done()}
-  }catch(err){legacy(txt);done()}
+  copyText(s.dataset.t,function(){toast('Copied')});
 });
 function legacy(t){var a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove()}
 
 /* mode panel */
+var fxT=0;
 function setMode(m,quiet){
-  mode=m;app.classList.toggle('deep',m==='deep');$('#modeName').textContent=m==='deep'?'Deep':'Normal';
+  if(FREE&&m==='deep'){if(quiet)m='normal';else{openPlans();return}} /* a free plan: the choice is there, and it opens the plans */
+  var was=mode;mode=m;app.classList.toggle('deep',m==='deep');$('#modeName').textContent=m==='deep'?'Deep reasoning':'Normal';
+  $('#modeBtn').setAttribute('aria-label','Reply mode: '+(m==='deep'?'Deep reasoning, 10 credits':'Normal, 1 credit'));
   $$('.opt').forEach(function(o){o.classList.toggle('on',o.dataset.mode===m)});
+  clearTimeout(fxT);app.classList.remove('deepfx');
+  if(!quiet&&!RM&&m==='deep'&&was!=='deep'){void app.offsetWidth;app.classList.add('deepfx');fxT=setTimeout(function(){app.classList.remove('deepfx')},2000)} /* the glint, once */
 }
 $('#modeBtn').addEventListener('click',function(){app.classList.toggle('show-mode');app.classList.remove('show-menu')});
 $$('.opt').forEach(function(o){o.addEventListener('click',function(){setMode(o.dataset.mode);setTimeout(function(){app.classList.remove('show-mode')},220)})});
@@ -1081,6 +1315,7 @@ parts.forEach(function(p){if(p.indexOf('q=')===0){try{q=decodeURIComponent(p.sli
 carveH($('#emptyH'),topic?topic.h:"What's the moment?");
 input.placeholder=PH;
 function demoStart(){
+if(/[?&]plan=free\b/.test(location.search)){setFree(true);credits=100;CAP=100;$('#mePlan').textContent='Free'}
 CH.list=sampleChats();renderChats();
 if(q){thread.innerHTML='';app.classList.remove('is-empty');addHim(q);
   playReply(CHATS[topic?topic.chat:2],'Sample reply',true)}
@@ -1242,19 +1477,19 @@ function closePanel(quiet){
   if(!quiet&&window.matchMedia('(min-width:1024px)').matches)meBtn.focus();
 }
 $$('.panel .x').forEach(function(b){b.addEventListener('click',function(){closePanel()})});
-/* what he used: live, counted from his real messages this week; the sample shows its coins */
+/* what he used: live, counted from his real messages this week; the sample shows its credits */
 function fillUsage(){
   var b=$('#usageBody');
   if(!LIVE){
-    b.innerHTML='<p class="sub">Your coins</p><div class="big"><i class="coin"></i><b class="coins">'+coins.toLocaleString('en-US')+'</b></div>'+
-      '<div class="bar" aria-hidden="true"><i style="width:'+Math.round(coins/2140*100)+'%"></i></div>'+
-      '<dl><div><dt>Normal reply</dt><dd>1 coin</dd></div><div><dt>Deep reading</dt><dd>10 coins</dd></div></dl>';
+    b.innerHTML='<p class="sub">Your credits</p><div class="big"><svg class="cico" viewBox="0 0 24 24" aria-hidden="true"><use href="#coinS"/></svg><b class="crn">'+credits.toLocaleString('en-US')+'</b><small>of '+CAP.toLocaleString('en-US')+(FREE?'':' this month')+'</small></div>'+
+      '<div class="bar" aria-hidden="true"><i style="width:'+Math.round(credits/CAP*100)+'%"></i></div>'+
+      '<dl><div><dt>Normal reply</dt><dd>1 credit</dd></div><div><dt>Deep reasoning</dt><dd>10 credits</dd></div></dl>';
     return;
   }
   function draw(u){
     if(!u){b.innerHTML='<p class="sub">This week</p><p>Close and reopen Kairos to see this week\'s numbers.</p><p>No limit on your test account.</p>';return} /* an older Kairos sends no counts: never show made-up zeros */
-    var since=u.deep_since&&u.deep_since>Date.now()-7*864e5?'<p class="fine">Deep readings are counted from '+esc(new Date(u.deep_since).toLocaleDateString('en-US',{month:'short',day:'numeric'}))+'.</p>':'';
-    b.innerHTML='<p class="sub">This week</p><dl><div><dt>Messages</dt><dd>'+num(u.messages)+'</dd></div><div><dt>Deep readings</dt><dd>'+num(u.deep)+'</dd></div>'+
+    var since=u.deep_since&&u.deep_since>Date.now()-7*864e5?'<p class="fine">Deep reasoning replies are counted from '+esc(new Date(u.deep_since).toLocaleDateString('en-US',{month:'short',day:'numeric'}))+'.</p>':'';
+    b.innerHTML='<p class="sub">This week</p><dl><div><dt>Messages</dt><dd>'+num(u.messages)+'</dd></div><div><dt>Deep reasoning replies</dt><dd>'+num(u.deep)+'</dd></div>'+
       '<div><dt>Screenshot reads</dt><dd>'+num(u.screenshots)+'</dd></div></dl><p>No limit on your test account.</p>'+since;
     if(openPanel)stone(openPanel);
   }
@@ -1272,7 +1507,7 @@ function fillUsage(){
      {phase:"stories", matched, picked, worked, situations}               sent ONLY when stories really went into this reply
      {phase:"rules", count}                                               the tested rules in its prompt (real questions only)
      {phase:"writing"}, {phase:"reply", texts, write}, then {phase:"file", lines} once his notes are updated
-   No stories line = none were used: just a quiet "Thinking". Every number shown is the real one. No coins, no check-ins.
+   No stories line = none were used: just a quiet "Thinking". Every number shown is the real one. No credits, no check-ins.
    CHATS: the coach has one conversation with him and remembers all of it. A chat in the list is a stretch of that
    conversation, from a New chat to the next one (see ~/coach/src/webstate.ts). New messages always go in the newest chat.
    Deleting a chat only hides it from this list.
@@ -1340,8 +1575,10 @@ function liveRender(d){
     if(m.role==='him')addHimLive(m.text,null,m.screenshot?m.transcript:null);
     else{
       var dl=drewLine(m.read&&m.read.picked?{matched:m.read.matched,picked:m.read.picked}:null,m.rules?{count:m.rules}:null);
-      if(dl)put(el('<p class="msg drew">'+esc(dl)+'</p>'));
-      (m.texts&&m.texts.length?m.texts:[m.text]).forEach(function(t){addCoachLive(t)});
+      var dp=m.mode==='deep'||!!m.rules, tx=m.texts&&m.texts.length?m.texts:[m.text];
+      if(dl)put(el('<p class="msg drew st">'+drewHtml(dl,dp)+'</p>'));
+      tx.forEach(function(t,i){var cn=addCoachLive(t);if(dp&&!i&&cn.classList.contains('coach'))cn.classList.add('dp','st')});
+      addActs({mid:m.id!=null?m.id:'at-'+m.at,at:m.at,text:tx.join('\n\n')});
       if(m.file&&m.file.length)fileLine(m.file);
     }
   });
@@ -1364,6 +1601,7 @@ function setPlan(d){
 function setMe(d){
   var n=String((d&&d.name)||'').trim()||'You';
   $('#meName').textContent=n;$('#meInit').textContent=n.charAt(0).toUpperCase();$('#mePlan').textContent=(d&&d.plan)||'Personal';
+  if(d)setFree(/^free\b/i.test(String(d.plan||'')));
 }
 function setChatList(list){
   CH.list=(list||[]).map(function(c){return {id:c.id,name:c.name,pinned:!!c.pinned,when:dayName(c.last_at)}});
@@ -1430,7 +1668,7 @@ function liveSendFromInput(){
   if(!v&&!imgs.length){toast('Voice comes later');return}
   if(busy){toast('One sec, Kairos is still writing');return}
   input.value='';livePics([]);input.blur();
-  /* reading an older chat: Kairos has one memory, so new messages go in the newest chat */
+  /* looking at an older chat: Kairos has one memory, so new messages go in the newest chat */
   if(!LIVE_NEW&&CH.on&&CH.on!==-1&&CH.on!==CH.newest&&!app.classList.contains('is-empty')){
     toast('Sent in your latest chat');
     if(CH.newest)liveOpen(CH.newest).then(function(){liveSend(v,imgs)});
@@ -1444,7 +1682,7 @@ async function liveSend(text,imgs){
   if(app.classList.contains('is-empty')){thread.innerHTML='';app.classList.remove('is-empty')}
   $$('.lw',thread).forEach(function(x){x.remove()});
   addHimLive(text,imgs.map(function(i){return i.url}));
-  var box=put(el('<div class="msg seek" aria-hidden="true"><div class="r">'+plainLabel(imgs.length?(imgs.length>1?'Reading your screenshots':'Reading your screenshot'):'Thinking')+'</div><div class="r"><span class="in tk"></span></div></div>'));
+  var box=put(el('<div class="msg seek" aria-hidden="true"><div class="r">'+plainLabel(imgs.length?(imgs.length>1?'Looking at your screenshots':'Looking at your screenshot'):'Thinking')+'</div><div class="r"><span class="in tk"></span></div></div>'));
   var st={s:null,r:null,ready:false,started:false,waiting:false,texts:null,write:false,fail:null,file:null,over:false},waiters=[];
   function poke(){var w=waiters;waiters=[];w.forEach(function(f){f()})}
   function until(f){return new Promise(function(ok){(function c(){if(f())ok();else waiters.push(c)})()})}
@@ -1466,7 +1704,7 @@ async function liveSend(text,imgs){
       }
       else if(e.phase==='rules'){st.started=true;st.r=deep&&e.count?{count:e.count}:null}
       else if(e.phase==='writing'){st.started=true;st.ready=true}
-      else if(e.phase==='reply'){st.texts=e.texts||[];st.write=e.write==null?true:!!e.write;pace.go()}
+      else if(e.phase==='reply'){st.texts=e.texts||[];st.mid=e.id!=null?e.id:e.mid;st.write=e.write==null?true:!!e.write;pace.go()}
       else if(e.phase==='error'){st.fail=e.message||'';pace.go()}
       else if(e.phase==='file')st.file=e.lines||[];
       else if(e.phase==='end'){st.over=true;pace.go()}
@@ -1478,14 +1716,14 @@ async function liveSend(text,imgs){
   if(!st.ready&&!done()&&me===run){ /* another message is still being answered */
     await pswap($('.r',box),plainLabel('Waiting on your last message'),pace);
     await until(function(){return st.started||st.ready||done()});
-    if(!st.ready&&!done()&&me===run)await pswap($('.r',box),plainLabel(imgs.length?'Reading your screenshot':'Thinking'),pace);
+    if(!st.ready&&!done()&&me===run)await pswap($('.r',box),plainLabel(imgs.length?'Looking at your screenshot':'Thinking'),pace);
     await until(function(){return st.ready||done()});
   }
   var writing=null;
   if(me===run&&st.ready){
     await think(box,st.s,st.r,pace,me,t0);
     if(me===run){
-      await foldBox(box,drewLine(st.s,st.r),pace);
+      await foldBox(box,drewLine(st.s,st.r),pace,deep);
       if(!done()){writing=put(el('<div class="msg"><span class="thinking">Writing...</span></div>'));toBottom()}
     }
   }else if(me===run)await foldBox(box,'',pace);
@@ -1493,7 +1731,8 @@ async function liveSend(text,imgs){
   if(writing)writing.remove();
   if(me===run){
     if(st.texts&&st.texts.length){
-      for(var i=0;i<st.texts.length;i++){addCoachLive(st.texts[i]);toBottom();if(i<st.texts.length-1)await wait(500+Math.min(st.texts[i].length*4,900))}
+      for(var i=0;i<st.texts.length;i++){var cn=addCoachLive(st.texts[i]);if(deep&&!i&&cn.classList.contains('coach'))cn.classList.add('dp');toBottom();if(i<st.texts.length-1)await wait(500+Math.min(st.texts[i].length*4,900))}
+      addActs({mid:st.mid==null?'live-'+t0:st.mid,text:st.texts.join('\n\n')});
       if(st.write)addWrite();
       toBottom();
     }else{
@@ -1525,5 +1764,169 @@ function liveStart(){
 liveHealth().then(function(ok){if(ok)liveStart();else demoStart()});
 })();
 </script>
+<!-- kairos-signin:start -->
+<style>
+/* Kairos sign-in on the chat page (apply-signin.py): the "You're in" note above the sample chats */
+.khold{position:relative;z-index:4;flex:none;display:flex;align-items:flex-start;gap:8px;margin:2px 14px 6px;padding:11px 8px 11px 15px;border-radius:var(--r);
+  background:var(--stone);box-shadow:inset 0 0 0 1px var(--line);font-size:14.5px;line-height:1.4;color:var(--ink2)}
+.khold[hidden]{display:none}
+.khold p{flex:1;margin:0}
+.khold b{color:var(--ink);font-weight:700}
+.khold button{flex:none;width:30px;height:30px;display:grid;place-items:center;margin:-5px 0 0;color:var(--ink3);border-radius:var(--rs)}
+.khold button svg{width:14px;height:14px}
+html.night .khold{background:var(--chip);box-shadow:inset 0 0 0 1px var(--chipline)}
+@media (min-width:1024px){.khold{width:calc(100% - 56px);max-width:704px;margin:4px auto 8px}}
+</style>
+<script>
+/* Kairos sign-in: a 6-digit email code, no passwords. Shared by index.html and chat.html.
+   Plain fetch to Supabase Auth, no library. The key below is the PUBLIC key (made to sit in web pages):
+   on its own it can only call join_waitlist and ask for a sign-in code.
+   His session is kept in this browser (localStorage "kairos.session") and refreshed before it runs out.
+   Pages listen for the "kairos-auth" event to redraw when he signs in or out (in any tab). */
+(function(){
+'use strict';
+var API='https://fisqzqcfodppnxtazbhl.supabase.co', KEY='sb_publishable_QdhPZdxCbG2j-2EMz-boHQ_r3M9lCyv', SK='kairos.session';
+
+function headers(token){var h={'Content-Type':'application/json',apikey:KEY};if(token)h.Authorization='Bearer '+token;return h}
+function post(path,body,token){
+  return fetch(API+path,{method:'POST',headers:headers(token),body:JSON.stringify(body||{})}).then(function(r){
+    return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}return {status:r.status,ok:r.ok,json:j}});
+  },function(){return {status:0,ok:false,json:null}});
+}
+function load(){
+  try{var s=JSON.parse(localStorage.getItem(SK)||'null');return s&&s.access_token&&s.refresh_token&&s.user&&s.user.email?s:null}catch(e){return null}
+}
+function fire(){try{window.dispatchEvent(new CustomEvent('kairos-auth',{detail:me()}))}catch(e){}}
+function save(s){try{if(s)localStorage.setItem(SK,JSON.stringify(s));else localStorage.removeItem(SK)}catch(e){}fire()}
+function fromAuth(j){
+  if(!j||!j.access_token||!j.refresh_token||!j.user)return null;
+  var meta=j.user.user_metadata||{};
+  return {access_token:j.access_token,refresh_token:j.refresh_token,
+    expires_at:j.expires_at||Math.floor(Date.now()/1000)+(j.expires_in||3600),
+    user:{id:j.user.id,email:j.user.email,name:String(meta.name||'').trim()}};
+}
+/* until he tells Kairos his name: the first word of his email ("mike.smith@..." is Mike) */
+function nameFrom(email){
+  var local=String(email||'').split('@')[0].split('+')[0], w=(local.match(/[A-Za-z]{2,}/)||[''])[0];
+  return w?w.charAt(0).toUpperCase()+w.slice(1,16).toLowerCase():'You';
+}
+function me(){
+  var s=load();if(!s)return null;
+  var n=s.user.name||nameFrom(s.user.email);
+  return {id:s.user.id,email:s.user.email,name:n,initial:n.charAt(0).toUpperCase()};
+}
+/* what went wrong, in a few plain kinds the pages turn into words */
+function kind(r){
+  var j=r.json||{}, c=String(j.error_code||j.code||''), m=String(j.msg||j.message||j.error_description||'').toLowerCase();
+  if(!r.status)return 'network';
+  if(c==='signup_disabled'||c==='otp_disabled'||/signups? not allowed/.test(m))return 'closed';
+  if(/email rate limit exceeded/.test(m))return 'cant_send'; /* the hourly cap for all sign-in emails */
+  if(r.status===429||/rate_limit/.test(c)||/rate limit|security purposes|request this after/.test(m))return 'slow';
+  if(c==='otp_expired'||r.status===403)return 'bad_code';
+  if(c==='email_address_invalid'||c==='validation_failed'||/invalid.*email|email.*invalid/.test(m))return 'bad_email';
+  if(r.status>=500||/sending|smtp|not authorized/.test(m))return 'cant_send';
+  return 'other';
+}
+
+var A={
+  me:me,
+  token:function(){var s=load();return s?s.access_token:null},
+  /* step 1: email him a code. A new email gets an account (once public sign-ups are on). */
+  sendCode:function(email){
+    return post('/auth/v1/otp',{email:email,create_user:true}).then(function(r){return r.ok?{ok:true}:{ok:false,error:kind(r)}});
+  },
+  /* step 2: trade the code for a session */
+  verify:function(email,code){
+    return post('/auth/v1/verify',{type:'email',email:email,token:code}).then(function(r){
+      var s=r.ok&&fromAuth(r.json);if(s){save(s);return {ok:true}}
+      return {ok:false,error:r.ok?'other':kind(r)};
+    });
+  },
+  /* keeps where he came from and which button; same answer if he is already on the list */
+  joinList:function(email,source,page){
+    return post('/rest/v1/rpc/join_waitlist',{email:email,source:source||null,page:page||null},A.token())
+      .then(function(r){return r.json||{ok:false,error:'other'}});
+  },
+  /* he ticked "I'm 18 or older"; also saves his time zone for quiet hours */
+  confirmAdult:function(){
+    var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+    return post('/rest/v1/rpc/confirm_adult',{time_zone:tz||null},A.token()).then(function(r){return r.ok?r.json:null});
+  },
+  /* a fresh session when this one is within 5 minutes of running out. A refused refresh means it ended
+     somewhere else (signed out, or the account was erased): he is signed out here too. */
+  refresh:function(){
+    var s=load();if(!s)return Promise.resolve(null);
+    if(s.expires_at-Date.now()/1000>300)return Promise.resolve(me());
+    return post('/auth/v1/token?grant_type=refresh_token',{refresh_token:s.refresh_token}).then(function(r){
+      var n=r.ok&&fromAuth(r.json);
+      if(n){save(n);return me()}
+      if(r.status>=400&&r.status<500){save(null);return null}
+      return me(); /* no connection: stay signed in */
+    });
+  },
+  signOut:function(){
+    var t=A.token();save(null);
+    return t?post('/auth/v1/logout?scope=local',{},t):Promise.resolve();
+  }
+};
+window.KairosAuth=A;
+window.addEventListener('storage',function(e){if(e.key===SK)fire()});
+})();
+</script>
+<script>
+/* Kairos sign-in on the chat page (apply-signin.py).
+   Signed in: his initial and name in the bottom-left row, plan "Early access", a short note that the real
+   coach opens soon (the chats stay as samples), and Sign out in his menu.
+   Signed out: the sample man stays, and the menu offers Sign in (it opens the sign-in sheet on the home page).
+   Skipped on Bryce's Mac when the real coach serves this page (127.0.0.1:8951 or 8952): that has its own "me". */
+(function(){
+'use strict';
+var A=window.KairosAuth;
+if(!A||/^127\.0\.0\.1:(8951|8952)$/.test(location.host))return;
+var COPY={
+  plan:'Early access',
+  holdHead:"You're in.",
+  holdBody:"Kairos opens soon. We'll email you the moment it's ready. Until then, these chats are samples.",
+  signOut:'Sign out',
+  signIn:'Sign in'
+};
+function $(s){return document.querySelector(s)}
+var nm=$('#meName'), ini=$('#meInit'), pl=$('#mePlan'), item=$('#meMenu a.demo'), scroll=$('#scroll');
+if(!nm||!ini||!pl)return;
+var sample={name:nm.textContent,init:ini.textContent,plan:pl.textContent};
+var holdEl=document.createElement('div');
+holdEl.className='khold';holdEl.id='kHold';holdEl.setAttribute('role','status');holdEl.hidden=true;
+holdEl.innerHTML='<p><b></b> <span></span></p><button type="button" aria-label="Hide this note"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>';
+holdEl.querySelector('b').textContent=COPY.holdHead;holdEl.querySelector('span').textContent=COPY.holdBody;
+if(scroll&&scroll.parentNode)scroll.parentNode.insertBefore(holdEl,scroll);
+holdEl.querySelector('button').addEventListener('click',function(){holdEl.hidden=true;try{sessionStorage.setItem('kairosHoldHidden','1')}catch(e){}});
+function label(t){
+  if(!item)return;
+  var n=item.lastChild;
+  if(n&&n.nodeType===3)n.nodeValue=t;else item.appendChild(document.createTextNode(t));
+}
+function show(){
+  var m=A.me();
+  if(m){
+    nm.textContent=m.name;ini.textContent=m.initial;pl.textContent=COPY.plan;
+    label(COPY.signOut);if(item)item.setAttribute('href','index.html');
+    var hidden='';try{hidden=sessionStorage.getItem('kairosHoldHidden')||''}catch(e){}
+    holdEl.hidden=hidden==='1';
+  }else{
+    nm.textContent=sample.name;ini.textContent=sample.init;pl.textContent=sample.plan;
+    label(COPY.signIn);if(item)item.setAttribute('href','index.html?gate=1');
+    holdEl.hidden=true;
+  }
+}
+if(item)item.addEventListener('click',function(e){
+  if(!A.me())return; /* signed out: the link opens the sign-in sheet */
+  e.preventDefault();
+  A.signOut().then(function(){location.href='index.html'});
+});
+window.addEventListener('kairos-auth',show);
+show();A.refresh().then(show);
+})();
+</script>
+<!-- kairos-signin:end -->
 </body>
 </html>

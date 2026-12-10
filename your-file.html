@@ -220,6 +220,8 @@ html{scroll-padding-top:66px} /* a #s-style jump lands below the sticky bar */
 .btn:active{transform:scale(.98)}
 .btn svg{width:15px;height:15px}
 .end .fine{margin-top:13px}
+.end .ask{margin-top:5px}
+.end .ask a{color:inherit;text-underline-offset:3px}
 
 .toast{position:fixed;left:50%;bottom:calc(26px + var(--safe-b));z-index:30;transform:translate3d(-50%,14px,0);background:#17191D;color:#EEF0F2;font-size:13.5px;font-weight:500;padding:9px 15px;border-radius:var(--rs);opacity:0;pointer-events:none;transition:opacity .25s,transform .3s;white-space:nowrap}
 .toast.on{opacity:1;transform:translate3d(-50%,0,0)}
@@ -430,6 +432,7 @@ html.night .btn{box-shadow:0 6px 12px -8px rgba(0,0,0,.8)}
       <div class="end rv">
         <a class="btn" href="chat.html"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10H4M9 5l-5 5 5 5"/></svg>Back to the chat</a>
         <p class="fine" id="endNote">Only you see this.</p>
+        <p class="fine ask">Questions? <a href="mailto:support@textkairos.com">support@textkairos.com</a></p>
       </div>
     </div>
   </div>
