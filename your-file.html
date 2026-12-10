@@ -209,6 +209,7 @@ html{scroll-padding-top:66px} /* a #s-style jump lands below the sticky bar */
 .pe.ask .e{display:none}
 .pe.ask .q{display:flex}
 .none{padding-top:14px;font-size:14.5px;color:var(--ink3)}
+.rec li.none,.ppl li.none{display:block} /* the empty-file lines span the row (the grid squeezed them into the date column) */
 
 /* ---------- on file: the calm part ---------- */
 .file li{display:grid;grid-template-columns:62px 1fr;align-items:baseline;padding-top:11px}
@@ -360,6 +361,38 @@ html.night .pe .q .yes{color:#F2907E}
 html.night .btn,html.night .toast{background:var(--cta);color:var(--ctaink)}
 html.night .btn{box-shadow:0 6px 12px -8px rgba(0,0,0,.8)}
 @media (min-width:1024px){html.night .bg::after{display:none}}
+/* ---------- erase everything: one quiet line at the very end (signed in on the real coach only), and a stone slab
+   that asks once. The slab is the page's own marble under a light veil, with the people list's oxblood for the one
+   button that can't be undone. ---------- */
+.end .erasex{margin-top:16px}
+.erasex button{height:38px;padding:0 2px;font-size:12px;font-weight:600;letter-spacing:.05em;color:var(--ink3);text-decoration:underline;text-decoration-color:var(--line-d);text-decoration-thickness:1px;text-underline-offset:4px}
+html.ez-open{overflow:hidden}
+.ez{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;padding:0 12px calc(14px + var(--safe-b))}
+.ez[hidden]{display:none}
+.ez-scrim{position:absolute;inset:0;background:rgba(28,34,44,.3);opacity:0;transition:opacity .25s}
+.ez-card{position:relative;width:100%;max-width:440px;padding:22px 20px 18px;border-radius:var(--r);
+  background:linear-gradient(rgba(246,247,249,.9),rgba(246,247,249,.9)),url(img/marble2.jpg) -260px -180px/1200px 1200px #F4F5F7;
+  box-shadow:inset 0 0 0 1px rgba(24,30,38,.16),inset 0 1px 0 #fff,3px 4px 0 0 rgba(150,160,174,.45),0 30px 50px -24px rgba(20,28,40,.55);
+  opacity:0;transform:translate3d(0,14px,0);transition:opacity .2s,transform .28s cubic-bezier(.2,.9,.3,1)}
+.ez.on .ez-scrim{opacity:1}
+.ez.on .ez-card{opacity:1;transform:none}
+.ez-p{margin-top:12px;font-size:15px;line-height:1.45;color:var(--ink2);text-wrap:pretty}
+.ez-p.ez-plan{margin-top:8px;color:var(--ink);font-weight:500}
+.ez-err{margin-top:12px;font-size:14px;line-height:1.4;font-weight:600;color:#8E2F22;text-wrap:pretty}
+.ez-b{display:grid;gap:8px;margin-top:18px}
+.ez-b .btn{width:100%;padding:0 12px}
+.ez-go{background:#7A2A1E}
+.ez-go[disabled]{opacity:.75;cursor:default}
+.ez-keep{height:48px;border-radius:var(--r);font-size:12.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ink2);box-shadow:inset 0 0 0 1px var(--line-d)}
+.ez-keep[disabled]{opacity:.5;cursor:default}
+@media (min-width:1024px){.ez{align-items:center;padding:24px}.ez-card{padding:26px 24px 22px}.ez-b{grid-template-columns:1fr 1fr}}
+html.night .ez-scrim{background:rgba(0,0,0,.55)}
+html.night .ez-card{background:linear-gradient(rgba(40,40,40,.86),rgba(40,40,40,.86)),url(img/night-calm.webp) -260px -180px/1200px 1200px #2A2A2A;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),3px 4px 0 0 rgba(0,0,0,.7),0 30px 50px -20px rgba(0,0,0,.9)}
+html.night .ez-go{background:#E8907F;color:#1A1918}
+html.night .ez-err{color:#F2907E}
+html.night .ez-keep{box-shadow:inset 0 0 0 1px rgba(255,255,255,.24)}
+@media (prefers-reduced-motion:reduce){.ez-scrim,.ez-card{transition:none}}
 </style>
 <!-- kairos-live:start -->
 <script>
@@ -491,7 +524,84 @@ window.KairosLive=L;
 })();
 </script>
 <!-- kairos-live:end -->
-<script>if(/(^|\.)textkairos\.com$/.test(location.hostname)){(function(){var on=0;function go(){if(on)return;on=1;!function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures getActiveMatchingSurveys getSurveys onSessionId".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);posthog.init("phc_oUSHgiFA9wBfmMAW8VaNhEy2wrj4bm43UYheQ5kn8HZW",{api_host:"https://us.i.posthog.com",person_profiles:"identified_only",mask_all_text:false,mask_all_element_attributes:false,disable_session_recording:true})}if(document.documentElement.classList.contains('kloading')){addEventListener('kairos-ready',go);setTimeout(go,9000)}else go()})()}</script>
+<script>
+/* Kairos analytics: starts PostHog on textkairos.com only (never on a local copy or Bryce's Mac).
+   ~/kairos-site/deploy.sh puts this in the <head> of index.html, chat.html and your-file.html, with the public
+   project key and host filled in for phc_oUSHgiFA9wBfmMAW8VaNhEy2wrj4bm43UYheQ5kn8HZW and https://us.i.posthog.com.
+
+   PRIVACY (the privacy page: "It never sees your chats. It doesn't record your screen."):
+   - Screen recording is off, and so are heatmaps, dead-click and error capture.
+   - chat.html and your-file.html (his chats and his file): no click capture at all, all text and attributes masked.
+     Only page views and the named events from auth.js (KairosTrack) leave these pages.
+   - The home page keeps click capture (button labels on a public page), but never inside the sign-in sheet.
+   - Every link sent (the page address, where he came from) is cut down to the page itself plus utm_*, c and ref:
+     no #q=... (the demo puts typed words there), no sign-in codes, no other query words.
+   - app:"kairos" on every event (the PostHog project is shared with other apps).
+   SPEED: on the home page it starts once the loading screen has lifted ("kairos-ready", 9 s at most), so it never
+   slows the statue down. Pages with no loading screen start it at once.
+   KairosPH.clean is exported only for tests (tests/analytics-check.mts). */
+(function(){
+var KEEP=/^(utm_(source|medium|campaign|content|term)|c|ref)$/;
+var DROP={$autocapture:1,$rageclick:1,$dead_click:1,$copy_autocapture:1,$exception:1,$$heatmap:1,$snapshot:1};
+function ours(h){return /(^|\.)textkairos\.com$/.test(h)}
+function cleanUrl(u){
+  var x;try{x=new URL(u)}catch(e){return null}
+  var out=x.origin+x.pathname;
+  if(ours(x.hostname)){
+    var q=[];x.searchParams.forEach(function(v,k){if(KEEP.test(k)&&/^[A-Za-z0-9 _.-]{1,64}$/.test(v))q.push(encodeURIComponent(k)+'='+encodeURIComponent(v))});
+    if(q.length)out+='?'+q.join('&');
+  }
+  return out;
+}
+function cleanBag(o){
+  if(!o||typeof o!=='object')return;
+  for(var k in o){
+    if(!Object.prototype.hasOwnProperty.call(o,k))continue;
+    var v=o[k];
+    if(typeof v==='string'&&/^https?:\/\//i.test(v)){var c=cleanUrl(v);if(c===null)delete o[k];else o[k]=c}
+    else if(typeof v==='string'&&/[?#]/.test(v)&&/(pathname|url|referrer)/i.test(k))o[k]=v.split(/[?#]/)[0];
+  }
+}
+/* priv: chat.html, your-file.html and anything else that isn't the home page */
+function clean(ev,priv){
+  try{
+    if(!ev||typeof ev!=='object')return null;
+    if(priv&&DROP[ev.event])return null;
+    if(ev.event==='$$heatmap'||ev.event==='$snapshot'||ev.event==='$exception')return null;
+    var p=ev.properties=ev.properties&&typeof ev.properties==='object'?ev.properties:{};
+    p.app='kairos';
+    cleanBag(p);cleanBag(ev.$set);cleanBag(ev.$set_once);cleanBag(p.$set);cleanBag(p.$set_once);
+    if(priv){delete p.$elements;delete p.$elements_chain;delete p.$el_text;delete p.title}
+    return ev;
+  }catch(e){return null}
+}
+window.KairosPH={clean:clean,cleanUrl:cleanUrl};
+if(!ours(location.hostname))return;
+var priv=!/^\/(index\.html)?$/.test(location.pathname), on=0;
+function go(){
+  if(on)return;on=1;
+  !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures getActiveMatchingSurveys getSurveys onSessionId".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+  posthog.init('phc_oUSHgiFA9wBfmMAW8VaNhEy2wrj4bm43UYheQ5kn8HZW',{
+    api_host:'https://us.i.posthog.com',
+    person_profiles:'identified_only',
+    disable_session_recording:true,
+    enable_heatmaps:false,
+    capture_dead_clicks:false,
+    capture_exceptions:false,
+    autocapture:!priv,
+    rageclick:!priv,
+    mask_all_text:priv,
+    mask_all_element_attributes:priv,
+    disable_surveys:true,
+    before_send:function(ev){return clean(ev,priv)},
+    loaded:function(ph){try{ph.register({app:'kairos'});if(window.KairosTrack)window.KairosTrack.flush()}catch(e){}}
+  });
+  posthog.register({app:'kairos'});
+  try{if(window.KairosTrack)window.KairosTrack.flush()}catch(e){}
+}
+if(document.documentElement.classList.contains('kloading')){addEventListener('kairos-ready',go);setTimeout(go,9000)}else go();
+})();
+</script>
 </head>
 <body>
 <!-- the loading screen (signed in only): covers the page until his own chats or file are in, so nothing pops in late.
@@ -605,12 +715,27 @@ else{requestAnimationFrame(klLoop);setTimeout(klDone,8000)}
         <p class="fine" id="endNote">Only you see this.</p>
         <p class="fine ask">Questions? <a href="mailto:support@textkairos.com">support@textkairos.com</a></p>
         <p class="fine ask legal"><a href="privacy.html">Privacy</a><i aria-hidden="true">·</i><a href="terms.html">Terms</a></p>
+        <p class="fine erasex" id="eraseRow" hidden><button type="button" id="eraseOpen">Erase everything</button></p>
       </div>
     </div>
   </div>
 
   <div class="skip" aria-hidden="true"><span>The more Kairos knows you, the more of you shows.</span>Tap to skip</div>
   <div class="toast" id="toast" role="status"></div>
+  <!-- Erase everything: asks once. "Your plan is cancelled too" shows only when he has a paid plan. -->
+  <div class="ez" id="ez" hidden>
+    <div class="ez-scrim" id="ezScrim"></div>
+    <div class="ez-card" role="alertdialog" aria-modal="true" aria-labelledby="ezT" aria-describedby="ezP ezPlan">
+      <h2 class="sh" id="ezT"><span class="cut s">Erase</span> <span class="cut s">everything</span><i class="rule"></i></h2>
+      <p class="ez-p" id="ezP">This deletes your account, your chats, your file and your credits. It can’t be undone.</p>
+      <p class="ez-p ez-plan" id="ezPlan" hidden>Your plan is cancelled too, so you won’t be charged again.</p>
+      <p class="ez-err" id="ezErr" role="alert" hidden></p>
+      <div class="ez-b">
+        <button type="button" class="btn ez-go" id="ezGo">Erase everything</button>
+        <button type="button" class="ez-keep" id="ezKeep">Keep my account</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -988,7 +1113,7 @@ function start(D,live){
   /* for checking the sample only: ?p=0.8 sets how far the stone is carved, ?wins=10 sets how much gold */
   if(!live&&Q.get('p')!=null)D.statue.progress=+Q.get('p');
   if(!live&&Q.get('wins')!=null)D.statue.moments_count=+Q.get('wins');
-  LIVE=live;render(D);open(D);
+  LIVE=live;render(D);open(D);ezShow();
   if(window.klDone)klDone();
 }
 loadFrame(0,function(){if(!DATA)drawStatue()});
@@ -1003,6 +1128,85 @@ if(local&&(!window.KairosLive||window.KairosLive.mac)){
 addEventListener('kairos-look',function(){if(DATA)drawStatue()}); /* light to dark or back: the same stone, drawn again */
 var rz=0,lastW=innerWidth;
 addEventListener('resize',function(){if(innerWidth===lastW)return;lastW=innerWidth;clearTimeout(rz);rz=setTimeout(function(){if(DATA){root.classList.add('now');buildCrack();if(veinAmt>0)drawVeins(veinAmt,bestFrame(Math.round(cur)));requestAnimationFrame(function(){requestAnimationFrame(function(){root.classList.remove('now')})})}},150)});
+/* =====================================================================================================
+   ERASE EVERYTHING. One quiet line at the very end, shown only when he is signed in on the real coach (never on the
+   sample, never on the coach on Bryce's Mac). It asks once, in the page's own stone slab. The "erase" edge function
+   cancels any paid plan in Stripe first and deletes everything only if that worked. Then this browser forgets him
+   (sign-in and the page's own saved bits; his Light/Dark choice stays) and he lands on the home page, which shows a
+   short note (index.html?erased=1). Other scripts can listen for the "kairos-erased" event (detail: plans_cancelled).
+   ===================================================================================================== */
+var EZ={busy:false,last:null,FN:'https://fisqzqcfodppnxtazbhl.supabase.co/functions/v1/erase'};
+function ezCan(){var L=window.KairosLive,A=window.KairosAuth;return !!(LIVE&&L&&L.on&&!L.mac&&A&&A.me&&A.me())}
+function ezShow(){var r=$('#eraseRow');if(r)r.hidden=!ezCan()}
+function ezCall(body){
+  var A=window.KairosAuth;if(!A)return Promise.resolve({status:401,json:{}});
+  return A.refresh().then(function(){return A.token()},function(){return A.token()}).then(function(t){
+    if(!t)return {status:401,json:{error:'sign_in'}};
+    return fetch(EZ.FN,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify(body),mode:'cors',credentials:'omit',cache:'no-store'})
+      .then(function(r){return r.text().then(function(x){var j=null;try{j=x?JSON.parse(x):null}catch(e){}return {status:r.status,json:j||{}}})},
+        function(){return {status:0,json:{error:'network'}}});
+  });
+}
+function ezPlan(on){$('#ezPlan').hidden=!on}
+function ezErr(t){var e=$('#ezErr');e.textContent=t||'';e.hidden=!t}
+function ezBusy(on){
+  EZ.busy=on;var g=$('#ezGo');g.disabled=on;g.setAttribute('aria-busy',on?'true':'false');g.textContent=on?'Erasing…':'Erase everything';
+  $('#ezKeep').disabled=on;
+}
+function ezOpen(){
+  if(EZ.busy||!ezCan())return;
+  var ez=$('#ez'),me=window.KairosLive&&window.KairosLive.me;EZ.last=document.activeElement;
+  ezErr('');ezPlan(!!(me&&me.credits&&me.credits.plan));
+  ez.hidden=false;root.classList.add('ez-open');
+  requestAnimationFrame(function(){requestAnimationFrame(function(){ez.classList.add('on')})});
+  $('#ezKeep').focus();
+  /* Stripe is the truth about his plan: a plan /api/me doesn't show (a failed payment, say) still adds the line */
+  ezCall({preview:true}).then(function(r){if(r.status===200&&r.json.plans>0&&!EZ.busy)ezPlan(true)});
+}
+function ezClose(){
+  if(EZ.busy)return;
+  var ez=$('#ez');ez.classList.remove('on');root.classList.remove('ez-open');
+  setTimeout(function(){if(!ez.classList.contains('on'))ez.hidden=true},RM?0:300);
+  if(EZ.last&&EZ.last.focus)EZ.last.focus();
+}
+function ezForget(){
+  try{if(window.KairosAuth&&window.KairosAuth.signOut)window.KairosAuth.signOut().catch(function(){})}catch(e){}
+  [window.localStorage,window.sessionStorage].forEach(function(st){
+    try{for(var i=st.length-1;i>=0;i--){var k=st.key(i);if(k&&/^kairos/i.test(k)&&k!=='kairos.appearance')st.removeItem(k)}}catch(e){}
+  });
+}
+function ezGo(){
+  if(EZ.busy)return;
+  ezErr('');ezBusy(true);
+  ezCall({confirm:'erase'}).then(function(r){
+    var j=r.json||{};
+    if(r.status===200&&j.erased===true){
+      ezForget();
+      try{window.dispatchEvent(new CustomEvent('kairos-erased',{detail:{plans_cancelled:+j.plans_cancelled||0}}))}catch(e){}
+      setTimeout(function(){location.replace('index.html?erased=1')},300);
+      return;
+    }
+    ezBusy(false);
+    ezErr(r.status===401?'Sign in again, then try. Nothing was erased.'
+      :j.error==='plan_cancel_failed'?'We couldn’t cancel your plan, so nothing was erased. Try again, or email support@textkairos.com.'
+      :j.error==='erase_failed'&&j.plans_cancelled?'Your plan is cancelled, but erasing didn’t finish. Try again, or email support@textkairos.com.'
+      :r.status===0?'Kairos isn’t answering. Check your connection and try again.'
+      :'Erasing didn’t finish, so nothing was erased. Try again, or email support@textkairos.com.');
+    $('#ezGo').focus();
+  });
+}
+$('#eraseOpen').addEventListener('click',ezOpen);
+$('#ezKeep').addEventListener('click',ezClose);
+$('#ezScrim').addEventListener('click',ezClose);
+$('#ezGo').addEventListener('click',ezGo);
+$('#ez').addEventListener('keydown',function(e){
+  if(e.key==='Escape'){e.preventDefault();ezClose();return}
+  if(e.key!=='Tab')return;
+  var f=[$('#ezGo'),$('#ezKeep')].filter(function(b){return !b.disabled}), i=f.indexOf(document.activeElement);
+  if(!f.length){e.preventDefault();return}
+  if(e.shiftKey?i<=0:i===f.length-1){e.preventDefault();f[e.shiftKey?f.length-1:0].focus()}
+});
+addEventListener('kairos-auth',ezShow); /* signed out in another tab: the line goes */
 })();
 </script>
 <!-- kairos-signin:start -->

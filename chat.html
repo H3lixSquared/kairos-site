@@ -800,7 +800,84 @@ window.KairosLive=L;
 </script>
 <!-- kairos-live:end -->
 <script>(function(){var m=document.querySelector('meta[name="theme-color"]');if(!m)return;function f(){m.content=document.documentElement.classList.contains('night')?'#2E2B29':'#F1F3F5'}f();new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:['class']})})();</script>
-<script>if(/(^|\.)textkairos\.com$/.test(location.hostname)){(function(){var on=0;function go(){if(on)return;on=1;!function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures getActiveMatchingSurveys getSurveys onSessionId".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);posthog.init("phc_oUSHgiFA9wBfmMAW8VaNhEy2wrj4bm43UYheQ5kn8HZW",{api_host:"https://us.i.posthog.com",person_profiles:"identified_only",mask_all_text:false,mask_all_element_attributes:false,disable_session_recording:true})}if(document.documentElement.classList.contains('kloading')){addEventListener('kairos-ready',go);setTimeout(go,9000)}else go()})()}</script>
+<script>
+/* Kairos analytics: starts PostHog on textkairos.com only (never on a local copy or Bryce's Mac).
+   ~/kairos-site/deploy.sh puts this in the <head> of index.html, chat.html and your-file.html, with the public
+   project key and host filled in for phc_oUSHgiFA9wBfmMAW8VaNhEy2wrj4bm43UYheQ5kn8HZW and https://us.i.posthog.com.
+
+   PRIVACY (the privacy page: "It never sees your chats. It doesn't record your screen."):
+   - Screen recording is off, and so are heatmaps, dead-click and error capture.
+   - chat.html and your-file.html (his chats and his file): no click capture at all, all text and attributes masked.
+     Only page views and the named events from auth.js (KairosTrack) leave these pages.
+   - The home page keeps click capture (button labels on a public page), but never inside the sign-in sheet.
+   - Every link sent (the page address, where he came from) is cut down to the page itself plus utm_*, c and ref:
+     no #q=... (the demo puts typed words there), no sign-in codes, no other query words.
+   - app:"kairos" on every event (the PostHog project is shared with other apps).
+   SPEED: on the home page it starts once the loading screen has lifted ("kairos-ready", 9 s at most), so it never
+   slows the statue down. Pages with no loading screen start it at once.
+   KairosPH.clean is exported only for tests (tests/analytics-check.mts). */
+(function(){
+var KEEP=/^(utm_(source|medium|campaign|content|term)|c|ref)$/;
+var DROP={$autocapture:1,$rageclick:1,$dead_click:1,$copy_autocapture:1,$exception:1,$$heatmap:1,$snapshot:1};
+function ours(h){return /(^|\.)textkairos\.com$/.test(h)}
+function cleanUrl(u){
+  var x;try{x=new URL(u)}catch(e){return null}
+  var out=x.origin+x.pathname;
+  if(ours(x.hostname)){
+    var q=[];x.searchParams.forEach(function(v,k){if(KEEP.test(k)&&/^[A-Za-z0-9 _.-]{1,64}$/.test(v))q.push(encodeURIComponent(k)+'='+encodeURIComponent(v))});
+    if(q.length)out+='?'+q.join('&');
+  }
+  return out;
+}
+function cleanBag(o){
+  if(!o||typeof o!=='object')return;
+  for(var k in o){
+    if(!Object.prototype.hasOwnProperty.call(o,k))continue;
+    var v=o[k];
+    if(typeof v==='string'&&/^https?:\/\//i.test(v)){var c=cleanUrl(v);if(c===null)delete o[k];else o[k]=c}
+    else if(typeof v==='string'&&/[?#]/.test(v)&&/(pathname|url|referrer)/i.test(k))o[k]=v.split(/[?#]/)[0];
+  }
+}
+/* priv: chat.html, your-file.html and anything else that isn't the home page */
+function clean(ev,priv){
+  try{
+    if(!ev||typeof ev!=='object')return null;
+    if(priv&&DROP[ev.event])return null;
+    if(ev.event==='$$heatmap'||ev.event==='$snapshot'||ev.event==='$exception')return null;
+    var p=ev.properties=ev.properties&&typeof ev.properties==='object'?ev.properties:{};
+    p.app='kairos';
+    cleanBag(p);cleanBag(ev.$set);cleanBag(ev.$set_once);cleanBag(p.$set);cleanBag(p.$set_once);
+    if(priv){delete p.$elements;delete p.$elements_chain;delete p.$el_text;delete p.title}
+    return ev;
+  }catch(e){return null}
+}
+window.KairosPH={clean:clean,cleanUrl:cleanUrl};
+if(!ours(location.hostname))return;
+var priv=!/^\/(index\.html)?$/.test(location.pathname), on=0;
+function go(){
+  if(on)return;on=1;
+  !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures getActiveMatchingSurveys getSurveys onSessionId".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+  posthog.init('phc_oUSHgiFA9wBfmMAW8VaNhEy2wrj4bm43UYheQ5kn8HZW',{
+    api_host:'https://us.i.posthog.com',
+    person_profiles:'identified_only',
+    disable_session_recording:true,
+    enable_heatmaps:false,
+    capture_dead_clicks:false,
+    capture_exceptions:false,
+    autocapture:!priv,
+    rageclick:!priv,
+    mask_all_text:priv,
+    mask_all_element_attributes:priv,
+    disable_surveys:true,
+    before_send:function(ev){return clean(ev,priv)},
+    loaded:function(ph){try{ph.register({app:'kairos'});if(window.KairosTrack)window.KairosTrack.flush()}catch(e){}}
+  });
+  posthog.register({app:'kairos'});
+  try{if(window.KairosTrack)window.KairosTrack.flush()}catch(e){}
+}
+if(document.documentElement.classList.contains('kloading')){addEventListener('kairos-ready',go);setTimeout(go,9000)}else go();
+})();
+</script>
 </head>
 <body>
 <!-- the loading screen (signed in only): covers the page until his own chats or file are in, so nothing pops in late.
