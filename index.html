@@ -3063,7 +3063,7 @@ var COPY={
   badCode:"That code didn't work. Check it, or send a new one.",
   slow:'Too many tries. Wait a minute, then try again.',
   network:"Couldn't connect. Check your connection and try again.",
-  bot:"We couldn't check that you're a person. Refresh the page and try again.",
+  bot:"Tap the box that says Verify you are human, then tap Send again. Don't see it? Refresh the page.",
   other:'Something went wrong. Please try again.',
   resent:'New code sent. Check your email.',
   resendIn:'New code in {s}s',
@@ -3119,18 +3119,21 @@ function startCool(){cool=60;tick()}
    email strangers or burn the daily email limit. Invisible unless Cloudflare wants a tap. Each token works once.
    On this Mac (127.0.0.1) it uses Cloudflare's always-pass test key. */
 var BOT_KEY=/^(127\.0\.0\.1|localhost)$/.test(location.hostname)?'1x00000000000000000000AA':'0x4AAAAAAGpdzUVF7wA9BW0s';
-var bot={id:null,token:'',waits:[]};
+var bot={id:null,token:'',waits:[],tap:false};
 function botDone(t){bot.token=t||'';var w=bot.waits;bot.waits=[];w.forEach(function(f){f(bot.token)})}
 function botStart(){
   if(bot.id!==null||!window.turnstile||!$('#kBot'))return;
   try{bot.id=turnstile.render('#kBot',{sitekey:BOT_KEY,action:'signin',appearance:'interaction-only',
-    callback:botDone,'expired-callback':function(){bot.token=''},'error-callback':function(){botDone('')}})}catch(e){bot.id=null}
+    callback:function(t){bot.tap=false;botDone(t)},'expired-callback':function(){bot.token=''},'error-callback':function(){botDone('')},
+    /* Cloudflare wants a tap: tell him now instead of waiting */
+    'before-interactive-callback':function(){bot.tap=true;botDone('')},'after-interactive-callback':function(){bot.tap=false}})}catch(e){bot.id=null}
 }
 window.kairosBotReady=botStart;
 (function(){var s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=kairosBotReady';s.async=true;s.defer=true;document.head.appendChild(s)})();
 /* a fresh token, waiting up to 12 s for Cloudflare; '' if it never comes (the server then says no, and he's told) */
 function botToken(){
   if(bot.token){var t=bot.token;bot.token='';return Promise.resolve(t)}
+  if(bot.tap)return Promise.resolve('');
   botStart();
   return new Promise(function(res){
     var done=false, f=function(t){if(done)return;done=true;bot.token='';res(t||'')};
@@ -3140,7 +3143,10 @@ function botToken(){
 function botReset(){try{if(bot.id!==null)turnstile.reset(bot.id)}catch(e){}}
 function sendCode(v,btn){
   hold(btn,true,COPY.sending);
-  return botToken().then(function(t){var r=A.sendCode(v,t);botReset();return r}).then(function(r){
+  return botToken().then(function(t){
+    if(!t)return {ok:false,error:'bot'}; /* no pass, so the server would refuse: skip the call */
+    var r=A.sendCode(v,t);botReset();return r;
+  }).then(function(r){
     if(r.ok)return r;
     /* sign-in isn't open yet (or the code email can't go out): keep his place on the list instead */
     if(r.error==='closed'||r.error==='cant_send'){
