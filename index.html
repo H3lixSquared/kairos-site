@@ -77,6 +77,9 @@ section{position:relative}
 .chip{position:absolute;z-index:3;pointer-events:none;filter:drop-shadow(3px 5px 3px rgba(28,38,54,.34))}
 .smk{position:absolute;z-index:4;pointer-events:none;width:var(--w,150px);opacity:var(--o,.5);transform:rotate(var(--r,0deg)) scaleX(var(--fx,1))}
 .smk img{width:100%;height:auto;will-change:transform,opacity;opacity:.82} /* the drift is started by the script (transform and opacity only) and pauses off screen */
+/* FIX-7: while the mouse stirs the air, the wisps round the statue are drawn on these two canvases and the plain pictures hide */
+.smkgl{position:absolute;left:-20%;top:-20%;width:140%;height:140%;z-index:4;pointer-events:none;visibility:hidden}
+.smk.gl img{visibility:hidden}
 /* any looping animation pauses while its part of the page is off screen */
 .zz,.zz *{animation-play-state:paused!important}
 
@@ -1233,7 +1236,7 @@ html.night .pk-hood{fill:rgba(0,0,0,.42)}
               <div class="price"><span data-cut>$0</span></div>
               <ul class="plist"><li><b>100 credits,</b> once</li><li>Quick replies (Normal). Deep reasoning comes with a plan.</li><li>One check-in</li><li>No card</li></ul>
               <button class="btn line" data-gate>Try Kairos free</button>
-              <small class="fine">No card to start. Cancel in one tap.</small>
+              <small class="fine">No card to start.</small>
             </div>
           </div>
           <div class="tp t-kairos on" data-plan="kairos">
@@ -1248,7 +1251,7 @@ html.night .pk-hood{fill:rgba(0,0,0,.42)}
               <div class="price"><span class="lit" data-lit data-cut>$19</span><small>a month</small></div>
               <ul class="plist"><li><b>2,000 credits</b> a month</li><li>Remembers you and everyone you talk about</li><li>Checks in before the big moments</li><li>Reads her screenshots</li></ul>
               <button class="btn gold" data-gate>Get Kairos</button>
-              <small class="fine">No card to start. Cancel in one tap.</small>
+              <small class="fine">Cancel anytime.</small>
             </div>
           </div>
           <div class="tp t-pro" data-plan="pro">
@@ -1266,10 +1269,10 @@ html.night .pk-hood{fill:rgba(0,0,0,.42)}
               </div>
               <ul class="plist" aria-live="polite"><li><b id="proCr">5,000 credits</b> a month</li><li><b id="proDeep">500</b> Deep reasoning replies</li><li>Everything in Kairos.</li></ul>
               <button class="btn line" data-gate>Get Kairos Pro</button>
-              <small class="fine">No card to start. Cancel in one tap.</small>
+              <small class="fine">Cancel anytime.</small>
             </div>
           </div>
-          <div class="steps" id="steps"><svg class="ruin" aria-hidden="true"></svg><p class="trust">No card to start. Cancel in one tap.</p></div>
+          <div class="steps" id="steps"><svg class="ruin" aria-hidden="true"></svg><p class="trust">Start free. Cancel anytime.</p></div>
           <div class="pdbg" id="pdbg" aria-hidden="true"><svg class="ruin" aria-hidden="true"></svg></div>
         </div>
         <div class="tnotes rv">
@@ -2535,6 +2538,277 @@ function kick(){if(!raf)raf=requestAnimationFrame(frame)}
   })},{rootMargin:'160px 0px'});
   anims.forEach(function(sm){io3.observe(sm)});
   ['#drafts','#days','.hand-art','#top'].forEach(function(q){var el=$(q);if(el)io3.observe(el)});
+})();
+
+/* ---------- the smoke answers the mouse (FIX-7) ----------
+   Laptop: the three wisps round the statue are drawn on two small WebGL canvases (one behind the statue, one in front)
+   only WHILE the air is moving. Each wisp is a soft net of points. A tiny wind grid (about 30 by 40 cells) is stirred by
+   the mouse, the points ride that wind, part around the cursor, and a slow spring pulls each one home. When all is still
+   the canvases go blank and the plain drifting pictures show again, so a resting page costs nothing.
+   The small puffs between sections, and every wisp on a phone, lean with a transform only (mouse on a laptop, scroll on a phone).
+   Reduced motion: none of this runs. Stills: ?smoke=hold keeps the stirred shape from settling. */
+(function(){
+  if(RM||!window.requestAnimationFrame)return;
+  var FINE=!!(window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches);
+  var HOLD=/[?&]smoke=hold/.test(location.search), OFF=/[?&]smoke=off/.test(location.search);
+  if(OFF)return;
+  var all=$$('.smk'), hero=all.filter(function(s){return stage.contains(s)}), puffs=all.filter(function(s){return !stage.contains(s)});
+  var now=function(){return performance.now()};
+
+  /* ===== 1. the lean (transform only): small puffs, phones, and the wisps too if WebGL is missing ===== */
+  var canLean=('translate' in document.documentElement.style)&&('rotate' in document.documentElement.style);
+  var lean=[], leanRaf=0, leanLast=0, scrollV=0, lastScrollY=window.scrollY||0, lastScrollT=0;
+  function leanAdd(list){list.forEach(function(sm){lean.push({el:sm,x:0,y:0,a:0,vx:0,vy:0,va:0,cx:0,cy:0,r:80,on:false,k:lean.length})})}
+  function leanMeasure(){
+    var sy=window.scrollY||0;
+    lean.forEach(function(p){
+      var b=p.el.getBoundingClientRect();
+      p.cx=b.left+b.width/2-p.x; p.cy=b.top+sy+b.height/2-p.y; p.r=Math.max(70,Math.min(b.width,b.height)*.6);
+      p.on=b.bottom>-200&&b.top<(window.innerHeight||800)+200;
+    });
+  }
+  function leanTick(t){
+    leanRaf=0;
+    var dt=Math.min((t-leanLast)/1000,1/30)||1/60, live=false; leanLast=t;
+    if(!FINE){scrollV*=Math.exp(-dt/.16)}
+    for(var i=0;i<lean.length;i++){
+      var p=lean[i]; if(!p.on&&!p.x&&!p.y&&!p.a)continue;
+      if(!FINE&&p.on){ /* phone: the air follows the scroll a little, each wisp by its own amount */
+        var f=clamp(scrollV,-1600,1600)*(.55+.2*(p.k%3));
+        p.vy+=f*.08*dt; p.va+=f*.008*dt*(p.k%2?1:-1);
+      }
+      /* a soft spring home: slow, no bounce */
+      p.vx+=(-4.2*p.x-4.3*p.vx)*dt; p.vy+=(-4.2*p.y-4.3*p.vy)*dt; p.va+=(-4*p.a-4.2*p.va)*dt;
+      p.x+=p.vx*dt; p.y+=p.vy*dt; p.a+=p.va*dt;
+      var m=Math.abs(p.x)+Math.abs(p.y)+Math.abs(p.a)+(Math.abs(p.vx)+Math.abs(p.vy)+Math.abs(p.va))*.05;
+      if(m<.04){p.x=p.y=p.a=p.vx=p.vy=p.va=0;p.el.style.translate='';p.el.style.rotate='';continue}
+      live=true;
+      p.el.style.translate=p.x.toFixed(1)+'px '+p.y.toFixed(1)+'px';
+      p.el.style.rotate=p.a.toFixed(2)+'deg';
+    }
+    if(live||Math.abs(scrollV)>4)leanRaf=requestAnimationFrame(leanTick);
+  }
+  function leanKick(){if(!leanRaf){leanLast=now();leanRaf=requestAnimationFrame(leanTick)}}
+  var lmX=0,lmY=0,lmT=0;
+  function leanMouse(e){
+    if(e.pointerType&&e.pointerType==='touch')return;
+    var t=now(), dt=Math.min(50,Math.max(8,t-lmT))/1000, vx=(e.clientX-lmX)/dt, vy=(e.clientY-lmY)/dt, fresh=t-lmT<120;
+    lmX=e.clientX;lmY=e.clientY;lmT=t; if(!fresh)return;
+    var sp=Math.sqrt(vx*vx+vy*vy); if(sp<20)return; if(sp>1200){vx*=1200/sp;vy*=1200/sp;sp=1200}
+    var px=e.clientX, py=e.clientY+(window.scrollY||0), hit=false;
+    for(var i=0;i<lean.length;i++){
+      var p=lean[i]; if(!p.on)continue;
+      var dx=p.cx+p.x-px, dy=p.cy+p.y-py, d=Math.sqrt(dx*dx+dy*dy), R=p.r+90; if(d>R)continue;
+      var w=1-d/R; w=w*w*(3-2*w); d=d||1;
+      /* it is carried along with the hand, pushed aside, and turned a little */
+      p.vx+=(vx*.9+dx/d*sp)*w*dt; p.vy+=(vy*.9+dy/d*sp)*w*dt;
+      p.va+=clamp((dx*vy-dy*vx)/(d*40),-26,26)*w*dt*5; hit=true;
+    }
+    if(hit)leanKick();
+  }
+  function leanScroll(){
+    var t=now(), y=window.scrollY||0, dt=Math.max(8,t-lastScrollT)/1000;
+    if(t-lastScrollT<200)scrollV=scrollV*.6+((y-lastScrollY)/dt)*.4;
+    lastScrollY=y;lastScrollT=t; if(Math.abs(scrollV)>30)leanKick();
+  }
+  function leanStart(list){
+    if(!canLean||!list.length)return;
+    leanAdd(list);leanMeasure();
+    if(leanStart.done)return; leanStart.done=true;
+    window.addEventListener('resize',function(){clearTimeout(leanStart.t);leanStart.t=setTimeout(leanMeasure,200)});
+    window.addEventListener('load',leanMeasure);
+    if(FINE){window.addEventListener('pointermove',leanMouse,{passive:true});window.addEventListener('scroll',function(){clearTimeout(leanStart.s);leanStart.s=setTimeout(leanMeasure,160)},{passive:true})}
+    else window.addEventListener('scroll',function(){leanScroll();clearTimeout(leanStart.s);leanStart.s=setTimeout(leanMeasure,160)},{passive:true});
+  }
+
+  /* ===== 2. the real thing (WebGL): the wisps round the statue, laptop only ===== */
+  function glStart(){
+    if(!FINE||!hero.length||!window.WebGLRenderingContext||!window.DOMMatrix)return false;
+    var groups=[], propsEls=$$('.props',stage).filter(function(p){return $('.smk',p)});
+    if(!propsEls.length)return false;
+    var PAD=.2, NX=12, NY=15, VS=(NX+1)*(NY+1), CELL=26, RES=Math.min(window.devicePixelRatio||1,1.5);
+    var texSrc={g:'img/smoke-g.webp',w:'img/smoke-w.webp'}, imgs={}, ready=0, dead=false;
+    var idx=new Uint16Array(NX*NY*6), q=0;
+    for(var j=0;j<NY;j++)for(var i=0;i<NX;i++){var a=i+j*(NX+1),b=a+1,c=a+NX+1,d=c+1;idx[q++]=a;idx[q++]=b;idx[q++]=c;idx[q++]=b;idx[q++]=d;idx[q++]=c}
+    function mk(pe){
+      var cvs=document.createElement('canvas');cvs.className='smkgl';cvs.setAttribute('aria-hidden','true');
+      var gl=null;try{gl=cvs.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,stencil:false,powerPreference:'low-power'})}catch(e){}
+      if(!gl)return null;
+      var vs=gl.createShader(gl.VERTEX_SHADER), fs=gl.createShader(gl.FRAGMENT_SHADER), pr=gl.createProgram();
+      gl.shaderSource(vs,'attribute vec2 p;attribute vec2 t;uniform vec4 m;varying vec2 v;void main(){v=t;gl_Position=vec4((p.x-m.x)*m.z-1.,1.-(p.y-m.y)*m.w,0.,1.);}');
+      gl.shaderSource(fs,'precision mediump float;varying vec2 v;uniform sampler2D s;uniform float o;void main(){gl_FragColor=texture2D(s,v)*o;}');
+      gl.compileShader(vs);gl.compileShader(fs);gl.attachShader(pr,vs);gl.attachShader(pr,fs);gl.linkProgram(pr);
+      if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return null;
+      gl.useProgram(pr);
+      var g={el:pe,cvs:cvs,gl:gl,pr:pr,uM:gl.getUniformLocation(pr,'m'),uO:gl.getUniformLocation(pr,'o'),aP:gl.getAttribLocation(pr,'p'),aT:gl.getAttribLocation(pr,'t'),
+        vb:gl.createBuffer(),ib:gl.createBuffer(),tex:{},smk:[]};
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,g.ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,idx,gl.STATIC_DRAW);
+      gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.clearColor(0,0,0,0);
+      $$('.smk',pe).forEach(function(sm){
+        var im=$('img',sm), arr=new Float32Array(VS*4);
+        for(var j=0;j<=NY;j++)for(var i=0;i<=NX;i++){var k=(i+j*(NX+1))*4;arr[k+2]=i/NX;arr[k+3]=j/NY}
+        g.smk.push({el:sm,im:im,kind:/smoke-w/.test(im.getAttribute('src'))?'w':'g',arr:arr,d:new Float32Array(VS*2),L:0,T:0,w:0,h:0,iw:0,ih:0,ix:0,iy:0,rot:0,fx:1,op:1});
+      });
+      cvs.addEventListener('webglcontextlost',function(e){e.preventDefault();dead=true;stop(true)});
+      pe.appendChild(cvs);
+      return g;
+    }
+    for(var n=0;n<propsEls.length;n++){var g=mk(propsEls[n]);if(!g){groups.forEach(function(x){x.cvs.remove()});return false}groups.push(g)}
+    function upload(){
+      try{
+        groups.forEach(function(g){
+          var gl=g.gl;
+          ['g','w'].forEach(function(k){
+            var tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);
+            gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+            gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,imgs[k]);
+            gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+            gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+            g.tex[k]=tx;
+          });
+        });
+        ready=2;
+      }catch(e){dead=true;groups.forEach(function(x){x.cvs.remove()});leanStart(hero)} /* a page opened straight from a file may not hand pictures to WebGL: lean instead */
+    }
+    ['g','w'].forEach(function(k){var im=new Image();im.onload=function(){imgs[k]=im;if(++ready===2){ready=1;upload()}};im.onerror=function(){dead=true};im.src=texSrc[k]});
+
+    /* the wind grid, in the statue box's own pixels (it reaches PAD past the box on every side) */
+    var GW=0,GH=0,U,V,U0,V0,P,D, BW=0,BH=0, X0=0,Y0=0, FW=0,FH=0;
+    var active=false, raf=0, last=0, mx=0,my=0,pmx=0,pmy=0,mT=0,hasM=false,cx=0,cy=0, inView=true, isNight=false;
+    function measure(){
+      var pe=groups[0].el; BW=pe.offsetWidth;BH=pe.offsetHeight; if(!BW||!BH)return false;
+      X0=-PAD*BW;Y0=-PAD*BH;FW=BW*(1+2*PAD);FH=BH*(1+2*PAD);
+      var gw=Math.max(8,Math.round(FW/CELL)), gh=Math.max(8,Math.round(FH/CELL));
+      if(gw!==GW||gh!==GH){GW=gw;GH=gh;var n=GW*GH;U=new Float32Array(n);V=new Float32Array(n);U0=new Float32Array(n);V0=new Float32Array(n);P=new Float32Array(n);D=new Float32Array(n)}
+      isNight=night();
+      groups.forEach(function(g){
+        var w=Math.round(FW*RES), h=Math.round(FH*RES);
+        if(g.cvs.width!==w||g.cvs.height!==h){g.cvs.width=w;g.cvs.height=h}
+        g.gl.viewport(0,0,w,h);
+        g.smk.forEach(function(s){
+          var st=s.el.style;
+          s.L=s.el.offsetLeft;s.T=s.el.offsetTop;s.w=s.el.offsetWidth;s.h=s.el.offsetHeight;
+          s.iw=s.im.offsetWidth;s.ih=s.im.offsetHeight;s.ix=s.im.offsetLeft+s.iw/2-s.w/2;s.iy=s.im.offsetTop+s.ih/2-s.h/2; /* the picture's middle, from the wisp's middle */
+          s.rot=(parseFloat(st.getPropertyValue('--r'))||0)*Math.PI/180;s.fx=parseFloat(st.getPropertyValue('--fx'))||1;
+          s.op=parseFloat(getComputedStyle(s.el).opacity)||0;
+        });
+      });
+      return true;
+    }
+    function fluid(dt){
+      var n=GW*GH,i,j,k, hx=FW/GW, hy=FH/GH;
+      /* the hand moves the air near it */
+      if(hasM){
+        var vx=(mx-pmx)/dt, vy=(my-pmy)/dt, sp=Math.sqrt(vx*vx+vy*vy);
+        if(sp>1100){vx*=1100/sp;vy*=1100/sp}
+        if(sp>12){
+          var R=118, gi=(mx-X0)/hx, gj=(my-Y0)/hy, ri=Math.ceil(R/hx), rj=Math.ceil(R/hy);
+          for(j=Math.max(1,Math.floor(gj-rj));j<=Math.min(GH-2,Math.ceil(gj+rj));j++)for(i=Math.max(1,Math.floor(gi-ri));i<=Math.min(GW-2,Math.ceil(gi+ri));i++){
+            var dx=(i-gi)*hx, dy=(j-gj)*hy, r2=(dx*dx+dy*dy)/(R*R); if(r2>=1)continue;
+            var w=(1-r2);w=w*w*.5; k=i+j*GW;
+            U[k]+=(vx*.30-U[k])*w; V[k]+=(vy*.30-V[k])*w;
+          }
+        }
+      }
+      /* the air carries itself along */
+      U0.set(U);V0.set(V);
+      for(j=1;j<GH-1;j++)for(i=1;i<GW-1;i++){
+        k=i+j*GW;
+        var x=i-dt*U0[k]/hx, y=j-dt*V0[k]/hy;
+        x=x<.5?.5:x>GW-1.5?GW-1.5:x; y=y<.5?.5:y>GH-1.5?GH-1.5:y;
+        var i0=x|0,j0=y|0,s1=x-i0,t1=y-j0,a=i0+j0*GW;
+        U[k]=(1-s1)*((1-t1)*U0[a]+t1*U0[a+GW])+s1*((1-t1)*U0[a+1]+t1*U0[a+1+GW]);
+        V[k]=(1-s1)*((1-t1)*V0[a]+t1*V0[a+GW])+s1*((1-t1)*V0[a+1]+t1*V0[a+1+GW]);
+      }
+      /* air cannot pile up: this is what makes it curl round the hand instead of just being pushed */
+      for(j=1;j<GH-1;j++)for(i=1;i<GW-1;i++){k=i+j*GW;D[k]=-.5*(U[k+1]-U[k-1]+V[k+GW]-V[k-GW]);P[k]=0}
+      for(var it=0;it<14;it++)for(j=1;j<GH-1;j++)for(i=1;i<GW-1;i++){k=i+j*GW;P[k]=(D[k]+P[k-1]+P[k+1]+P[k-GW]+P[k+GW])*.25}
+      var damp=Math.exp(-dt/1.15), top=0;
+      for(j=1;j<GH-1;j++)for(i=1;i<GW-1;i++){
+        k=i+j*GW;U[k]=(U[k]-.5*(P[k+1]-P[k-1]))*damp;V[k]=(V[k]-.5*(P[k+GW]-P[k-GW]))*damp;
+        var e=U[k]*U[k]+V[k]*V[k]; if(e>top)top=e;
+      }
+      return Math.sqrt(top);
+    }
+    function frame(t){
+      raf=0; if(!active)return;
+      var dt=Math.min((t-last)/1000,1/30); if(!(dt>0))dt=1/60; last=t;
+      var b=groups[0].el.getBoundingClientRect();
+      if(b.bottom<-40||b.top>(window.innerHeight||800)+40||!inView){stop(true);return}
+      pmx=mx;pmy=my;mx=cx-b.left;my=cy-b.top; if(!hasM){pmx=mx;pmy=my}
+      var moving=hasM&&(t-mT<90), msx=(mx-pmx)/dt, msy=(my-pmy)/dt, msp=Math.min(1100,Math.sqrt(msx*msx+msy*msy));
+      if(!moving){pmx=mx;pmy=my;msp=0}
+      var wind=fluid(dt), hx=FW/GW, hy=FH/GH, big=0, back=HOLD?0:dt/2.3, RP=128;
+      for(var gi=0;gi<groups.length;gi++){
+        var g=groups[gi], gl=g.gl;
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.uniform4f(g.uM,X0,Y0,2/FW,2/FH);
+        gl.bindBuffer(gl.ARRAY_BUFFER,g.vb);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,g.ib);
+        gl.enableVertexAttribArray(g.aP);gl.enableVertexAttribArray(g.aT);
+        for(var si=0;si<g.smk.length;si++){
+          var s=g.smk[si], cs=getComputedStyle(s.im), M=cs.transform&&cs.transform!=='none'?new DOMMatrix(cs.transform):null, o=parseFloat(cs.opacity);
+          var co=Math.cos(s.rot), sn=Math.sin(s.rot), hw=s.w/2, hh=s.h/2, iw2=s.iw/2, ih2=s.ih/2, ma=1,mb=0,mc=0,md=1,me=0,mf=0;
+          if(M){ma=M.a;mb=M.b;mc=M.c;md=M.d;me=M.e;mf=M.f}
+          var arr=s.arr, d=s.d, v=0;
+          for(var j=0;j<=NY;j++)for(var i=0;i<=NX;i++,v++){
+            /* where this point of the picture sits right now: the slow drift, then the wisp's own turn and flip */
+            var lx=i/NX*s.iw-iw2, ly=j/NY*s.ih-ih2, x1=(ma*lx+mc*ly+me+s.ix)*s.fx, y1=mb*lx+md*ly+mf+s.iy;
+            var rx=s.L+hw+co*x1-sn*y1, ry=s.T+hh+sn*x1+co*y1, dx=d[v*2], dy=d[v*2+1], px=rx+dx, py=ry+dy;
+            /* ride the wind */
+            var fx=(px-X0)/hx, fy=(py-Y0)/hy;
+            if(fx>0&&fy>0&&fx<GW-1&&fy<GH-1){
+              var i0=fx|0,j0=fy|0,s1=fx-i0,t1=fy-j0,a=i0+j0*GW;
+              dx+=((1-s1)*((1-t1)*U[a]+t1*U[a+GW])+s1*((1-t1)*U[a+1]+t1*U[a+1+GW]))*dt;
+              dy+=((1-s1)*((1-t1)*V[a]+t1*V[a+GW])+s1*((1-t1)*V[a+1]+t1*V[a+1+GW]))*dt;
+            }
+            /* part around the cursor */
+            if(msp>0){
+              var qx=px-mx, qy=py-my, qd=Math.sqrt(qx*qx+qy*qy);
+              if(qd<RP){var w=1-qd/RP;w=w*w*msp*.11*dt/(qd||1);dx+=qx*w;dy+=qy*w}
+            }
+            /* and drift home, slowly */
+            dx-=dx*back;dy-=dy*back;
+            var m=dx*dx+dy*dy; if(m>8100){m=90/Math.sqrt(m);dx*=m;dy*=m;m=8100} if(m>big)big=m;
+            d[v*2]=dx;d[v*2+1]=dy;
+            arr[v*4]=rx+dx;arr[v*4+1]=ry+dy;
+          }
+          gl.bufferData(gl.ARRAY_BUFFER,arr,gl.DYNAMIC_DRAW);
+          gl.vertexAttribPointer(g.aP,2,gl.FLOAT,false,16,0);gl.vertexAttribPointer(g.aT,2,gl.FLOAT,false,16,8);
+          gl.bindTexture(gl.TEXTURE_2D,g.tex[isNight?'w':s.kind]);
+          gl.uniform1f(g.uO,s.op*(isNaN(o)?1:o));
+          gl.drawElements(gl.TRIANGLES,idx.length,gl.UNSIGNED_SHORT,0);
+        }
+      }
+      if(!shown){shown=true;groups.forEach(function(g){g.cvs.style.visibility='visible';g.smk.forEach(function(s){s.el.classList.add('gl')})})}
+      if(!HOLD&&!moving&&big<.09&&wind<1.5&&t-mT>600){stop(false);return}
+      raf=requestAnimationFrame(frame);
+    }
+    var shown=false;
+    function stop(hard){
+      active=false;shown=false;hasM=false;if(raf){cancelAnimationFrame(raf);raf=0}
+      groups.forEach(function(g){g.cvs.style.visibility='';g.smk.forEach(function(s){s.el.classList.remove('gl');s.d.fill(0)});if(hard&&!dead)g.gl.clear(g.gl.COLOR_BUFFER_BIT)});
+      if(U){U.fill(0);V.fill(0)}
+    }
+    function onMove(e){
+      if(dead||ready!==2||!inView||(e.pointerType&&e.pointerType==='touch'))return;
+      cx=e.clientX;cy=e.clientY;mT=now();
+      if(active){hasM=true;return}
+      var b=groups[0].el.getBoundingClientRect(), pad=PAD*b.width+60;
+      if(cx<b.left-pad||cx>b.right+pad||cy<b.top-pad||cy>b.bottom+pad||b.bottom<0)return;
+      if(!measure())return;
+      active=true;hasM=false;last=now();mx=pmx=cx-b.left;my=pmy=cy-b.top;
+      if(!raf)raf=requestAnimationFrame(function(t){hasM=true;frame(t)});
+    }
+    window.addEventListener('pointermove',onMove,{passive:true});
+    window.addEventListener('resize',function(){if(active)stop(true)});
+    window.addEventListener('kairos-look',function(){if(active)measure()});
+    document.addEventListener('visibilitychange',function(){if(document.hidden&&active)stop(true)});
+    if('IntersectionObserver' in window)new IntersectionObserver(function(es){inView=es[es.length-1].isIntersecting},{rootMargin:'80px 0px'}).observe(stage);
+    return true;
+  }
+
+  var gl=false;try{gl=glStart()}catch(e){gl=false}
+  leanStart(FINE?(gl?puffs:all):all);
 })();
 
 /* the hand floats above the slab: it and its shadow slide at different speeds */
