@@ -669,6 +669,7 @@ function install(){
     return realFetch(input,init);
   };
 }
+L.mac=mac; /* true only where Bryce's Mac coach serves the page */
 /* the page's liveHealth() asks this when it isn't on Bryce's Mac: true turns the page's live mode on */
 L.health=function(){
   if(mac)return Promise.resolve(false);

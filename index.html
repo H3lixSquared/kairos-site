@@ -292,8 +292,8 @@ h2,.big{font-size:clamp(27px,7.7vw,40px);text-wrap:balance}
 .tally{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px}
 .tc{min-width:0;display:flex;flex-direction:column}
 .cl{font-size:13.5px;font-weight:600;line-height:1.25;color:var(--ink2);min-height:2.5em}
-.cn{font-family:var(--caps);font-weight:600;font-size:16px;line-height:1;letter-spacing:.05em;white-space:nowrap;color:var(--ink2);margin-top:auto}
-.cn i{font-style:normal;font-size:42px;letter-spacing:0;margin-right:6px}
+.cn{font-family:var(--caps);font-weight:600;font-size:22px;line-height:1;letter-spacing:.05em;white-space:nowrap;color:var(--ink2);margin-top:auto}
+.cn i{font-style:normal;font-size:42px;letter-spacing:0;margin-right:2px}
 .tc.win .cn{color:var(--ink)}
 .tc.win .cn i{color:var(--goldtx)}
 .cm{font-size:12.5px;line-height:1.3;color:var(--ink2);margin-top:6px}
@@ -835,22 +835,48 @@ html.night .pk-hood{fill:rgba(0,0,0,.42)}
    loading takes a moment: a fast or repeat visit just sees the stone appear. The script's "loading screen" part runs it. */
 #kload{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:#F6F6F8;transition:opacity .5s ease,visibility 0s .5s;touch-action:none}
 #kload.done{opacity:0;visibility:hidden}
-#kload .mark{width:56px;height:56px;opacity:0;animation:klIn .45s ease .3s forwards}
+#kload .mark{width:56px;height:56px;opacity:0;animation:klIn .45s ease .15s forwards}
 #kload .mark::before{background-image:url(img/mark-l.webp)}
-#kload .kbar{width:136px;height:2px;background:rgba(24,30,38,.14);overflow:hidden;opacity:0;animation:klIn .45s ease .3s forwards}
-#kload .kbar i{display:block;width:100%;height:100%;background:var(--gold);transform:scaleX(0);transform-origin:left center;transition:transform .3s ease-out}
+#kload .kbar{width:168px;height:3px;border-radius:3px;background:rgba(24,30,38,.12);overflow:hidden;opacity:0;animation:klIn .45s ease .15s forwards}
+#kload .kbar i{display:block;width:100%;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--goldedge),var(--gold));transform:scaleX(0);transform-origin:left center}
+#kload .kpct{margin-top:-12px;font-size:11px;font-weight:600;letter-spacing:.2em;color:var(--ink3);font-variant-numeric:tabular-nums;opacity:0;animation:klIn .45s ease .15s forwards}
 @keyframes klIn{to{opacity:1}}
 html.kloading,html.kloading body{overflow:hidden}
 html.knoload #kload{display:none}
 html.night #kload{background:#3A3633}
 html.night #kload .mark::before{background-image:url(img/night-mark-l.webp)}
-html.night #kload .kbar{background:rgba(255,255,255,.16)}
+html.night #kload .kbar{background:rgba(255,255,255,.14)}
 </style>
 <script>if(/(^|\.)textkairos\.com$/.test(location.hostname)){!function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures getActiveMatchingSurveys getSurveys onSessionId".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);posthog.init("phc_oUSHgiFA9wBfmMAW8VaNhEy2wrj4bm43UYheQ5kn8HZW",{api_host:"https://us.i.posthog.com",person_profiles:"identified_only",mask_all_text:false,mask_all_element_attributes:false,disable_session_recording:true})}</script>
 </head>
 <body>
 <!-- the loading screen (styles: #kload; script: "loading screen") -->
-<div id="kload" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><span class="mark"><svg><use href="#mark"/></svg></span><div class="kbar"><i id="kloadBar"></i></div></div>
+<div id="kload" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><span class="mark"><svg><use href="#mark"/></svg></span><div class="kbar"><i id="kloadBar"></i></div><span class="kpct" id="kloadPct">0%</span></div>
+<script>/* loading screen, part 1: runs from the first paint. The bar races to about 80% right away, then creeps toward 99%
+   while the last pictures come in (or follows the real count if that's ahead), then snaps to 100%. The page script
+   further down fills in the real count (KL.need, KL.got, KL.fonts) and calls klDone(). The statue is showing when it fades. */
+var KL={need:0,got:0,fonts:false,done:false,shown:0,n:-1,t0:performance.now(),el:document.getElementById('kload'),bar:document.getElementById('kloadBar'),pct:document.getElementById('kloadPct')};
+function klReal(){var p=KL.need?KL.got/KL.need:0;return KL.fonts?p:p*.95}
+function klFake(){var t=performance.now()-KL.t0;return .8*(1-Math.exp(-t/350))+.19*(1-Math.exp(-t/4000))}
+function klPaint(v){KL.bar.style.transform='scaleX('+v.toFixed(4)+')';var n=Math.floor(v*100+1e-6);if(n!==KL.n){KL.n=n;KL.pct.textContent=n+'%';KL.el.setAttribute('aria-valuenow',String(n))}}
+function klLoop(){
+  var goal=KL.done?1:Math.min(.99,Math.max(klFake(),klReal()));
+  KL.shown+=(goal-KL.shown)*(KL.done?.3:.14);
+  if(KL.done&&1-KL.shown<.004)KL.shown=1;
+  klPaint(KL.shown);
+  if(KL.shown>=1){setTimeout(klReveal,120);return}
+  requestAnimationFrame(klLoop);
+}
+function klReveal(){
+  var d=document.documentElement, b=document.getElementById('bust');
+  if(b){b.style.transition='none';b.style.opacity='1'} /* the boulder is already there as the screen fades */
+  d.classList.remove('kloading');
+  requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.add('ready')})});
+  if(KL.el){KL.el.classList.add('done');setTimeout(function(){if(KL.el.parentNode)KL.el.parentNode.removeChild(KL.el)},700)}
+}
+function klDone(){KL.done=true}
+if(document.documentElement.classList.contains('knoload'))KL.revealNow=1;else requestAnimationFrame(klLoop);
+</script>
 <noscript><style>#kload{display:none}html.kloading,html.kloading body{overflow:visible}</style></noscript>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -1470,7 +1496,7 @@ function fit(){
     {id:'friends',t:"“Let's just be friends”",she:["i think we're better as friends"],read:"Don't agree to the friends thing.",send:"all good, appreciate you being straight with me. take care.",a:["Walked away",14,26],b:["Stayed close or argued",4,19],m:"worked out",out:"He thanked her, then asked another girl out. Great date."},
     {id:'ex',t:"She's back",she:["happy new year, hope you're doing well :)"],ctx:"After 100 days of silence.",read:"She's checking if you're still there.",send:"Thanks, hope you're doing well too.",a:["Didn't rush back",41,67],b:["Jumped back in",6,46],m:"worked out",out:"Short replies, never texted first. She kept writing for a month."}
   ];
-  function tc(x,m,win){return '<div class="tc'+(win?' win':'')+'"><span class="cl">'+esc(x[0])+'</span><b class="cn"><i>'+x[1]+'</i> of '+x[2]+'</b><span class="cb"><i style="--p:'+(x[1]/x[2]).toFixed(3)+'"></i></span><span class="cm">'+esc(m)+'</span></div>'}
+  function tc(x,m,win){return '<div class="tc'+(win?' win':'')+'"><span class="cl">'+esc(x[0])+'</span><b class="cn"><i>'+Math.round(100*x[1]/x[2])+'</i>%</b><span class="cb"><i style="--p:'+(x[1]/x[2]).toFixed(3)+'"></i></span><span class="cm">'+esc(m)+'</span></div>'}
   var box=$('#caseList');if(!box)return;
   box.innerHTML=CASES.map(function(c,i){
     var she=c.rc?'<p class="rcpt"><b>Read</b> '+esc(c.rc)+'</p>':c.she.map(function(s){return '<div class="her"><span>'+esc(s)+'</span></div>'}).join('');
@@ -1909,21 +1935,16 @@ if('IntersectionObserver' in window && !RM){
 }else{
   $$('.rv').forEach(function(el){el.classList.add('in')});
 }
-/* ---------- loading screen: waits for the statue's pictures and the fonts, then fades into the stone ---------- */
-var KL={need:0,got:0,fonts:false,done:false,el:$('#kload'),bar:$('#kloadBar')};
-function klShow(){if(KL.done||!KL.el)return;var p=KL.need?KL.got/KL.need:0;if(!KL.fonts)p*=.95;KL.bar.style.transform='scaleX('+p.toFixed(3)+')';KL.el.setAttribute('aria-valuenow',String(Math.round(p*100)))}
-function klCheck(){klShow();if(KL.need&&KL.got>=KL.need&&KL.fonts)klDone()}
+/* ---------- loading screen: waits for the statue's pictures and the fonts, then fades into the stone ----------
+   The bar races to about 80% right away, then creeps toward 99% while the last pictures come in (or follows the real
+   count if that's ahead), and snaps to 100% when everything is in. The statue is already showing when it fades. */
+/* KL (the bar and the reveal) starts in the small script right after the loading screen at the top of <body> */
+function klCheck(){if(KL.need&&KL.got>=KL.need&&KL.fonts)klDone()}
 function klTick(){KL.got++;klCheck()}
-function klDone(){
-  if(KL.done)return;KL.done=true;
-  var d=document.documentElement;
-  if(KL.el){KL.bar.style.transform='scaleX(1)';KL.el.classList.add('done');setTimeout(function(){if(KL.el.parentNode)KL.el.parentNode.removeChild(KL.el)},800)}
-  d.classList.remove('kloading');
-  requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.add('ready')})});
-}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){KL.fonts=true;klCheck()});else KL.fonts=true;
 setTimeout(klDone,8000); /* a slow connection: let him in anyway, the rest keeps loading */
-if(!KL.el||document.documentElement.classList.contains('knoload'))klDone();
+if(KL.revealNow){KL.done=true;klReveal()}
+
 
 /* ---------- the sign-up sheet ---------- */
 var gate=$('#gate'), pending='';
@@ -2037,7 +2058,7 @@ function stageUpdate(){
 }
 function loadFrames(n,w,h){
   N=n;frames=new Array(n);if(w&&h){cv.width=w;cv.height=h}
-  KL.need=n;klShow();
+  KL.need=n;
   var next=0, live=0;
   (function pump(){
     while(live<4&&next<N){(function(i){
