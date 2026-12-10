@@ -330,7 +330,9 @@ ul{list-style:none}
 #input::placeholder{color:var(--ink3);opacity:1}
 .send{flex:none;position:relative;width:42px;height:42px;border-radius:var(--rs);display:grid;place-items:center;color:var(--ink2);transition:background .25s,color .25s,transform .15s}
 .send svg{position:absolute;width:22px;height:22px;transition:opacity .2s,transform .3s cubic-bezier(.3,1.4,.5,1)}
-.send .arrow{opacity:0;transform:scale(.5) rotate(-40deg)}
+/* no voice yet (Bryce, 2026-12-10): the button is always the send arrow, faint until he types */
+.send .mic{display:none}
+.send .arrow{opacity:.42;transform:none}
 .pill.typing .send{background:#17191D;color:#EEF0F2}
 .pill.typing .send .mic{opacity:0;transform:scale(.5)}
 .pill.typing .send .arrow{opacity:1;transform:none}
@@ -846,8 +848,7 @@ else{requestAnimationFrame(klLoop);setTimeout(klDone,8000)}
       <button class="plus" id="plusBtn" aria-label="Drop in her texts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5.500v13M5.500 12h13"/></svg></button>
       <button class="mode" id="modeBtn" aria-label="Reply mode: Normal, 1 credit"><span class="cn" aria-hidden="true"><svg class="c-s" viewBox="0 0 24 24"><path class="cs-e" d="M3 11.200v2.800a9 4.800 0 0 0 18 0v-2.800"/><ellipse class="cs-f" cx="12" cy="11.200" rx="9" ry="4.800"/><ellipse class="cs-r" cx="12" cy="11.200" rx="5.700" ry="2.700"/></svg><svg class="c-g" viewBox="0 0 24 24"><g class="c1"><path class="cg-e" d="M3.500 15.500v2.400a8.500 4.200 0 0 0 17 0v-2.400"/><ellipse class="cg-f" cx="12" cy="15.500" rx="8.500" ry="4.200"/></g><g class="c2"><path class="cg-e" d="M3.500 11.200v2.400a8.500 4.200 0 0 0 17 0v-2.400"/><ellipse class="cg-f" cx="12" cy="11.200" rx="8.500" ry="4.200"/></g><g class="c3"><path class="cg-e" d="M3.500 6.900v2.400a8.500 4.200 0 0 0 17 0v-2.400"/><ellipse class="cg-f" cx="12" cy="6.900" rx="8.500" ry="4.200"/><ellipse class="cg-r" cx="12" cy="6.900" rx="5.200" ry="2.300"/></g></svg><i class="gl"></i></span><span id="modeName">Normal</span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.500 4.500 6 8l3.500-3.500"/></svg></button>
       <textarea id="input" rows="1" placeholder="Tell me what happened" autocomplete="off" enterkeyhint="send" aria-label="Tell me what happened"></textarea>
-      <button class="send" id="sendBtn" aria-label="Talk or send">
-        <svg class="mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3.500" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v2.500"/></svg>
+      <button class="send" id="sendBtn" aria-label="Send">
         <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5.500M6 11l6-6 6 6"/></svg>
       </button>
     </div>
@@ -1412,7 +1413,7 @@ input.addEventListener('input',syncPill);
 function send(){
   if(LIVE)return liveSendFromInput();
   var v=input.value.trim(), pic=att;
-  if(!v&&!pic){toast('Voice comes later');return}
+  if(!v&&!pic){input.focus();return}
   input.value='';attach(null);input.blur();
   if(app.classList.contains('is-empty')){thread.innerHTML='';app.classList.remove('is-empty')}
   addHim(v,pic);toBottom();
@@ -1878,7 +1879,7 @@ function stream(body,qu){
 function plainLabel(t){return '<span class="in"><span class="sk cut s">'+esc(t)+'</span></span>'}
 function liveSendFromInput(){
   var v=input.value.trim(),imgs=pics.slice();
-  if(!v&&!imgs.length){toast('Voice comes later');return}
+  if(!v&&!imgs.length){input.focus();return}
   if(busy){toast('One sec, Kairos is still writing');return}
   input.value='';livePics([]);input.blur();
   /* looking at an older chat: Kairos has one memory, so new messages go in the newest chat */
