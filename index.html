@@ -2889,6 +2889,11 @@ html.night .kauth .gbtn.kgoogle{background:#131314;color:#E3E3E3;box-shadow:inse
 .kauth .kbot{display:none;justify-content:center}
 .kauth[data-step=email] .kbot,.kauth[data-step=code] .kbot{display:flex}
 .kauth .kbot:not(:empty){margin-top:10px}
+/* the page behind stays still while the sheet is open (index.js adds klock) */
+html.klock,html.klock body{overflow:hidden;overscroll-behavior:none}
+html.klock{scrollbar-gutter:stable}
+.gate{overscroll-behavior:contain}
+.gscrim{touch-action:none}
 </style>
 <script>
 /* Kairos sign-in: Apple, Google, or a 6-digit email code. No passwords. Shared by index.html and chat.html.
@@ -3247,6 +3252,16 @@ back.then(function(r){
 });
 window.addEventListener('kairos-auth',show);
 back.then(function(){return A.refresh()}).then(show);
+
+/* While the sheet is open, the page behind it stays still: no scrolling the scene behind by accident. */
+(function(){
+  var html=document.documentElement;
+  function sync(){html.classList.toggle('klock',gate.classList.contains('open'))}
+  new MutationObserver(sync).observe(gate,{attributes:true,attributeFilter:['class']});
+  sync();
+  var scrim=document.getElementById('gscrim');
+  if(scrim)scrim.addEventListener('touchmove',function(e){e.preventDefault()},{passive:false});
+})();
 
 /* Swipe the sheet down to close it (phones only; on wider screens it's a centered box).
    The sheet follows the finger; let go past ~90px (or a quick flick) and it closes, else it springs back.
