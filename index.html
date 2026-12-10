@@ -844,9 +844,9 @@ html.night .cut.s{text-shadow:-.5px -.9px .3px var(--cutsh),.8px 1px .2px var(--
 html.night .cut.w{color:var(--cutw);text-shadow:-1.2px -1.9px .6px var(--cutsh),1.6px 2.1px .4px var(--cutlip)}
 /* gold stays flat: one colour, a dark rim, no glow and no light lip */
 html.night .cut.g,html.night .cut.g.l,html.night .cut.g.s{color:var(--goldtx);text-shadow:-.5px -.9px .3px rgba(0,0,0,.85)}
-html.night .mark::before{background-image:url(img/night-mark-m.webp)}
-html.night .who .mark::before,html.night .case .k .mark::before{background-image:url(img/night-mark-s.webp)}
-html.night .gsheet .mark::before{background-image:url(img/night-mark-l.webp)}
+html.night .mark::before{background-image:url(img/night-mark.svg)}
+html.night .who .mark::before,html.night .case .k .mark::before{background-image:url(img/night-mark.svg)}
+html.night .gsheet .mark::before{background-image:url(img/night-mark.svg)}
 html.night .cr-d{fill:rgba(0,0,0,.9)} html.night .cr-l{fill:var(--line-l)} html.night .cr-g{fill:var(--gold)}
 html.night .bare{stroke:rgba(0,0,0,.9)} html.night .barel{stroke:var(--line-l)} html.night .hairc{stroke:rgba(0,0,0,.85)}
 html.night .station:not(.on){background:var(--field);box-shadow:inset 1px 1px 1.5px rgba(0,0,0,.8),1px 1px 0 var(--line-l)}
@@ -943,7 +943,7 @@ html.night .pk-hood{fill:rgba(0,0,0,.42)}
 html.kloading,html.kloading body{overflow:hidden}
 html.knoload #kload{display:none}
 html.night #kload{background:#3A3633}
-html.night #kload .mark::before{background-image:url(img/night-mark-l.webp)}
+html.night #kload .mark::before{background-image:url(img/night-mark.svg)}
 html.night #kload .kbar{background:rgba(255,255,255,.14)}
 </style>
 <script>if(/(^|\.)textkairos\.com$/.test(location.hostname)){(function(){var on=0;function go(){if(on)return;on=1;!function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures getActiveMatchingSurveys getSurveys onSessionId".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);posthog.init("phc_oUSHgiFA9wBfmMAW8VaNhEy2wrj4bm43UYheQ5kn8HZW",{api_host:"https://us.i.posthog.com",person_profiles:"identified_only",mask_all_text:false,mask_all_element_attributes:false,disable_session_recording:true})}if(document.documentElement.classList.contains('kloading')){addEventListener('kairos-ready',go);setTimeout(go,9000)}else go()})()}</script>
@@ -1840,7 +1840,7 @@ window.addEventListener('kairos-look',calmMake); /* dark to light: make it then 
    over the switch), so nothing pops in after the change. */
 var LOOKPRE={};
 function lookPrep(dark){
-  var L=dark?['img/night-full.webp','img/night-calm.webp','img/night-mark-m.webp','img/night-mark-s.webp','img/smoke-w.webp']
+  var L=dark?['img/night-full.webp','img/night-calm.webp','img/night-mark.svg','img/smoke-w.webp']
             :['img/marble2.jpg','img/mark-m.webp','img/mark-s.webp','img/smoke-g.webp'];
   var ps=L.map(function(u){return LOOKPRE[u]||(LOOKPRE[u]=new Promise(function(res){var i=new Image();i.onload=function(){if(i.decode)i.decode().then(res,res);else res()};i.onerror=res;i.src=u}))});
   if(!dark){calmMake(true);ps.push(calmP)}
