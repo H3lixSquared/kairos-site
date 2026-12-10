@@ -157,6 +157,12 @@ h2,.big{font-size:clamp(27px,7.7vw,40px);text-wrap:balance}
 .nav .col{height:100%;display:flex;align-items:center;justify-content:space-between}
 .navlink{font-size:11.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;text-decoration:none;color:var(--ink);padding:9px 12px 8px;border-radius:var(--rs);
   background:rgba(255,255,255,.5);box-shadow:inset 0 0 0 1px rgba(22,26,32,.42)}
+/* light/dark switch, top right: shows the moon in the light look (tap for dark) and the sun in the dark look */
+.lookbtn{display:grid;place-items:center;width:38px;height:38px;padding:0;border:0;cursor:pointer;color:var(--ink);border-radius:var(--rs);
+  background:rgba(255,255,255,.5);box-shadow:inset 0 0 0 1px rgba(22,26,32,.42);-webkit-tap-highlight-color:transparent}
+.lookbtn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.lookbtn .sun{display:none}
+.lookbtn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .statue{position:relative;z-index:2;flex:1 1 auto;min-height:0;margin-top:52px}
 #bust,.props{position:absolute;left:50%;bottom:-5.5%;height:100%;aspect-ratio:3/4;transform:translate3d(-50%,0,0)}
 #bust{opacity:0;transition:opacity 1.2s ease .1s}
@@ -532,6 +538,8 @@ html.night footer .ask a{text-decoration-color:rgba(255,255,255,.36)}
   .nav{height:78px}
   .nav .mark{width:42px;height:42px}
   .navlink{font-size:12.5px;padding:11px 16px 10px}
+  .lookbtn{width:44px;height:44px}
+  .lookbtn svg{width:21px;height:21px}
 
   /* the statue in one half, the words in the other */
   .stage{flex-direction:row;padding:0 max(var(--pad),calc((100% - 1200px)/2 + var(--pad)))}
@@ -772,6 +780,8 @@ html.night .bare{stroke:rgba(0,0,0,.9)} html.night .barel{stroke:var(--line-l)} 
 html.night .station:not(.on){background:var(--field);box-shadow:inset 1px 1px 1.5px rgba(0,0,0,.8),1px 1px 0 var(--line-l)}
 html.night .btn{background:var(--cta);color:var(--ctaink);box-shadow:0 6px 14px -8px rgba(0,0,0,.9)}
 html.night .navlink{background:var(--chip);box-shadow:inset 0 0 0 1px var(--chipline)}
+html.night .lookbtn{background:var(--chip);box-shadow:inset 0 0 0 1px var(--chipline)}
+html.night .lookbtn .moon{display:none} html.night .lookbtn .sun{display:block}
 /* his statue and the loose chips stay white marble, lit a little warm. The statue's warmth is set by the script, on the same one filter the light page uses. */
 html.night .floor{background:radial-gradient(closest-side,rgba(0,0,0,.75),rgba(0,0,0,.32) 55%,rgba(0,0,0,0))}
 html.night .chip{filter:sepia(.2) brightness(.86) drop-shadow(3px 5px 3px rgba(0,0,0,.7))}
@@ -915,7 +925,7 @@ try{KL.fj=fetch('img/statue/frames.json').then(function(r){return r.ok?r.json():
       <div class="lamp" aria-hidden="true"><i></i></div>
       <div class="nav"><div class="col">
         <a class="mark" id="navMark" href="#top" aria-label="Kairos"><svg><use href="#mark"/></svg></a>
-        <a class="navlink" href="#cases">Case files</a>
+        <button class="lookbtn" id="lookBtn" type="button" aria-label="Switch to the dark look"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.4 8.4 0 1 0 10.8 10.8Z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.3M12 19.1v2.3M2.6 12h2.3M19.1 12h2.3M5.4 5.4l1.6 1.6M17 17l1.6 1.6M5.4 18.6 7 17M17 7l1.6-1.6"/></svg></button>
       </div></div>
       <div class="statue">
         <div class="props" aria-hidden="true">
@@ -1732,6 +1742,11 @@ function calmMake(){
 }
 calmMake();
 window.addEventListener('kairos-look',calmMake); /* dark to light: make it then */
+/* the light/dark switch (top right). Saves an explicit choice, so it stops following the phone setting. */
+(function(){var b=document.getElementById('lookBtn');if(!b||!window.KairosLook)return;
+  function label(){b.setAttribute('aria-label',KairosLook.dark()?'Switch to the light look':'Switch to the dark look')}
+  b.addEventListener('click',function(){KairosLook.set(KairosLook.dark()?'light':'dark');label()});
+  window.addEventListener('kairos-look',label);label()})();
 function calmZones(){
   var map=new Map();
   if(night())return map;
