@@ -322,6 +322,9 @@ ul{list-style:none}
 .plus:active{background:rgba(21,24,28,.06)}
 .mode{flex:none;height:34px;padding:0 8px 0 7px;border-radius:var(--rs);background:#EEF0F3;box-shadow:inset 0 0 0 1px rgba(24,30,38,.1);font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;display:flex;align-items:center;gap:6px;transition:background .2s}
 .mode svg{width:11px;height:11px;color:var(--ink3)}
+/* the button shows only the coins (one for Normal, a gold stack for Deep) and the arrow; the name is in the list
+   that opens, and a short note says which one he picked (Bryce, 2026-12-10) */
+#modeName{display:none}
 @media (max-width:430px){#modeName{display:none}.mode{padding:0 7px 0 6px;gap:5px}} /* on a phone the picture alone says which mode */
 #input{flex:1;min-width:0;height:42px;border:0;outline:0;background:none;font:inherit;font-size:16px;letter-spacing:-.01em;color:var(--ink);padding:0 0 0 5px}
 #input::placeholder{color:var(--ink3);opacity:1}
@@ -1450,7 +1453,11 @@ function setMode(m,quiet){
   if(!quiet&&!RM&&m==='deep'&&was!=='deep'){void app.offsetWidth;app.classList.add('deepfx');fxT=setTimeout(function(){app.classList.remove('deepfx')},2000)} /* the glint, once */
 }
 $('#modeBtn').addEventListener('click',function(){app.classList.toggle('show-mode');app.classList.remove('show-menu')});
-$$('.opt').forEach(function(o){o.addEventListener('click',function(){setMode(o.dataset.mode);setTimeout(function(){app.classList.remove('show-mode')},220)})});
+$$('.opt').forEach(function(o){o.addEventListener('click',function(){
+  var was=mode;setMode(o.dataset.mode);
+  if(mode!==was)toast(mode==='deep'?'Deep reasoning: 10 credits a reply':'Normal: 1 credit a reply');
+  setTimeout(function(){app.classList.remove('show-mode')},220);
+})});
 $('#scrim').addEventListener('click',function(){app.classList.remove('show-mode','show-menu');closePanel(true)});
 
 /* menu: button, or swipe in from the left edge */
