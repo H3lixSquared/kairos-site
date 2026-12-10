@@ -30,8 +30,8 @@
     if(was!==dark){try{window.dispatchEvent(new Event('kairos-look'))}catch(e){}}
   }
   window.KairosLook={get:choice,set:function(v){try{localStorage.setItem(K,v==='light'||v==='dark'?v:'auto')}catch(e){}q=null;apply()},dark:function(){return d.classList.contains('night')}};
-  /* KairosLook.go: the switch a person taps. The new look spreads out from the spot they tapped, soft-edged, like lamp
-     light (or shadow) filling the room, instead of the whole page flipping at once. prep(dark) may return a promise for
+  /* KairosLook.go: the switch a person taps. The whole page fades evenly from one look to the other (no half-and-half
+     moment), instead of flipping at once. prep(dark) may return a promise for
      the pictures the new look needs (waited on for 1.2 s at most), so nothing pops in late. Browsers without view
      transitions, and anyone who asked their phone for less motion, get the plain change. */
   var busy=0;
@@ -39,17 +39,11 @@
     var dark=v==='dark'||(v!=='light'&&!!(mq&&mq.matches)),rm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
     if(busy)return;
     if(dark===d.classList.contains('night')||!document.startViewTransition||rm){window.KairosLook.set(v);return}
-    var W=innerWidth,H=innerHeight;if(x==null)x=W-40;if(y==null)y=30;
-    var R=Math.sqrt(Math.pow(Math.max(x,W-x),2)+Math.pow(Math.max(y,H-y),2)),D=Math.ceil(2*R/.7);
     busy=1;
     var wait=prep?Promise.race([Promise.resolve().then(function(){return prep(dark)}),new Promise(function(r){setTimeout(r,1200)})]).catch(function(){}):Promise.resolve();
     wait.then(function(){
       var t;d.classList.add('vt');
       try{t=document.startViewTransition(function(){window.KairosLook.set(v)})}catch(e){done();window.KairosLook.set(v);return}
-      t.ready.then(function(){
-        d.animate({maskSize:['0px 0px',D+'px '+D+'px'],maskPosition:[x+'px '+y+'px',(x-D/2)+'px '+(y-D/2)+'px']},
-          {duration:1050,easing:'cubic-bezier(.42,0,.22,1)',fill:'both',pseudoElement:'::view-transition-new(root)'});
-      }).catch(function(){});
       t.finished.then(done,done);
     });
     function done(){busy=0;d.classList.remove('vt')}
@@ -651,10 +645,8 @@ html.night .ma .off input{border-bottom-color:rgba(255,255,255,.45)}
   html.night .drawer{background:none;box-shadow:inset -1px 0 0 var(--line-l);border-right:1px solid var(--line-d)}
   html.night .drawer::before{display:none}
 }
-/* the look changing (KairosLook.go): the new look is let in through a soft round hole that grows from the switch */
-html.vt::view-transition-old(root),html.vt::view-transition-new(root){animation:none;mix-blend-mode:normal}
-html.vt::view-transition-new(root){-webkit-mask-image:radial-gradient(closest-side,#000 70%,rgba(0,0,0,0));mask-image:radial-gradient(closest-side,#000 70%,rgba(0,0,0,0));
-  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-size:0 0;mask-size:0 0}
+/* the look changing (KairosLook.go): the whole page fades evenly from one look to the other, like a lamp turned down or up */
+html.vt::view-transition-old(root),html.vt::view-transition-new(root){animation-duration:.7s;animation-timing-function:cubic-bezier(.4,0,.2,1)}
 </style>
 <!-- kairos-live:start -->
 <script>
