@@ -13,6 +13,6 @@ jobs:
         env:
           KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
         run: |
-          code=$(curl -s -o /dev/null -w "%{http_code}" "https://fisqzqcfodppnxtazbhl.supabase.co/rest/v1/waitlist?select=created_at&limit=1" -H "apikey: $KEY" -H "Authorization: Bearer $KEY")
+          code=$(curl -s -o /dev/null -w "%{http_code}" "https://fisqzqcfodppnxtazbhl.supabase.co/auth/v1/health" -H "apikey: $KEY")
           echo "database answered: $code"
-          [ "$code" != "000" ]
+          [ "$code" = "200" ]
