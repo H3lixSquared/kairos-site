@@ -514,6 +514,9 @@ var rq=Promise.resolve();
 document.addEventListener('kairos-act',function(e){
   var d=(e&&e.detail)||{}, mid=String(d.mid==null?'':d.mid);
   if(!L.on||(d.act!=='up'&&d.act!=='down')||!/^\d{1,15}$/.test(mid))return;
+  /* analytics: which thumb (or took it back, or wrote a note). Never the reply or the note: only the note's length. */
+  var T=window.KairosTrack, nl=d.note?String(d.note).trim().length:0;
+  if(T)T.track('reply_rated',{kind:nl?'note':d.on?d.act:'undo',note_len:nl||undefined});
   var body={id:Number(mid),rating:d.on?d.act:null};
   if(d.act==='down'&&d.on&&d.note)body.note=String(d.note).trim().slice(0,160);
   rq=rq.then(function(){
@@ -530,12 +533,13 @@ window.KairosLive=L;
    project key and host filled in for phc_oUSHgiFA9wBfmMAW8VaNhEy2wrj4bm43UYheQ5kn8HZW and https://us.i.posthog.com.
 
    PRIVACY (the privacy page: "It never sees your chats. It doesn't record your screen."):
-   - Screen recording is off, and so are heatmaps, dead-click and error capture.
+   - Screen recording is off, and so are heatmaps, page-speed events, dead-click and error capture.
    - chat.html and your-file.html (his chats and his file): no click capture at all, all text and attributes masked.
      Only page views and the named events from auth.js (KairosTrack) leave these pages.
    - The home page keeps click capture (button labels on a public page), but never inside the sign-in sheet.
    - Every link sent (the page address, where he came from) is cut down to the page itself plus utm_*, c and ref:
-     no #q=... (the demo puts typed words there), no sign-in codes, no other query words.
+     no #q=... (the demo puts typed words there), no sign-in codes, no other query words. This covers links
+     nested inside other details too, not just the top level.
    - app:"kairos" on every event (the PostHog project is shared with other apps).
    SPEED: on the home page it starts once the loading screen has lifted ("kairos-ready", 9 s at most), so it never
    slows the statue down. Pages with no loading screen start it at once.
@@ -553,13 +557,17 @@ function cleanUrl(u){
   }
   return out;
 }
-function cleanBag(o){
+/* Cleans every link in the event, however deep it sits (PostHog tucks copies of the page link inside nested
+   details). Anything nested deeper than 8 levels is dropped rather than sent uncleaned. */
+function cleanBag(o,d){
   if(!o||typeof o!=='object')return;
+  d=d|0;
   for(var k in o){
     if(!Object.prototype.hasOwnProperty.call(o,k))continue;
     var v=o[k];
     if(typeof v==='string'&&/^https?:\/\//i.test(v)){var c=cleanUrl(v);if(c===null)delete o[k];else o[k]=c}
-    else if(typeof v==='string'&&/[?#]/.test(v)&&/(pathname|url|referrer)/i.test(k))o[k]=v.split(/[?#]/)[0];
+    else if(typeof v==='string'&&/[?#]/.test(v)&&/(pathname|url|referrer|href)/i.test(k))o[k]=v.split(/[?#]/)[0];
+    else if(v&&typeof v==='object'){if(d>=8)delete o[k];else cleanBag(v,d+1)}
   }
 }
 /* priv: chat.html, your-file.html and anything else that isn't the home page */
@@ -567,7 +575,7 @@ function clean(ev,priv){
   try{
     if(!ev||typeof ev!=='object')return null;
     if(priv&&DROP[ev.event])return null;
-    if(ev.event==='$$heatmap'||ev.event==='$snapshot'||ev.event==='$exception')return null;
+    if(ev.event==='$$heatmap'||ev.event==='$snapshot'||ev.event==='$exception'||ev.event==='$web_vitals')return null;
     var p=ev.properties=ev.properties&&typeof ev.properties==='object'?ev.properties:{};
     p.app='kairos';
     cleanBag(p);cleanBag(ev.$set);cleanBag(ev.$set_once);cleanBag(p.$set);cleanBag(p.$set_once);
@@ -588,6 +596,7 @@ function go(){
     enable_heatmaps:false,
     capture_dead_clicks:false,
     capture_exceptions:false,
+    capture_performance:false,
     autocapture:!priv,
     rageclick:!priv,
     mask_all_text:priv,
@@ -1218,9 +1227,93 @@ addEventListener('kairos-auth',ezShow); /* signed out in another tab: the line g
    Apple and Google use PKCE: a one-time secret made here (localStorage "kairos.pkce") that never leaves this
    browser, so the code Supabase sends back in the link is useless to anyone else. Needs https (crypto.subtle),
    so the buttons stay hidden on plain http.
-   Pages listen for the "kairos-auth" event to redraw when he signs in or out (in any tab). */
+   Pages listen for the "kairos-auth" event to redraw when he signs in or out (in any tab).
+   Also here: window.KairosTrack, the site's product analytics (see ANALYTICS below). */
 (function(){
 'use strict';
+
+/* ANALYTICS (PostHog). site-hookup/posthog-init.js starts PostHog, only on textkairos.com. window.KairosTrack:
+     track(name, props)  one of the events in EV below. Only the listed properties pass, and only in safe forms:
+                         one word from a fixed list (anything else is sent as "other"), a plan code, a whole number,
+                         or true/false. Free text (his messages, the replies, chat names, names of people, his notes,
+                         his email) can never be sent, even by mistake. tests/analytics-check.mts proves it.
+     identify / reset    done here by itself: his Supabase user id when he is signed in (never his email or name),
+                         forgotten when he signs out or erases his account ("kairos-erased").
+   Calls made before PostHog has loaded (the home page starts it after the statue) wait in a short queue.
+   Nothing here can throw or slow the page. With no PostHog (a blocker, a local copy) it does nothing. */
+var T=(function(){
+  var CODE=/^(free|kairos|pro_[0-9]{2,4}|pack_[0-9]{2,5})$/,
+    FROM=['link','hero','case','button','box','final','nav','nav-signin','oauth-apple','oauth-google'],
+    METHOD=['email','apple','google'];
+  var EV={
+    /* home: a section reached the middle of the screen (once a visit), n = its place on the page */
+    section_seen:{section:['top','story','cases','clarity','pattern','myths','composure','candor','remembers','discretion','proof','pricing','final'],n:'i'},
+    /* home: a plan card picked (what=card) or the Pro size moved (what=pro_size) */
+    pricing_tapped:{what:['card','pro_size'],plan:/^(free|kairos|pro|pro_[0-9]{2,4})$/},
+    signin_opened:{from:FROM,signed_in:'b'},    /* the sign-in sheet opened; from = which button */
+    signin_started:{method:METHOD,from:FROM},   /* Send my code, Apple or Google tapped */
+    signed_up:{method:METHOD,from:FROM},        /* first sign-in of a new account */
+    signed_in:{method:METHOD,from:FROM},        /* a man who had an account signed in again */
+    signed_out:{},
+    starter_tapped:{chip:['busy','read','fill'],live:'b'}, /* chat: a starter button on the empty chat */
+    deep_locked:{},                             /* chat: a free man tapped Deep reasoning and was sent to the plans */
+    buy_tapped:{code:CODE,where:['pricing','usage','out_of_credits','menu','other'],signed_in:'b'}, /* a plan or pack button */
+    reply_rated:{kind:['up','down','undo','note'],note_len:'i'}, /* thumbs, or a "What was off?" note (its length only) */
+    account_erased:{}                           /* "Erase everything" finished */
+  };
+  var PERSON={plan:['free','credits','kairos','kairos_pro']};
+  var UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  var Q=[], who=null, plan=null, has=Object.prototype.hasOwnProperty;
+  function val(r,v){
+    if(r==='b')return typeof v==='boolean'?v:undefined;
+    if(r==='i')return typeof v==='number'&&isFinite(v)?Math.max(0,Math.min(1e9,Math.round(v))):undefined;
+    if(typeof v!=='string')return undefined;
+    if(typeof r.test==='function')return r.test(v)?v:'other'; /* a pattern (plan codes) */
+    return r.indexOf(v)>=0?v:'other'; /* anything not on the list is just "other" */
+  }
+  function pick(rules,props){var o={},k,v;props=props&&typeof props==='object'?props:{};for(k in rules){if(!has.call(rules,k))continue;v=val(rules[k],props[k]);if(v!==undefined)o[k]=v}return o}
+  /* the exact properties an event sends (null = not an event we send) */
+  function build(name,props){
+    if(typeof name!=='string'||!has.call(EV,name))return null;
+    var p=pick(EV[name],props);p.app='kairos';return {event:name,properties:p};
+  }
+  function ph(){var p=window.posthog;return p&&typeof p.capture==='function'?p:null}
+  function call(p,c){try{if(typeof p[c[0]]==='function')p[c[0]].apply(p,c.slice(1))}catch(e){}}
+  /* once PostHog itself has loaded: if it still knows a man who is no longer signed in here (his sign-in ended
+     while away), forget him before anything else is sent */
+  var checked=false;
+  function stale(p){
+    if(checked||typeof p.get_property!=='function')return;checked=true;
+    try{if(who===null&&!me()&&p.get_property('$user_state')==='identified')p.reset()}catch(e){}
+  }
+  function flush(){var p=ph();if(!p)return;stale(p);if(!Q.length)return;var q=Q;Q=[];q.forEach(function(c){call(p,c)})}
+  function run(c){var p=ph();if(!p){if(Q.length<100)Q.push(c);return}flush();call(p,c)}
+  var K={
+    build:build,
+    events:function(){return Object.keys(EV)},
+    flush:flush,
+    track:function(name,props){try{var b=build(name,props);if(b)run(['capture',b.event,b.properties])}catch(e){}},
+    identify:function(id,props){
+      try{
+        if(typeof id!=='string'||!UUID.test(id))return;
+        id=id.toLowerCase();
+        var set=pick(PERSON,props), fresh=set.plan&&set.plan!==plan;
+        if(id===who&&!fresh)return;
+        if(id!==who)plan=null;
+        who=id;if(set.plan)plan=set.plan;
+        run(set.plan?['identify',id,set]:['identify',id]);
+      }catch(e){}
+    },
+    reset:function(){try{if(who===null)return;who=null;plan=null;run(['reset'])}catch(e){}},
+    /* test men (@example.com): every event of theirs carries test:true, so they can be filtered out */
+    test:function(){try{if(!K.tested){K.tested=true;run(['register',{test:true}])}}catch(e){}}
+  };
+  /* PostHog starts after the home page's statue (or 9 s): send what waited */
+  try{window.addEventListener('kairos-ready',function(){setTimeout(flush,50)});setTimeout(flush,9500)}catch(e){}
+  return K;
+})();
+window.KairosTrack=T;
+
 var API='https://fisqzqcfodppnxtazbhl.supabase.co', KEY='sb_publishable_QdhPZdxCbG2j-2EMz-boHQ_r3M9lCyv', SK='kairos.session', PK='kairos.pkce';
 
 function headers(token){var h={'Content-Type':'application/json',apikey:KEY};if(token)h.Authorization='Bearer '+token;return h}
@@ -1237,6 +1330,11 @@ function b64url(bytes){
   return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 }
 function fire(){try{window.dispatchEvent(new CustomEvent('kairos-auth',{detail:me()}))}catch(e){}}
+/* a new account: his email was confirmed by this very sign-in (both times are the server's, so his clock can't fool it) */
+function fresh(j){
+  var u=(j&&j.user)||{}, c=Date.parse(u.email_confirmed_at||u.confirmed_at||''), l=Date.parse(u.last_sign_in_at||'');
+  return !!(c&&l&&Math.abs(l-c)<120000);
+}
 function save(s){try{if(s)localStorage.setItem(SK,JSON.stringify(s));else localStorage.removeItem(SK)}catch(e){}fire()}
 function fromAuth(j){
   if(!j||!j.access_token||!j.refresh_token||!j.user)return null;
@@ -1286,7 +1384,7 @@ var A={
   /* step 2: trade the code for a session */
   verify:function(email,code){
     return post('/auth/v1/verify',{type:'email',email:email,token:code}).then(function(r){
-      var s=r.ok&&fromAuth(r.json);if(s){save(s);return {ok:true}}
+      var s=r.ok&&fromAuth(r.json);if(s){save(s);return {ok:true,fresh:fresh(r.json)}}
       return {ok:false,error:r.ok?'other':kind(r)};
     });
   },
@@ -1335,7 +1433,7 @@ var A={
     if(!st.v||Date.now()-(st.t||0)>30*60*1000)return Promise.resolve({ok:false,provider:prov,error:'other'});
     return post('/auth/v1/token?grant_type=pkce',{auth_code:code,code_verifier:st.v}).then(function(r){
       var s=r.ok&&fromAuth(r.json);
-      if(s){save(s);return {ok:true,provider:prov,email:s.user.email}}
+      if(s){save(s);return {ok:true,provider:prov,email:s.user.email,fresh:fresh(r.json)}}
       return {ok:false,provider:prov,error:r.status?'other':'network'};
     });
   },
@@ -1357,12 +1455,30 @@ var A={
     });
   },
   signOut:function(){
-    var t=A.token();save(null);
+    var t=A.token();if(t)T.track('signed_out');save(null);
     return t?post('/auth/v1/logout?scope=local',{},t):Promise.resolve();
   }
 };
 window.KairosAuth=A;
 window.addEventListener('storage',function(e){if(e.key===SK)fire()});
+
+/* who he is, for analytics: his user id while signed in, forgotten when he signs out (here or in another tab) */
+function know(m){
+  if(m){T.identify(m.id);if(/@example\.com$/i.test(m.email||''))T.test()}
+  else T.reset();
+}
+try{
+  var m0=me();if(m0)know(m0);
+  window.addEventListener('kairos-auth',function(e){know(e.detail||null)});
+  /* his plan (Free, Kairos, Kairos Pro, Credits) from his account, as a code: for "who pays" breakdowns */
+  window.addEventListener('kairos-live-me',function(e){
+    var m=me(), p=String((e.detail&&e.detail.plan)||'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'');
+    if(m&&p)T.identify(m.id,{plan:p});
+  });
+  /* "Erase everything" finished (your-file.html fires it just before leaving): count it, then forget him */
+  var erased=false, gone=function(){if(erased)return;erased=true;T.track('account_erased');T.reset()};
+  window.addEventListener('kairos-erased',gone);document.addEventListener('kairos-erased',gone);
+}catch(e){}
 })();
 </script>
 <!-- kairos-signin:end -->
