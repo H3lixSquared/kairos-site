@@ -1701,7 +1701,7 @@ function fillUsage(){
     var since=u.deep_since&&u.deep_since>Date.now()-7*864e5?'<p class="fine">Deep reasoning replies are counted from '+esc(new Date(u.deep_since).toLocaleDateString('en-US',{month:'short',day:'numeric'}))+'.</p>':'';
     b.innerHTML='<p class="sub">This week</p><dl><div><dt>Messages</dt><dd>'+num(u.messages)+'</dd></div><div><dt>Deep reasoning replies</dt><dd>'+num(u.deep)+'</dd></div>'+
       '<div><dt>Screenshot reads</dt><dd>'+num(u.screenshots)+'</dd></div></dl><p>No limit on your test account.</p>'+since;
-    if(openPanel)stone(openPanel);
+    if(openPanel){var op=openPanel;stone(op);requestAnimationFrame(function(){stone(op)})} /* on the website his real credits swap in right after this: measure again */
   }
   draw(ME&&ME.usage);
   liveMe(1).then(function(d){if(d){ME=d;if(openPanel&&openPanel.id==='usagePanel')draw(d.usage)}});
