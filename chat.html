@@ -1834,6 +1834,7 @@ function kind(r){
   var j=r.json||{}, c=String(j.error_code||j.code||''), m=String(j.msg||j.message||j.error_description||'').toLowerCase();
   if(!r.status)return 'network';
   if(c==='signup_disabled'||c==='otp_disabled'||/signups? not allowed/.test(m))return 'closed';
+  if(/captcha/.test(m)||/captcha/.test(c))return 'bot'; /* the bot check token was missing, used or refused */
   if(/email rate limit exceeded/.test(m))return 'cant_send'; /* the hourly cap for all sign-in emails */
   if(r.status===429||/rate_limit/.test(c)||/rate limit|security purposes|request this after/.test(m))return 'slow';
   if(c==='otp_expired'||r.status===403)return 'bad_code';
@@ -1845,9 +1846,11 @@ function kind(r){
 var A={
   me:me,
   token:function(){var s=load();return s?s.access_token:null},
-  /* step 1: email him a code. A new email gets an account (once public sign-ups are on). */
-  sendCode:function(email){
-    return post('/auth/v1/otp',{email:email,create_user:true}).then(function(r){return r.ok?{ok:true}:{ok:false,error:kind(r)}});
+  /* step 1: email him a code. A new email gets an account (once public sign-ups are on).
+     bot = the one-time Cloudflare bot check token (Supabase refuses the code email without it when the check is on) */
+  sendCode:function(email,bot){
+    var body={email:email,create_user:true};if(bot)body.gotrue_meta_security={captcha_token:bot};
+    return post('/auth/v1/otp',body).then(function(r){return r.ok?{ok:true}:{ok:false,error:kind(r)}});
   },
   /* step 2: trade the code for a session */
   verify:function(email,code){

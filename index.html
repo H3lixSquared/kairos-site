@@ -1353,6 +1353,7 @@ html.night .pk-hood{fill:rgba(0,0,0,.42)}
         </form>
         <div class="klinks"><button type="button" id="kResend">Send a new code</button><button type="button" id="kBack">Use another email</button></div>
       </div>
+      <div class="kbot" id="kBot"></div>
       <div class="kstep k-wait">
         <h3 data-cut>Signing you in.</h3>
         <p>One moment...</p>
@@ -2885,6 +2886,9 @@ html.night .kauth .gbtn.kapple{background:#fff;color:#000}
 html.night .kauth .gbtn.kgoogle{background:#131314;color:#E3E3E3;box-shadow:inset 0 0 0 1px #8E918F}
 .kauth .kor{display:flex;align-items:center;gap:12px;margin:16px 0 6px;font-size:13px;color:var(--ink3)}
 .kauth .kor:before,.kauth .kor:after{content:"";flex:1;height:1px;background:currentColor;opacity:.35}
+.kauth .kbot{display:none;justify-content:center}
+.kauth[data-step=email] .kbot,.kauth[data-step=code] .kbot{display:flex}
+.kauth .kbot:not(:empty){margin-top:10px}
 </style>
 <script>
 /* Kairos sign-in: Apple, Google, or a 6-digit email code. No passwords. Shared by index.html and chat.html.
@@ -2941,6 +2945,7 @@ function kind(r){
   var j=r.json||{}, c=String(j.error_code||j.code||''), m=String(j.msg||j.message||j.error_description||'').toLowerCase();
   if(!r.status)return 'network';
   if(c==='signup_disabled'||c==='otp_disabled'||/signups? not allowed/.test(m))return 'closed';
+  if(/captcha/.test(m)||/captcha/.test(c))return 'bot'; /* the bot check token was missing, used or refused */
   if(/email rate limit exceeded/.test(m))return 'cant_send'; /* the hourly cap for all sign-in emails */
   if(r.status===429||/rate_limit/.test(c)||/rate limit|security purposes|request this after/.test(m))return 'slow';
   if(c==='otp_expired'||r.status===403)return 'bad_code';
@@ -2952,9 +2957,11 @@ function kind(r){
 var A={
   me:me,
   token:function(){var s=load();return s?s.access_token:null},
-  /* step 1: email him a code. A new email gets an account (once public sign-ups are on). */
-  sendCode:function(email){
-    return post('/auth/v1/otp',{email:email,create_user:true}).then(function(r){return r.ok?{ok:true}:{ok:false,error:kind(r)}});
+  /* step 1: email him a code. A new email gets an account (once public sign-ups are on).
+     bot = the one-time Cloudflare bot check token (Supabase refuses the code email without it when the check is on) */
+  sendCode:function(email,bot){
+    var body={email:email,create_user:true};if(bot)body.gotrue_meta_security={captcha_token:bot};
+    return post('/auth/v1/otp',body).then(function(r){return r.ok?{ok:true}:{ok:false,error:kind(r)}});
   },
   /* step 2: trade the code for a session */
   verify:function(email,code){
@@ -3056,6 +3063,7 @@ var COPY={
   badCode:"That code didn't work. Check it, or send a new one.",
   slow:'Too many tries. Wait a minute, then try again.',
   network:"Couldn't connect. Check your connection and try again.",
+  bot:"We couldn't check that you're a person. Refresh the page and try again.",
   other:'Something went wrong. Please try again.',
   resent:'New code sent. Check your email.',
   resendIn:'New code in {s}s',
@@ -3107,9 +3115,32 @@ function tick(){
   else{b.disabled=false;b.textContent='Send a new code'}
 }
 function startCool(){cool=60;tick()}
+/* Bot check (Cloudflare Turnstile): proves a person asked for the code email, so bots can't use this form to
+   email strangers or burn the daily email limit. Invisible unless Cloudflare wants a tap. Each token works once.
+   On this Mac (127.0.0.1) it uses Cloudflare's always-pass test key. */
+var BOT_KEY=/^(127\.0\.0\.1|localhost)$/.test(location.hostname)?'1x00000000000000000000AA':'0x4AAAAAAGpdzUVF7wA9BW0s';
+var bot={id:null,token:'',waits:[]};
+function botDone(t){bot.token=t||'';var w=bot.waits;bot.waits=[];w.forEach(function(f){f(bot.token)})}
+function botStart(){
+  if(bot.id!==null||!window.turnstile||!$('#kBot'))return;
+  try{bot.id=turnstile.render('#kBot',{sitekey:BOT_KEY,action:'signin',appearance:'interaction-only',
+    callback:botDone,'expired-callback':function(){bot.token=''},'error-callback':function(){botDone('')}})}catch(e){bot.id=null}
+}
+window.kairosBotReady=botStart;
+(function(){var s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=kairosBotReady';s.async=true;s.defer=true;document.head.appendChild(s)})();
+/* a fresh token, waiting up to 12 s for Cloudflare; '' if it never comes (the server then says no, and he's told) */
+function botToken(){
+  if(bot.token){var t=bot.token;bot.token='';return Promise.resolve(t)}
+  botStart();
+  return new Promise(function(res){
+    var done=false, f=function(t){if(done)return;done=true;bot.token='';res(t||'')};
+    bot.waits.push(f);setTimeout(function(){f('')},12000);
+  });
+}
+function botReset(){try{if(bot.id!==null)turnstile.reset(bot.id)}catch(e){}}
 function sendCode(v,btn){
   hold(btn,true,COPY.sending);
-  return A.sendCode(v).then(function(r){
+  return botToken().then(function(t){var r=A.sendCode(v,t);botReset();return r}).then(function(r){
     if(r.ok)return r;
     /* sign-in isn't open yet (or the code email can't go out): keep his place on the list instead */
     if(r.error==='closed'||r.error==='cant_send'){
@@ -3121,7 +3152,7 @@ function sendCode(v,btn){
     return r;
   }).then(function(r){hold(btn,false);return r});
 }
-function sayError(kind){say({bad_email:COPY.badEmail,bad_code:COPY.badCode,slow:COPY.slow,network:COPY.network}[kind]||COPY.other)}
+function sayError(kind){say({bad_email:COPY.badEmail,bad_code:COPY.badCode,slow:COPY.slow,network:COPY.network,bot:COPY.bot}[kind]||COPY.other)}
 
 $('#kEmailForm').addEventListener('submit',function(e){
   e.preventDefault();
