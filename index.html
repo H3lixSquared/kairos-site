@@ -21,6 +21,8 @@
    holds the lamp at its brightest or its dimmest. */
 /* a refresh starts at the top (the statue scene), not halfway down; links to a section (#cases) still jump there */
 try{if('scrollRestoration' in history)history.scrollRestoration='manual';if(!location.hash)window.scrollTo(0,0)}catch(e){}
+/* the loading screen holds scrolling until the statue is ready; a link to a section (#cases) skips it */
+document.documentElement.classList.add(location.hash?'knoload':'kloading');
 (function(){
   var d=document.documentElement,K='kairos.appearance',mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
   var q=/[?&]look=(light|dark)\b/.exec(location.search),lm=/[?&]lamp=(hi|lo)\b/.exec(location.search);
@@ -828,10 +830,28 @@ html.night .pk-hood{fill:rgba(0,0,0,.42)}
   html.night .days .scr .av::before{background:radial-gradient(circle at 50% 38%,#E9E9EC 0 8px,rgba(0,0,0,0) 8.6px),radial-gradient(ellipse 15px 12px at 50% 100%,#E9E9EC 0 98%,rgba(0,0,0,0) 100%),linear-gradient(#6C6E76,#494B51)}
   html.night #story .days .bt .notif{background:#2E2E30;box-shadow:0 0 0 .5px rgba(255,255,255,.2),0 18px 26px -14px rgba(0,0,0,.95)}
 }
+/* the loading screen: covers the page until the statue's pictures are in, so the first scroll is smooth (no skipped
+   frames). Same color as the statue's slab, so it fades straight into the stone. The mark and bar only fade in if
+   loading takes a moment: a fast or repeat visit just sees the stone appear. The script's "loading screen" part runs it. */
+#kload{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:#F6F6F8;transition:opacity .5s ease,visibility 0s .5s;touch-action:none}
+#kload.done{opacity:0;visibility:hidden}
+#kload .mark{width:56px;height:56px;opacity:0;animation:klIn .45s ease .3s forwards}
+#kload .mark::before{background-image:url(img/mark-l.webp)}
+#kload .kbar{width:136px;height:2px;background:rgba(24,30,38,.14);overflow:hidden;opacity:0;animation:klIn .45s ease .3s forwards}
+#kload .kbar i{display:block;width:100%;height:100%;background:var(--gold);transform:scaleX(0);transform-origin:left center;transition:transform .3s ease-out}
+@keyframes klIn{to{opacity:1}}
+html.kloading,html.kloading body{overflow:hidden}
+html.knoload #kload{display:none}
+html.night #kload{background:#3A3633}
+html.night #kload .mark::before{background-image:url(img/night-mark-l.webp)}
+html.night #kload .kbar{background:rgba(255,255,255,.16)}
 </style>
 <script>if(/(^|\.)textkairos\.com$/.test(location.hostname)){!function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures getActiveMatchingSurveys getSurveys onSessionId".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);posthog.init("phc_oUSHgiFA9wBfmMAW8VaNhEy2wrj4bm43UYheQ5kn8HZW",{api_host:"https://us.i.posthog.com",person_profiles:"identified_only",mask_all_text:false,mask_all_element_attributes:false,disable_session_recording:true})}</script>
 </head>
 <body>
+<!-- the loading screen (styles: #kload; script: "loading screen") -->
+<div id="kload" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><span class="mark"><svg><use href="#mark"/></svg></span><div class="kbar"><i id="kloadBar"></i></div></div>
+<noscript><style>#kload{display:none}html.kloading,html.kloading body{overflow:visible}</style></noscript>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <!-- the Kairos mark: one pen line. On the page it shows as the carved picture in img/mark-*.webp (no gold, only light and shadow) -->
@@ -1889,7 +1909,21 @@ if('IntersectionObserver' in window && !RM){
 }else{
   $$('.rv').forEach(function(el){el.classList.add('in')});
 }
-requestAnimationFrame(function(){requestAnimationFrame(function(){document.documentElement.classList.add('ready')})});
+/* ---------- loading screen: waits for the statue's pictures and the fonts, then fades into the stone ---------- */
+var KL={need:0,got:0,fonts:false,done:false,el:$('#kload'),bar:$('#kloadBar')};
+function klShow(){if(KL.done||!KL.el)return;var p=KL.need?KL.got/KL.need:0;if(!KL.fonts)p*=.95;KL.bar.style.transform='scaleX('+p.toFixed(3)+')';KL.el.setAttribute('aria-valuenow',String(Math.round(p*100)))}
+function klCheck(){klShow();if(KL.need&&KL.got>=KL.need&&KL.fonts)klDone()}
+function klTick(){KL.got++;klCheck()}
+function klDone(){
+  if(KL.done)return;KL.done=true;
+  var d=document.documentElement;
+  if(KL.el){KL.bar.style.transform='scaleX(1)';KL.el.classList.add('done');setTimeout(function(){if(KL.el.parentNode)KL.el.parentNode.removeChild(KL.el)},800)}
+  d.classList.remove('kloading');
+  requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.add('ready')})});
+}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){KL.fonts=true;klCheck()});else KL.fonts=true;
+setTimeout(klDone,8000); /* a slow connection: let him in anyway, the rest keeps loading */
+if(!KL.el||document.documentElement.classList.contains('knoload'))klDone();
 
 /* ---------- the sign-up sheet ---------- */
 var gate=$('#gate'), pending='';
@@ -2003,12 +2037,13 @@ function stageUpdate(){
 }
 function loadFrames(n,w,h){
   N=n;frames=new Array(n);if(w&&h){cv.width=w;cv.height=h}
+  KL.need=n;klShow();
   var next=0, live=0;
   (function pump(){
     while(live<4&&next<N){(function(i){
       var im=new Image();live++;
-      im.onload=function(){frames[i]=im;live--;if(i<3||Math.abs(i-cur)<2){lastDrawn=-1;drawStatue()}pump()};
-      im.onerror=function(){live--;pump()};
+      im.onload=function(){frames[i]=im;live--;if(i<3||Math.abs(i-cur)<2){lastDrawn=-1;drawStatue()}klTick();pump()};
+      im.onerror=function(){live--;klTick();pump()};
       im.src='img/statue/f_'+pad3(i)+'.webp';
     })(next++)}
   })();
@@ -2019,7 +2054,7 @@ function probeFrames(){ /* no frames.json readable (file opened from disk): coun
   (function one(i){
     var im=new Image();
     im.onload=function(){got.push(im);if(i<999)one(i+1)};
-    im.onerror=function(){if(got.length>1){N=got.length;frames=got;cv.width=got[0].naturalWidth;cv.height=got[0].naturalHeight;stageDirty=true;kick()}};
+    im.onerror=function(){if(got.length>1){N=got.length;frames=got;cv.width=got[0].naturalWidth;cv.height=got[0].naturalHeight;stageDirty=true;kick()}klDone()};
     im.src='img/statue/f_'+pad3(i)+'.webp';
   })(0);
 }
