@@ -171,11 +171,16 @@ h2,.big{font-size:clamp(27px,7.7vw,40px);text-wrap:balance}
 .tag{font-family:var(--caps);font-weight:600;font-size:13.5px;line-height:1;letter-spacing:.21em;margin-right:-.21em;text-transform:uppercase;color:var(--ink2);white-space:nowrap}
 .sub{font-size:16px;line-height:1.42;color:var(--ink2);margin:13px auto 0;max-width:21.5em}
 .sub b{font-weight:700;color:var(--ink)}
-.herotext .btn{margin-top:18px}
-.herotext>*{opacity:0;transform:translate3d(0,12px,0);transition:opacity .9s ease,transform 1s cubic-bezier(.16,.8,.2,1)}
-.ready .herotext>*{opacity:1;transform:none}
+.herocta .btn{margin-top:18px}
+.herotext>*,.herocta>*{opacity:0;transform:translate3d(0,12px,0);transition:opacity .9s ease,transform 1s cubic-bezier(.16,.8,.2,1)}
+.ready .herotext>*,.ready .herocta>*{opacity:1;transform:none}
+.herocta>*:nth-child(1){transition-delay:.26s}.herocta>*:nth-child(2){transition-delay:.32s}
 .herotext>*:nth-child(2){transition-delay:.1s}.herotext>*:nth-child(3){transition-delay:.18s}.herotext>*:nth-child(4){transition-delay:.26s}.herotext>*:nth-child(5){transition-delay:.32s}
-.cue{position:absolute;left:var(--pad);right:var(--pad);top:10px;opacity:0;pointer-events:none;will-change:opacity,transform}
+/* phones: the headlines that take over while you scroll sit in the same spot as the hero words (one grid cell), right
+   under the statue, and the Try button stays put under them, so the screen never goes empty below the words */
+.zstack{display:grid;align-items:center}
+.zstack>*{grid-area:1/1;min-width:0}
+.cue{position:relative;opacity:0;pointer-events:none;will-change:opacity,transform}
 .cue-h{font-family:var(--caps);font-weight:600;text-transform:uppercase;line-height:1.1;letter-spacing:.022em}
 .cue-h .ln{display:block;white-space:nowrap}
 .cue-h .ln+.ln{margin-top:.08em}
@@ -500,11 +505,11 @@ html.night footer .ask a{text-decoration-color:rgba(255,255,255,.36)}
 @media (min-width:900px){
   body{background-size:auto,1800px auto}
   .zone{padding-bottom:40px}
-  .herotext .btn{max-width:380px;margin-left:auto;margin-right:auto}
+  .herocta .btn{max-width:380px;margin-left:auto;margin-right:auto}
   .myth{width:340px}
   .box{max-width:560px}
   .fine{text-align:left;max-width:560px;padding-left:16px}
-  .herotext .fine{text-align:center;max-width:none;padding:0}
+  .herocta .fine{text-align:center;max-width:none;padding:0}
   .hand-art{height:330px}
   .hand-wrap{left:auto;right:-60px;width:480px;top:-20px}
 }
@@ -536,9 +541,10 @@ html.night footer .ask a{text-decoration-color:rgba(255,255,255,.36)}
   .tagrow{margin-top:26px;max-width:470px}
   .tag{font-size:15px}
   .sub{font-size:19px;margin:20px 0 0;max-width:22em}
-  .herotext .btn{max-width:360px;height:60px;margin:32px 0 0;font-size:14px}
-  .herotext .fine{max-width:360px;text-align:center;padding:0}
-  .cue{left:0;right:44px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center}
+  .herocta .btn{max-width:360px;height:60px;margin:32px 0 0;font-size:14px}
+  .herocta .fine{max-width:360px;text-align:center;padding:0}
+  .zstack{display:contents} /* laptop: the words sit beside the statue, and the headlines take the whole column */
+  .cue{position:absolute;left:0;right:44px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center}
   .cue-h.two{margin-top:16px}
   .cue-s{font-size:19px;margin:22px 0 0;max-width:24em}
   .cue .tagrow{margin-top:22px}
@@ -693,10 +699,10 @@ html.night footer .ask a{text-decoration-color:rgba(255,255,255,.36)}
   footer nav{grid-column:3;grid-row:1/3;margin-top:5px}
 }
 @media (max-height:620px){
-  .wordmark{font-size:50px}.tagrow{margin-top:12px}.sub{margin-top:8px}.herotext .btn{margin-top:12px;height:52px}
+  .wordmark{font-size:50px}.tagrow{margin-top:12px}.sub{margin-top:8px}.herocta .btn{margin-top:12px;height:52px}
 }
 @media (prefers-reduced-motion:reduce){
-  .rv,.herotext>*{opacity:1!important;transform:none!important;transition:none!important}
+  .rv,.herotext>*,.herocta>*{opacity:1!important;transform:none!important;transition:none!important}
   #bust{opacity:1;transition:none}
   .hand-in{opacity:1!important;transform:rotate(18deg)!important;transition:none!important}
   .hand-float,.caret,.smk img{animation:none}
@@ -833,7 +839,7 @@ html.night .pk-hood{fill:rgba(0,0,0,.42)}
 /* the loading screen: covers the page until the statue's pictures are in, so the first scroll is smooth (no skipped
    frames). Same color as the statue's slab, so it fades straight into the stone. The mark and bar only fade in if
    loading takes a moment: a fast or repeat visit just sees the stone appear. The script's "loading screen" part runs it. */
-#kload{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:#F6F6F8;transition:opacity .5s ease,visibility 0s .5s;touch-action:none}
+#kload{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:#F6F6F8;transition:opacity .4s ease,visibility 0s .4s;touch-action:none}
 #kload.done{opacity:0;visibility:hidden}
 #kload .mark{width:56px;height:56px;opacity:0;animation:klIn .45s ease .15s forwards}
 #kload .mark::before{background-image:url(img/mark-l.webp)}
@@ -864,7 +870,7 @@ function klLoop(){
   KL.shown+=(goal-KL.shown)*(KL.done?.3:.14);
   if(KL.done&&1-KL.shown<.004)KL.shown=1;
   klPaint(KL.shown);
-  if(KL.shown>=1){setTimeout(klReveal,120);return}
+  if(KL.shown>=1){setTimeout(klReveal,performance.now()-KL.t0<600?0:120);return}
   requestAnimationFrame(klLoop);
 }
 function klReveal(){
@@ -874,7 +880,7 @@ function klReveal(){
   requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.add('ready')})});
   if(KL.el){KL.el.classList.add('done');setTimeout(function(){if(KL.el.parentNode)KL.el.parentNode.removeChild(KL.el)},700)}
 }
-function klDone(){KL.done=true}
+function klDone(){if(!KL.done&&performance.now()-KL.t0<400)KL.shown=.999;KL.done=true} /* came in fast: no bar show */
 if(document.documentElement.classList.contains('knoload'))KL.revealNow=1;else requestAnimationFrame(klLoop);
 </script>
 <noscript><style>#kload{display:none}html.kloading,html.kloading body{overflow:visible}</style></noscript>
@@ -924,14 +930,11 @@ if(document.documentElement.classList.contains('knoload'))KL.revealNow=1;else re
         </div>
       </div>
       <div class="zone">
+        <div class="zstack">
         <div class="herotext" id="heroText">
           <h1 class="wordmark"><span class="cut w">Kairos</span></h1>
           <div class="tagrow"><i class="rule"></i><p class="tag">Private counsel for men.</p><i class="rule"></i></div>
           <p class="sub"><span id="heroLead">Tell it what's happening with her.</span> Get the real read, and <b>your next move.</b></p>
-          <button class="btn" data-gate>Try Kairos free
-            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 10h13M11 5l5 5-5 5"/></svg>
-          </button>
-          <small class="fine">Free. No card. Private.</small>
         </div>
         <div class="cue" data-a=".10" data-b=".33">
           <p class="cue-h" data-cut><span class="ln" data-fit data-max="40" data-maxw="62">The game changed.</span><span class="ln" data-fit data-max="40" data-maxw="62">The advice didn't.</span></p>
@@ -947,6 +950,13 @@ if(document.documentElement.classList.contains('knoload'))KL.revealNow=1;else re
         <div class="cue" data-a=".92" data-b="2">
           <p class="cue-h" data-cut><span class="ln" data-fit data-max="54" data-maxw="84">Know your</span><span class="ln lit" id="cueMoment" data-fit data-max="64" data-maxw="100">moment.</span></p>
           <div class="tagrow"><i class="rule"></i><p class="tag">In confidence.</p><i class="rule"></i></div>
+        </div>
+        </div>
+        <div class="herocta" id="heroCta">
+          <button class="btn" data-gate>Try Kairos free
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 10h13M11 5l5 5-5 5"/></svg>
+          </button>
+          <small class="fine">Free. No card. Private.</small>
         </div>
       </div>
     </div>
@@ -2007,7 +2017,7 @@ carUpdate();
 /* ---------- the statue: frames on a canvas, scrubbed by scroll ---------- */
 var lastSat=-1, lastFk=-1, floorEl=$('#floor');
 var cv=$('#cv'), ctx=cv.getContext('2d'), still=new Image(), frames=[], N=0, cur=0, tgt=0, prog=0, sRaf=0, lastDrawn=-1;
-var heroText=$('#heroText'), cues=$$('.cue').map(function(c){return {el:c,a:+c.dataset.a,b:+c.dataset.b,o:-1}}), cueWorks=$('#cueWorks'), litWorks=$('.lit',cueWorks), cueMoment=$('#cueMoment');
+var heroText=$('#heroText'), heroCta=$('#heroCta'), cues=$$('.cue').map(function(c){return {el:c,a:+c.dataset.a,b:+c.dataset.b,o:-1}}), cueWorks=$('#cueWorks'), litWorks=$('.lit',cueWorks), cueMoment=$('#cueMoment');
 function pad3(i){return ('00'+i).slice(-3)}
 function nearest(i){
   if(frames[i])return frames[i];
@@ -2042,6 +2052,8 @@ function stageUpdate(){
   var hf=clamp(1-prog/.075,0,1);
   heroText.style.opacity=hf.toFixed(3);heroText.style.transform='translate3d(0,'+(-(1-hf)*16).toFixed(1)+'px,0)';
   heroText.style.pointerEvents=hf>.6?'auto':'none';heroText.style.visibility=hf===0?'hidden':'visible';
+  if(mqWide.matches){heroCta.style.opacity=hf.toFixed(3);heroCta.style.transform=heroText.style.transform;heroCta.style.pointerEvents=heroText.style.pointerEvents;heroCta.style.visibility=heroText.style.visibility}
+  else if(heroCta.style.opacity){heroCta.style.opacity=heroCta.style.transform=heroCta.style.pointerEvents=heroCta.style.visibility=''}
   for(var i=0;i<cues.length;i++){
     var c=cues[i], o=Math.min(clamp((prog-c.a)/.03,0,1),clamp((c.b-prog)/.025,0,1));
     if(o!==c.o){c.o=o;c.el.style.opacity=o.toFixed(3);c.el.style.transform='translate3d(0,'+((1-o)*(prog<c.a+.05?14:-10)).toFixed(1)+'px,0)'}
@@ -2058,16 +2070,22 @@ function stageUpdate(){
 }
 function loadFrames(n,w,h){
   N=n;frames=new Array(n);if(w&&h){cv.width=w;cv.height=h}
-  KL.need=n;
+  /* coarse to fine: every 6th picture first (the whole animation, a little choppy), then every 3rd, then the rest.
+     The loading screen only waits for the first pass, so the page opens fast and a fast scroll still shows the
+     statue moving; the gaps fill in while he reads. */
+  var order=[], seen={}, add=function(i){if(i>=0&&i<n&&!seen[i]){seen[i]=1;order.push(i)}}, k, first;
+  for(k=0;k<n;k+=6)add(k);add(n-1);first=order.length;
+  for(k=3;k<n;k+=6)add(k);for(k=0;k<n;k++)add(k);
+  KL.need=first;
   var next=0, live=0;
   (function pump(){
-    while(live<4&&next<N){(function(i){
+    while(live<6&&next<N){(function(i,pass1){
       var im=new Image();live++;
-      /* unpack (decode) each picture now, while the loading screen is up, so a fast scroll never waits on it */
-      im.onload=function(){var ok=function(){frames[i]=im;live--;if(i<3||Math.abs(i-cur)<2){lastDrawn=-1;drawStatue()}klTick();pump()};if(im.decode)im.decode().then(ok,ok);else ok()};
-      im.onerror=function(){live--;klTick();pump()};
+      /* unpack (decode) each picture now, so a scroll never waits on it */
+      im.onload=function(){var ok=function(){frames[i]=im;live--;if(i<3||Math.abs(i-cur)<4){lastDrawn=-1;drawStatue()}if(pass1)klTick();pump()};if(im.decode)im.decode().then(ok,ok);else ok()};
+      im.onerror=function(){live--;if(pass1)klTick();pump()};
       im.src='img/statue/f_'+pad3(i)+'.webp';
-    })(next++)}
+    })(order[next],next<first);next++}
   })();
   stageDirty=true;kick();
 }
@@ -3157,7 +3175,7 @@ try{
 function boxPage(f){return f.getAttribute('data-page')||(f.id==='finalBox'?'final':'box')}
 document.addEventListener('click',function(e){
   var t=e.target.closest&&e.target.closest('[data-gate]');
-  if(t)page=t.getAttribute('data-page')||(t.closest('#viewer')?'case':t.closest('#heroText')?'hero':'button');
+  if(t)page=t.getAttribute('data-page')||(t.closest('#viewer')?'case':t.closest('#heroText,#heroCta')?'hero':'button');
 },true);
 document.addEventListener('submit',function(e){if(e.target.matches&&e.target.matches('[data-box]'))page=boxPage(e.target)},true);
 document.addEventListener('keydown',function(e){
