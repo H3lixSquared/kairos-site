@@ -3247,6 +3247,44 @@ back.then(function(r){
 });
 window.addEventListener('kairos-auth',show);
 back.then(function(){return A.refresh()}).then(show);
+
+/* Swipe the sheet down to close it (phones only; on wider screens it's a centered box).
+   The sheet follows the finger; let go past ~90px (or a quick flick) and it closes, else it springs back.
+   Closing = the same as tapping the dim area above it. */
+(function(){
+  var sheet=gate.querySelector('.gsheet'), scrim=document.getElementById('gscrim');
+  if(!sheet||!scrim)return;
+  var wide=window.matchMedia('(min-width:520px)'), y0=0, x0=0, t0=0, dy=0, on=false, drag=false;
+  function reset(){sheet.style.transition='';sheet.style.transform='';scrim.style.transition='';scrim.style.opacity=''}
+  sheet.addEventListener('touchstart',function(e){
+    if(wide.matches||e.touches.length!==1||!gate.classList.contains('open'))return;
+    on=true;drag=false;dy=0;y0=e.touches[0].clientY;x0=e.touches[0].clientX;t0=Date.now();
+  },{passive:true});
+  sheet.addEventListener('touchmove',function(e){
+    if(!on)return;
+    var d=e.touches[0].clientY-y0, dx=e.touches[0].clientX-x0;
+    if(!drag){
+      if(Math.abs(d)<8&&Math.abs(dx)<8)return;
+      if(d<=0||Math.abs(dx)>Math.abs(d)){on=false;return} /* up or sideways: not a close */
+      drag=true;sheet.style.transition='none';scrim.style.transition='none';
+    }
+    e.preventDefault(); /* keep the page behind from scrolling */
+    dy=Math.max(0,d);
+    sheet.style.transform='translate3d(0,'+dy+'px,0)';
+    scrim.style.opacity=String(Math.max(0,1-dy/(sheet.offsetHeight||400)));
+  },{passive:false});
+  function end(){
+    if(!on)return;on=false;
+    if(!drag)return;drag=false;
+    var fast=dy>40&&dy/Math.max(1,Date.now()-t0)>0.5;
+    if(dy>90||fast){
+      if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+      reset();scrim.click();
+    }else reset();
+  }
+  sheet.addEventListener('touchend',end);
+  sheet.addEventListener('touchcancel',end);
+})();
 })();
 </script>
 <!-- kairos-signin:end -->
