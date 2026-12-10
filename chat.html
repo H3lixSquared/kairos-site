@@ -627,6 +627,83 @@ html.night .ma .off input{border-bottom-color:rgba(255,255,255,.45)}
   html.night .drawer::before{display:none}
 }
 </style>
+<!-- kairos-live:start -->
+<script>
+/* Kairos's real coach on textkairos.com (apply-signin.py puts this in the <head> of chat.html and your-file.html).
+   When he is signed in and the coach is open for him (the "coach" edge function says so: KAIROS_COACH_OPEN, or his
+   email on the tester list), the page's own live mode runs against that function instead of the coach on Bryce's
+   Mac: the page's /api/... calls go to the function, with his sign-in. Everyone else keeps the samples and the
+   "Kairos opens soon" note. On Bryce's Mac (127.0.0.1:8951 or 8952) this does nothing: the Mac coach answers there.
+   Other scripts can read window.KairosLive.on (true once the real coach is on) and .me (the last /api/me answer),
+   and listen for the "kairos-live" and "kairos-live-me" events. The key below is the PUBLIC key. */
+(function(){
+'use strict';
+var FN='https://fisqzqcfodppnxtazbhl.supabase.co/functions/v1/coach', KEY='sb_publishable_QdhPZdxCbG2j-2EMz-boHQ_r3M9lCyv';
+var L={on:false,me:null}, installed=false, checking=null, ME='/api/'+'me';
+var mac=/^127\.0\.0\.1:(8951|8952)$/.test(location.host);
+var realFetch=window.fetch.bind(window);
+function fire(name,detail){try{window.dispatchEvent(new CustomEvent(name,{detail:detail}))}catch(e){}}
+function ready(){return new Promise(function(r){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){r()});else r()})}
+/* his sign-in, renewed first if it is about to run out */
+function token(){
+  var A=window.KairosAuth;if(!A)return Promise.resolve(null);
+  return A.refresh().then(function(m){return m?A.token():null},function(){return A.token()});
+}
+function answer(status,body){return new Response(JSON.stringify(body),{status:status,headers:{'Content-Type':'application/json'}})}
+function routed(path,init){
+  return token().then(function(t){
+    if(!t)return answer(401,{error:'Sign in again to keep going.'});
+    var o={},k;init=init||{};for(k in init)o[k]=init[k];
+    var h=new Headers(init.headers||{});h.set('apikey',KEY);h.set('Authorization','Bearer '+t);
+    o.headers=h;o.mode='cors';o.credentials='omit';
+    return realFetch(FN+path,o).then(function(r){
+      if(r.ok&&/^\/api\/me\b/.test(path))r.clone().json().then(function(j){L.me=j;fire('kairos-live-me',j)},function(){});
+      return r;
+    },function(){return answer(503,{error:"Kairos isn't answering. Check your connection and try again."})});
+  });
+}
+function install(){
+  if(installed)return;installed=true;
+  window.fetch=function(input,init){
+    if(L.on&&typeof input==='string'&&input.indexOf('/api/')===0)return routed(input,init);
+    return realFetch(input,init);
+  };
+}
+/* the page's liveHealth() asks this when it isn't on Bryce's Mac: true turns the page's live mode on */
+L.health=function(){
+  if(mac)return Promise.resolve(false);
+  if(checking)return checking;
+  checking=ready().then(function(){
+    var A=window.KairosAuth;
+    if(!A||!A.me())return false;
+    return token().then(function(t){
+      if(!t)return false;
+      var ac=('AbortController' in window)?new AbortController():null, timer=setTimeout(function(){if(ac)ac.abort()},9000);
+      return realFetch(FN+'/api/health',{headers:{apikey:KEY,Authorization:'Bearer '+t},cache:'no-store',signal:ac?ac.signal:undefined})
+        .then(function(r){return r.ok?r.json():null})
+        .then(function(j){
+          clearTimeout(timer);
+          if(!(j&&j.ok&&j.app==='kairos'))return false;
+          L.on=true;install();document.documentElement.classList.add('kweb');fire('kairos-live',true);
+          return true;
+        },function(){clearTimeout(timer);return false});
+    });
+  });
+  return checking;
+};
+/* your-file.html: his real file when the coach is open for him, the sample otherwise */
+L.file=function(start,sample){
+  L.health().then(function(ok){
+    if(!ok){start(sample,false);return}
+    window.fetch(ME,{headers:{'Accept':'application/json'}}).then(function(r){if(!r.ok)throw 0;return r.json()})
+      .then(function(j){if(!j||typeof j!=='object'||!j.statue)throw 0;start(j,true)})
+      .catch(function(){start(sample,false)});
+  });
+};
+window.KairosLive=L;
+})();
+</script>
+<!-- kairos-live:end -->
 <script>if(/(^|\.)textkairos\.com$/.test(location.hostname)){!function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures getActiveMatchingSurveys getSurveys onSessionId".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);posthog.init("phc_oUSHgiFA9wBfmMAW8VaNhEy2wrj4bm43UYheQ5kn8HZW",{api_host:"https://us.i.posthog.com",person_profiles:"identified_only",mask_all_text:false,mask_all_element_attributes:false,disable_session_recording:true})}</script>
 </head>
 <body>
@@ -1519,7 +1596,7 @@ var CAN_LIVE=location.protocol==='http:'&&/^127\.0\.0\.1:(8951|8952)$/.test(loca
 var PEN='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.200 2.600a1.400 1.400 0 0 1 2 2L5.600 12.200l-2.700.700.700-2.700z"/></svg>';
 function num(n){return Number(n||0).toLocaleString('en-US')}
 function liveHealth(){
-  if(!CAN_LIVE)return Promise.resolve(false);
+  if(!CAN_LIVE)return window.KairosLive?window.KairosLive.health():Promise.resolve(false);
   return new Promise(function(done){
     var t=setTimeout(function(){done(false)},2500);
     fetch('/api/health',{cache:'no-store'}).then(function(r){return r.ok?r.json():null})
@@ -1662,7 +1739,7 @@ function stream(body,qu){
       return pump();
     })}
     return pump();
-  }).catch(function(){qu.push({phase:'error',message:"Kairos isn't answering. Is the Kairos window still open?"});qu.push({phase:'end'})});
+  }).catch(function(){qu.push({phase:'error',message:(window.KairosLive&&window.KairosLive.on?"Kairos isn't answering. Check your connection and try again.":"Kairos isn't answering. Is the Kairos window still open?")});qu.push({phase:'end'})});
 }
 function plainLabel(t){return '<span class="in"><span class="sk cut s">'+esc(t)+'</span></span>'}
 function liveSendFromInput(){
@@ -1755,7 +1832,7 @@ function liveStart(){
   app.addEventListener('dragover',function(e){e.preventDefault()});
   app.addEventListener('drop',function(e){e.preventDefault();addFiles(e.dataTransfer&&e.dataTransfer.files)});
   input.placeholder=PH;
-  $('#helpPrivate').textContent='Only you see your file and your chats. They stay on this Mac.';
+  $('#helpPrivate').textContent=window.KairosLive&&window.KairosLive.on?'Only you see your file and your chats.':'Only you see your file and your chats. They stay on this Mac.';
   setMe(null);CH.list=[];renderChats();
   liveMe(200).then(function(d){
     if(!d){empty();toast("Couldn't load your chat");return}
@@ -1778,6 +1855,9 @@ liveHealth().then(function(ok){if(ok)liveStart();else demoStart()});
 .khold button svg{width:14px;height:14px}
 html.night .khold{background:var(--chip);box-shadow:inset 0 0 0 1px var(--chipline)}
 @media (min-width:1024px){.khold{width:calc(100% - 56px);max-width:704px;margin:4px auto 8px}}
+/* the real coach on the site (coach.js adds html.kweb): credits are real here, and he needs Sign out in his menu */
+html.kweb .app.live .opt em{display:flex}
+html.kweb .app.live .memenu .demo{display:flex}
 </style>
 <script>
 /* Kairos sign-in: Apple, Google, or a 6-digit email code. No passwords. Shared by index.html and chat.html.
@@ -1936,14 +2016,17 @@ window.addEventListener('storage',function(e){if(e.key===SK)fire()});
 </script>
 <script>
 /* Kairos sign-in on the chat page (apply-signin.py).
-   Signed in: his initial and name in the bottom-left row, plan "Early access", a short note that the real
-   coach opens soon (the chats stay as samples), and Sign out in his menu.
+   Signed in, coach not open for him yet: his initial and name in the bottom-left row, plan "Early access", a short
+   note that the real coach opens soon (the chats stay as samples), and Sign out in his menu.
+   Signed in, coach open for him (coach.js turned the page's live mode on): his real chats, no note, his real plan,
+   his credits on the usage panel, and Sign out in his menu.
    Signed out: the sample man stays, and the menu offers Sign in (it opens the sign-in sheet on the home page).
    Skipped on Bryce's Mac when the real coach serves this page (127.0.0.1:8951 or 8952): that has its own "me". */
 (function(){
 'use strict';
 var A=window.KairosAuth;
 if(!A||/^127\.0\.0\.1:(8951|8952)$/.test(location.host))return;
+var L=window.KairosLive||{on:false};
 var COPY={
   plan:'Early access',
   holdHead:"You're in.",
@@ -1952,7 +2035,7 @@ var COPY={
   signIn:'Sign in'
 };
 function $(s){return document.querySelector(s)}
-var nm=$('#meName'), ini=$('#meInit'), pl=$('#mePlan'), item=$('#meMenu a.demo'), scroll=$('#scroll');
+var nm=$('#meName'), ini=$('#meInit'), pl=$('#mePlan'), item=$('#meMenu a.demo'), scroll=$('#scroll'), usage=$('#usageBody');
 if(!nm||!ini||!pl)return;
 var sample={name:nm.textContent,init:ini.textContent,plan:pl.textContent};
 var holdEl=document.createElement('div');
@@ -1968,6 +2051,12 @@ function label(t){
 }
 function show(){
   var m=A.me();
+  if(L.on){
+    /* the real coach is on: the page fills in his name and plan from his file */
+    if(!m){location.reload();return} /* signed out in another tab: back to the samples */
+    holdEl.hidden=true;label(COPY.signOut);if(item)item.setAttribute('href','index.html');
+    return;
+  }
   if(m){
     nm.textContent=m.name;ini.textContent=m.initial;pl.textContent=COPY.plan;
     label(COPY.signOut);if(item)item.setAttribute('href','index.html');
@@ -1984,6 +2073,34 @@ if(item)item.addEventListener('click',function(e){
   e.preventDefault();
   A.signOut().then(function(){location.href='index.html'});
 });
+
+/* the usage panel with the real coach: his credits and this week's use, every number from the server */
+function fmt(n){return Number(n||0).toLocaleString('en-US')}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function usageHtml(d){
+  var c=d.credits||{}, total=Number((c.balance||{}).total||0), plan=c.plan||null, u=d.usage||{}, cost=c.costs||{normal:1,deep:10};
+  var cap=plan&&plan.credits_a_month?Number(plan.credits_a_month):0;
+  var when=plan&&plan.renews_at?new Date(plan.renews_at).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'';
+  return '<p class="sub">Your credits</p><div class="big"><svg class="cico" viewBox="0 0 24 24" aria-hidden="true"><use href="#coinS"/></svg><b class="crn">'+fmt(total)+'</b><small>'+
+      (cap?'of '+fmt(cap)+' this month':'credits left')+'</small></div>'+
+    (cap?'<div class="bar" aria-hidden="true"><i style="width:'+Math.max(0,Math.min(100,Math.round(total/cap*100)))+'%"></i></div>':'')+
+    '<dl><div><dt>Normal reply</dt><dd>'+fmt(cost.normal)+' credit'+(Number(cost.normal)===1?'':'s')+'</dd></div><div><dt>Deep reasoning</dt><dd>'+fmt(cost.deep)+' credits</dd></div></dl>'+
+    '<p class="sub">This week</p><dl><div><dt>Messages</dt><dd>'+fmt(u.messages)+'</dd></div><div><dt>Deep reasoning replies</dt><dd>'+fmt(u.deep)+'</dd></div>'+
+    '<div><dt>Screenshot reads</dt><dd>'+fmt(u.screenshots)+'</dd></div></dl>'+
+    (when?'<p class="fine">Your plan refills on '+esc(when)+'.</p>':'')+
+    (c.deep_locked?'<p class="fine">Deep reasoning comes with a plan or a credit pack.</p>':'');
+}
+function fixUsage(){
+  if(!L.on||!usage||!L.me||!L.me.credits)return;
+  if(usage.getAttribute('data-k')==='1'&&!/test account|reopen Kairos/.test(usage.textContent))return;
+  usage.setAttribute('data-k','1');usage.innerHTML=usageHtml(L.me);
+}
+if(usage&&'MutationObserver' in window)new MutationObserver(function(){
+  /* the page draws its Mac-only words ("No limit on your test account"); swap in his real credits */
+  if(L.on&&/test account|reopen Kairos/.test(usage.textContent)){usage.removeAttribute('data-k');fixUsage()}
+}).observe(usage,{childList:true});
+window.addEventListener('kairos-live-me',function(){if(usage&&usage.getAttribute('data-k')==='1'){usage.removeAttribute('data-k');fixUsage()}});
+window.addEventListener('kairos-live',show);
 window.addEventListener('kairos-auth',show);
 show();A.refresh().then(show);
 })();

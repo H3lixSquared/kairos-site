@@ -19,6 +19,8 @@
    Auto (the default) follows the phone or Mac setting. The whole dark look hangs off one class on <html>: "night".
    For stills only (never saved): ?look=dark or ?look=light in the address picks the look, and ?lamp=hi or ?lamp=lo
    holds the lamp at its brightest or its dimmest. */
+/* a refresh starts at the top (the statue scene), not halfway down; links to a section (#cases) still jump there */
+try{if('scrollRestoration' in history)history.scrollRestoration='manual';if(!location.hash)window.scrollTo(0,0)}catch(e){}
 (function(){
   var d=document.documentElement,K='kairos.appearance',mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
   var q=/[?&]look=(light|dark)\b/.exec(location.search),lm=/[?&]lamp=(hi|lo)\b/.exec(location.search);
@@ -57,7 +59,9 @@
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{margin:0;background-color:#CCD1D7;background-image:url(img/marble2.jpg);background-blend-mode:multiply;background-size:1000px auto;background-position:-300px -500px;color:var(--ink);
+/* The grey tint is a color layer over the marble (not the background color), so the background color can match the
+   statue's slab: iPhone Safari paints the strip behind its status bar with the background color. */
+body{margin:0;background-color:#F6F6F8;background-image:linear-gradient(#CCD1D7,#CCD1D7),url(img/marble2.jpg);background-blend-mode:multiply,normal;background-size:auto,1000px auto;background-position:0 0,-300px -500px;color:var(--ink);
   font-family:var(--sans);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 a{color:inherit}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -143,7 +147,8 @@ h2,.big{font-size:clamp(27px,7.7vw,40px);text-wrap:balance}
 .who .mark::before{background-image:url(img/mark-s.webp)}
 
 /* ---------- first screen + the statue (pinned while it plays) ---------- */
-#top{height:420svh}
+/* solid behind the pinned statue: on iPhones it shows under the top bar while you scroll, so no marble slides there */
+#top{height:420svh;background-color:#FFF}
 .stage{position:sticky;top:0;height:100svh;height:100lvh;padding-bottom:calc(100lvh - 100svh);display:flex;flex-direction:column;overflow:hidden;z-index:2}
 .nav{position:absolute;left:0;right:0;top:0;z-index:6;height:58px}
 .nav .col{height:100%;display:flex;align-items:center;justify-content:space-between}
@@ -491,7 +496,7 @@ html.night footer .ask a{text-decoration-color:rgba(255,255,255,.36)}
 
 /* ---------- wider screens ---------- */
 @media (min-width:900px){
-  body{background-size:1800px auto}
+  body{background-size:auto,1800px auto}
   .zone{padding-bottom:40px}
   .herotext .btn{max-width:380px;margin-left:auto;margin-right:auto}
   .myth{width:340px}
@@ -715,7 +720,8 @@ html.night{color-scheme:dark;
   --chip:rgba(255,255,255,.075); --chipline:rgba(255,255,255,.2); --side:rgba(0,0,0,.7);
   --field:#2E2D2C; --fieldline:rgba(255,255,255,.19); --cta:#ECEBE8; --ctaink:#1A1918;
 }
-html.night body{background-color:#5A5856;background-image:url(img/night-full.webp)}
+html.night body{background-color:#3A3633;background-image:linear-gradient(#5A5856,#5A5856),url(img/night-full.webp)}
+html.night #top{background-color:#3A3633}
 
 /* THE LAMP. One warm glow from the upper left, like a flame in a still room. It is one soft radial gradient on its own
    layer, and only its transform and its opacity ever change, in two slow loops of different lengths (37 s and 23 s), so

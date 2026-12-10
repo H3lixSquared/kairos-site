@@ -360,6 +360,83 @@ html.night .btn,html.night .toast{background:var(--cta);color:var(--ctaink)}
 html.night .btn{box-shadow:0 6px 12px -8px rgba(0,0,0,.8)}
 @media (min-width:1024px){html.night .bg::after{display:none}}
 </style>
+<!-- kairos-live:start -->
+<script>
+/* Kairos's real coach on textkairos.com (apply-signin.py puts this in the <head> of chat.html and your-file.html).
+   When he is signed in and the coach is open for him (the "coach" edge function says so: KAIROS_COACH_OPEN, or his
+   email on the tester list), the page's own live mode runs against that function instead of the coach on Bryce's
+   Mac: the page's /api/... calls go to the function, with his sign-in. Everyone else keeps the samples and the
+   "Kairos opens soon" note. On Bryce's Mac (127.0.0.1:8951 or 8952) this does nothing: the Mac coach answers there.
+   Other scripts can read window.KairosLive.on (true once the real coach is on) and .me (the last /api/me answer),
+   and listen for the "kairos-live" and "kairos-live-me" events. The key below is the PUBLIC key. */
+(function(){
+'use strict';
+var FN='https://fisqzqcfodppnxtazbhl.supabase.co/functions/v1/coach', KEY='sb_publishable_QdhPZdxCbG2j-2EMz-boHQ_r3M9lCyv';
+var L={on:false,me:null}, installed=false, checking=null, ME='/api/'+'me';
+var mac=/^127\.0\.0\.1:(8951|8952)$/.test(location.host);
+var realFetch=window.fetch.bind(window);
+function fire(name,detail){try{window.dispatchEvent(new CustomEvent(name,{detail:detail}))}catch(e){}}
+function ready(){return new Promise(function(r){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){r()});else r()})}
+/* his sign-in, renewed first if it is about to run out */
+function token(){
+  var A=window.KairosAuth;if(!A)return Promise.resolve(null);
+  return A.refresh().then(function(m){return m?A.token():null},function(){return A.token()});
+}
+function answer(status,body){return new Response(JSON.stringify(body),{status:status,headers:{'Content-Type':'application/json'}})}
+function routed(path,init){
+  return token().then(function(t){
+    if(!t)return answer(401,{error:'Sign in again to keep going.'});
+    var o={},k;init=init||{};for(k in init)o[k]=init[k];
+    var h=new Headers(init.headers||{});h.set('apikey',KEY);h.set('Authorization','Bearer '+t);
+    o.headers=h;o.mode='cors';o.credentials='omit';
+    return realFetch(FN+path,o).then(function(r){
+      if(r.ok&&/^\/api\/me\b/.test(path))r.clone().json().then(function(j){L.me=j;fire('kairos-live-me',j)},function(){});
+      return r;
+    },function(){return answer(503,{error:"Kairos isn't answering. Check your connection and try again."})});
+  });
+}
+function install(){
+  if(installed)return;installed=true;
+  window.fetch=function(input,init){
+    if(L.on&&typeof input==='string'&&input.indexOf('/api/')===0)return routed(input,init);
+    return realFetch(input,init);
+  };
+}
+/* the page's liveHealth() asks this when it isn't on Bryce's Mac: true turns the page's live mode on */
+L.health=function(){
+  if(mac)return Promise.resolve(false);
+  if(checking)return checking;
+  checking=ready().then(function(){
+    var A=window.KairosAuth;
+    if(!A||!A.me())return false;
+    return token().then(function(t){
+      if(!t)return false;
+      var ac=('AbortController' in window)?new AbortController():null, timer=setTimeout(function(){if(ac)ac.abort()},9000);
+      return realFetch(FN+'/api/health',{headers:{apikey:KEY,Authorization:'Bearer '+t},cache:'no-store',signal:ac?ac.signal:undefined})
+        .then(function(r){return r.ok?r.json():null})
+        .then(function(j){
+          clearTimeout(timer);
+          if(!(j&&j.ok&&j.app==='kairos'))return false;
+          L.on=true;install();document.documentElement.classList.add('kweb');fire('kairos-live',true);
+          return true;
+        },function(){clearTimeout(timer);return false});
+    });
+  });
+  return checking;
+};
+/* your-file.html: his real file when the coach is open for him, the sample otherwise */
+L.file=function(start,sample){
+  L.health().then(function(ok){
+    if(!ok){start(sample,false);return}
+    window.fetch(ME,{headers:{'Accept':'application/json'}}).then(function(r){if(!r.ok)throw 0;return r.json()})
+      .then(function(j){if(!j||typeof j!=='object'||!j.statue)throw 0;start(j,true)})
+      .catch(function(){start(sample,false)});
+  });
+};
+window.KairosLive=L;
+})();
+</script>
+<!-- kairos-live:end -->
 <script>if(/(^|\.)textkairos\.com$/.test(location.hostname)){!function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures getActiveMatchingSurveys getSurveys onSessionId".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);posthog.init("phc_oUSHgiFA9wBfmMAW8VaNhEy2wrj4bm43UYheQ5kn8HZW",{api_host:"https://us.i.posthog.com",person_profiles:"identified_only",mask_all_text:false,mask_all_element_attributes:false,disable_session_recording:true})}</script>
 </head>
 <body>
@@ -827,12 +904,169 @@ if(local){
   fetch('/api/me',{signal:ac?ac.signal:undefined,headers:{'Accept':'application/json'}}).then(function(r){if(!r.ok)throw 0;return r.json()})
     .then(function(j){clearTimeout(to);if(!j||typeof j!=='object'||!j.statue)throw 0;start(j,true)})
     .catch(function(){clearTimeout(to);start(SAMPLE,false)});
-}else start(SAMPLE,false);
+}else if(window.KairosLive)window.KairosLive.file(start,SAMPLE);else start(SAMPLE,false);
 
 addEventListener('kairos-look',function(){if(DATA)drawStatue()}); /* light to dark or back: the same stone, drawn again */
 var rz=0,lastW=innerWidth;
 addEventListener('resize',function(){if(innerWidth===lastW)return;lastW=innerWidth;clearTimeout(rz);rz=setTimeout(function(){if(DATA){root.classList.add('now');buildCrack();if(veinAmt>0)drawVeins(veinAmt,bestFrame(Math.round(cur)));requestAnimationFrame(function(){requestAnimationFrame(function(){root.classList.remove('now')})})}},150)});
 })();
 </script>
+<!-- kairos-signin:start -->
+<script>
+/* Kairos sign-in: Apple, Google, or a 6-digit email code. No passwords. Shared by index.html and chat.html.
+   Plain fetch to Supabase Auth, no library. The key below is the PUBLIC key (made to sit in web pages):
+   on its own it can only call join_waitlist and ask for a sign-in code.
+   His session is kept in this browser (localStorage "kairos.session") and refreshed before it runs out.
+   Apple and Google use PKCE: a one-time secret made here (localStorage "kairos.pkce") that never leaves this
+   browser, so the code Supabase sends back in the link is useless to anyone else. Needs https (crypto.subtle),
+   so the buttons stay hidden on plain http.
+   Pages listen for the "kairos-auth" event to redraw when he signs in or out (in any tab). */
+(function(){
+'use strict';
+var API='https://fisqzqcfodppnxtazbhl.supabase.co', KEY='sb_publishable_QdhPZdxCbG2j-2EMz-boHQ_r3M9lCyv', SK='kairos.session', PK='kairos.pkce';
+
+function headers(token){var h={'Content-Type':'application/json',apikey:KEY};if(token)h.Authorization='Bearer '+token;return h}
+function post(path,body,token){
+  return fetch(API+path,{method:'POST',headers:headers(token),body:JSON.stringify(body||{})}).then(function(r){
+    return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}return {status:r.status,ok:r.ok,json:j}});
+  },function(){return {status:0,ok:false,json:null}});
+}
+function load(){
+  try{var s=JSON.parse(localStorage.getItem(SK)||'null');return s&&s.access_token&&s.refresh_token&&s.user&&s.user.email?s:null}catch(e){return null}
+}
+function b64url(bytes){
+  var s='';for(var i=0;i<bytes.length;i++)s+=String.fromCharCode(bytes[i]);
+  return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function fire(){try{window.dispatchEvent(new CustomEvent('kairos-auth',{detail:me()}))}catch(e){}}
+function save(s){try{if(s)localStorage.setItem(SK,JSON.stringify(s));else localStorage.removeItem(SK)}catch(e){}fire()}
+function fromAuth(j){
+  if(!j||!j.access_token||!j.refresh_token||!j.user)return null;
+  var meta=j.user.user_metadata||{}, prov=(j.user.app_metadata||{}).provider||'email';
+  var name=String(meta.name||meta.full_name||'').trim();
+  /* Apple and Google hand over his full name: Kairos calls him by the first word */
+  if(prov!=='email')name=(name.split(/\s+/)[0]||'').slice(0,24);
+  return {access_token:j.access_token,refresh_token:j.refresh_token,
+    expires_at:j.expires_at||Math.floor(Date.now()/1000)+(j.expires_in||3600),
+    user:{id:j.user.id,email:j.user.email,name:name}};
+}
+/* until he tells Kairos his name: the first word of his email ("mike.smith@..." is Mike).
+   Apple's hidden-email address is random letters, so that one gets no name. */
+function nameFrom(email){
+  if(/@privaterelay\.appleid\.com$/i.test(String(email||'')))return 'You';
+  var local=String(email||'').split('@')[0].split('+')[0], w=(local.match(/[A-Za-z]{2,}/)||[''])[0];
+  return w?w.charAt(0).toUpperCase()+w.slice(1,16).toLowerCase():'You';
+}
+function me(){
+  var s=load();if(!s)return null;
+  var n=s.user.name||nameFrom(s.user.email);
+  return {id:s.user.id,email:s.user.email,name:n,initial:n.charAt(0).toUpperCase()};
+}
+/* what went wrong, in a few plain kinds the pages turn into words */
+function kind(r){
+  var j=r.json||{}, c=String(j.error_code||j.code||''), m=String(j.msg||j.message||j.error_description||'').toLowerCase();
+  if(!r.status)return 'network';
+  if(c==='signup_disabled'||c==='otp_disabled'||/signups? not allowed/.test(m))return 'closed';
+  if(/captcha/.test(m)||/captcha/.test(c))return 'bot'; /* the bot check token was missing, used or refused */
+  if(/email rate limit exceeded/.test(m))return 'cant_send'; /* the hourly cap for all sign-in emails */
+  if(r.status===429||/rate_limit/.test(c)||/rate limit|security purposes|request this after/.test(m))return 'slow';
+  if(c==='otp_expired'||r.status===403)return 'bad_code';
+  if(c==='email_address_invalid'||c==='validation_failed'||/invalid.*email|email.*invalid/.test(m))return 'bad_email';
+  if(r.status>=500||/sending|smtp|not authorized/.test(m))return 'cant_send';
+  return 'other';
+}
+
+var A={
+  me:me,
+  token:function(){var s=load();return s?s.access_token:null},
+  /* step 1: email him a code. A new email gets an account (once public sign-ups are on).
+     bot = the one-time Cloudflare bot check token (Supabase refuses the code email without it when the check is on) */
+  sendCode:function(email,bot){
+    var body={email:email,create_user:true};if(bot)body.gotrue_meta_security={captcha_token:bot};
+    return post('/auth/v1/otp',body).then(function(r){return r.ok?{ok:true}:{ok:false,error:kind(r)}});
+  },
+  /* step 2: trade the code for a session */
+  verify:function(email,code){
+    return post('/auth/v1/verify',{type:'email',email:email,token:code}).then(function(r){
+      var s=r.ok&&fromAuth(r.json);if(s){save(s);return {ok:true}}
+      return {ok:false,error:r.ok?'other':kind(r)};
+    });
+  },
+  /* keeps where he came from and which button; same answer if he is already on the list */
+  joinList:function(email,source,page){
+    return post('/rest/v1/rpc/join_waitlist',{email:email,source:source||null,page:page||null},A.token())
+      .then(function(r){return r.json||{ok:false,error:'other'}});
+  },
+  /* Apple and Google need https (and a browser that can make the one-time secret) */
+  canOAuth:function(){
+    return !!(window.isSecureContext&&window.crypto&&crypto.subtle&&crypto.getRandomValues&&window.TextEncoder);
+  },
+  /* which of Apple and Google are switched on in Supabase right now, e.g. ['google'] (none on any error) */
+  providers:function(){
+    return fetch(API+'/auth/v1/settings',{headers:{apikey:KEY}}).then(function(r){return r.ok?r.json():null}).then(function(j){
+      var e=(j&&j.external)||{};return ['apple','google'].filter(function(p){return e[p]===true});
+    },function(){return []});
+  },
+  /* off to Apple or Google. back = the page Supabase sends him to afterwards (must be on the allowed list). */
+  oauth:function(provider,back){
+    if(!A.canOAuth()||!/^(apple|google)$/.test(provider))return Promise.resolve({ok:false,error:'other'});
+    var raw=new Uint8Array(32);crypto.getRandomValues(raw);
+    var v=b64url(raw);
+    return crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)).then(function(h){
+      try{localStorage.setItem(PK,JSON.stringify({v:v,p:provider,t:Date.now()}))}catch(e){return {ok:false,error:'other'}}
+      location.assign(API+'/auth/v1/authorize?provider='+provider+'&redirect_to='+encodeURIComponent(back)+
+        '&code_challenge='+b64url(new Uint8Array(h))+'&code_challenge_method=s256');
+      return {ok:true};
+    },function(){return {ok:false,error:'other'}});
+  },
+  /* back from Apple or Google: trade the code in the link (plus the one-time secret) for a session.
+     null = this page load isn't a return from Apple or Google. Cleans the link either way. */
+  finishOAuth:function(){
+    var q,h;try{q=new URLSearchParams(location.search);h=new URLSearchParams((location.hash||'').replace(/^#/,''))}catch(e){return Promise.resolve(null)}
+    var st=null;try{st=JSON.parse(localStorage.getItem(PK)||'null')}catch(e){}
+    var code=q.get('code'), err=q.get('error')||h.get('error')||q.get('error_code')||h.get('error_code');
+    if(!err&&!(code&&st))return Promise.resolve(null);
+    try{localStorage.removeItem(PK)}catch(e){}
+    try{
+      ['code','error','error_code','error_description','state'].forEach(function(k){q.delete(k);h.delete(k)});
+      var qs=q.toString(), hs=h.toString();
+      history.replaceState(history.state,'',location.pathname+(qs?'?'+qs:'')+(hs?'#'+hs:''));
+    }catch(e){}
+    var prov=st&&st.p||'';
+    if(err)return Promise.resolve({ok:false,provider:prov,error:err==='access_denied'?'canceled':'other'});
+    if(!st.v||Date.now()-(st.t||0)>30*60*1000)return Promise.resolve({ok:false,provider:prov,error:'other'});
+    return post('/auth/v1/token?grant_type=pkce',{auth_code:code,code_verifier:st.v}).then(function(r){
+      var s=r.ok&&fromAuth(r.json);
+      if(s){save(s);return {ok:true,provider:prov,email:s.user.email}}
+      return {ok:false,provider:prov,error:r.status?'other':'network'};
+    });
+  },
+  /* he continued past "you confirm you're 18 or older"; also saves his time zone for quiet hours */
+  confirmAdult:function(){
+    var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+    return post('/rest/v1/rpc/confirm_adult',{time_zone:tz||null},A.token()).then(function(r){return r.ok?r.json:null});
+  },
+  /* a fresh session when this one is within 5 minutes of running out. A refused refresh means it ended
+     somewhere else (signed out, or the account was erased): he is signed out here too. */
+  refresh:function(){
+    var s=load();if(!s)return Promise.resolve(null);
+    if(s.expires_at-Date.now()/1000>300)return Promise.resolve(me());
+    return post('/auth/v1/token?grant_type=refresh_token',{refresh_token:s.refresh_token}).then(function(r){
+      var n=r.ok&&fromAuth(r.json);
+      if(n){save(n);return me()}
+      if(r.status>=400&&r.status<500){save(null);return null}
+      return me(); /* no connection: stay signed in */
+    });
+  },
+  signOut:function(){
+    var t=A.token();save(null);
+    return t?post('/auth/v1/logout?scope=local',{},t):Promise.resolve();
+  }
+};
+window.KairosAuth=A;
+window.addEventListener('storage',function(e){if(e.key===SK)fire()});
+})();
+</script>
+<!-- kairos-signin:end -->
 </body>
 </html>
