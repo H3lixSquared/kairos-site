@@ -711,9 +711,30 @@ function usePre(input,init){
   },function(){return routed(input,init)});
 }
 /* the page's liveHealth() asks this when it isn't on Bryce's Mac: true turns the page's live mode on */
+/* SPEED: with a sign-in saved in this browser that is good for at least another minute, both questions (is the coach
+   open for him, and his account) go out while the page is still loading, instead of after it. */
+var early=null;
+(function(){
+  if(mac||!PRE)return;
+  var s=null;try{s=JSON.parse(localStorage.getItem('kairos.session')||'null')}catch(e){}
+  if(!(s&&s.access_token&&s.refresh_token&&s.user&&+s.expires_at*1000>Date.now()+60000))return;
+  var t=s.access_token;
+  early=realFetch(FN+'/api/health',{headers:{apikey:KEY,Authorization:'Bearer '+t},cache:'no-store',mode:'cors',credentials:'omit'})
+    .then(function(r){return r.ok?r.json():null},function(){return null});
+  prefetch(t);
+})();
+function opened(j){
+  if(!(j&&j.ok&&j.app==='kairos'))return false;
+  L.on=true;install();document.documentElement.classList.add('kweb');fire('kairos-live',true);
+  return true;
+}
 L.health=function(){
   if(mac)return Promise.resolve(false);
   if(checking)return checking;
+  if(early){var e=early;early=null;checking=ready().then(function(){
+    var A=window.KairosAuth;if(!A||!A.me())return false;
+    return e.then(function(j){if(opened(j))return true;checking=null;return L.health()}); /* not a yes: ask again the normal way */
+  });return checking}
   checking=ready().then(function(){
     var A=window.KairosAuth;
     if(!A||!A.me())return false;
@@ -725,9 +746,7 @@ L.health=function(){
         .then(function(r){return r.ok?r.json():null})
         .then(function(j){
           clearTimeout(timer);
-          if(!(j&&j.ok&&j.app==='kairos'))return false;
-          L.on=true;install();document.documentElement.classList.add('kweb');fire('kairos-live',true);
-          return true;
+          return opened(j);
         },function(){clearTimeout(timer);return false});
     });
   });
