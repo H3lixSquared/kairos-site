@@ -141,7 +141,7 @@ h2,.big{font-size:clamp(27px,7.7vw,40px);text-wrap:balance}
 
 /* ---------- first screen + the statue (pinned while it plays) ---------- */
 #top{height:420svh}
-.stage{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;overflow:hidden;z-index:2}
+.stage{position:sticky;top:0;height:100svh;height:100lvh;padding-bottom:calc(100lvh - 100svh);display:flex;flex-direction:column;overflow:hidden;z-index:2}
 .nav{position:absolute;left:0;right:0;top:0;z-index:6;height:58px}
 .nav .col{height:100%;display:flex;align-items:center;justify-content:space-between}
 .navlink{font-size:11.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;text-decoration:none;color:var(--ink);padding:9px 12px 8px;border-radius:var(--rs);
@@ -820,7 +820,7 @@ html.night .pk-hood{fill:rgba(0,0,0,.42)}
   html.night #story .days .bt .notif{background:#2E2E30;box-shadow:0 0 0 .5px rgba(255,255,255,.2),0 18px 26px -14px rgba(0,0,0,.95)}
 }
 </style>
-<script>if(/(^|\.)textkairos\.com$/.test(location.hostname)){!function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length\&\&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a\&\&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures getActiveMatchingSurveys getSurveys onSessionId".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);posthog.init("phc_oUSHgiFA9wBfmMAW8VaNhEy2wrj4bm43UYheQ5kn8HZW",{api_host:"https://us.i.posthog.com",person_profiles:"identified_only",mask_all_text:false,mask_all_element_attributes:false,disable_session_recording:true})}</script>
+<script>if(/(^|\.)textkairos\.com$/.test(location.hostname)){!function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures getActiveMatchingSurveys getSurveys onSessionId".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);posthog.init("phc_oUSHgiFA9wBfmMAW8VaNhEy2wrj4bm43UYheQ5kn8HZW",{api_host:"https://us.i.posthog.com",person_profiles:"identified_only",mask_all_text:false,mask_all_element_attributes:false,disable_session_recording:true})}</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -2445,7 +2445,7 @@ function docTop(el){var y=0;while(el){y+=el.offsetTop;el=el.offsetParent}return 
 function geoMeasure(){
   var vh=window.innerHeight||1;
   GEO.vh=vh;GEO.max=Math.max(1,document.documentElement.scrollHeight-vh);
-  GEO.trackTop=docTop(track);GEO.trackDist=Math.max(1,track.offsetHeight-vh);
+  GEO.trackTop=docTop(track);GEO.trackDist=Math.max(1,track.offsetHeight-(stage.offsetHeight||vh));
   GEO.handTop=docTop(handArt);GEO.handH=handArt.offsetHeight;
   stageDirty=true;
 }
