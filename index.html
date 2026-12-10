@@ -7,8 +7,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Kairos is private counsel for men. Tell it what's happening with her. Get the real read, and your next move.">
 <meta name="theme-color" content="#EEF0F3">
-<link rel="icon" type="image/png" href="icon-64.png">
-<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="img/fav-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="img/fav-64.png">
+<link rel="apple-touch-icon" href="img/fav-180.png">
 <!-- SPEED: the two fonts live on this site (img/fonts: the same files and the same rules Google Fonts serves), so the first
      screen never waits on another server. The two everyday files start downloading right away. -->
 <link rel="preload" as="font" type="font/woff2" href="img/fonts/hanken-latin.woff2" crossorigin>
@@ -36,6 +37,30 @@ document.documentElement.classList.add(location.hash?'knoload':'kloading');
     if(was!==dark){try{window.dispatchEvent(new Event('kairos-look'))}catch(e){}}
   }
   window.KairosLook={get:choice,set:function(v){try{localStorage.setItem(K,v==='light'||v==='dark'?v:'auto')}catch(e){}q=null;apply()},dark:function(){return d.classList.contains('night')}};
+  /* KairosLook.go: the switch a person taps. The new look spreads out from the spot they tapped, soft-edged, like lamp
+     light (or shadow) filling the room, instead of the whole page flipping at once. prep(dark) may return a promise for
+     the pictures the new look needs (waited on for 1.2 s at most), so nothing pops in late. Browsers without view
+     transitions, and anyone who asked their phone for less motion, get the plain change. */
+  var busy=0;
+  window.KairosLook.go=function(v,x,y,prep){
+    var dark=v==='dark'||(v!=='light'&&!!(mq&&mq.matches)),rm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if(busy)return;
+    if(dark===d.classList.contains('night')||!document.startViewTransition||rm){window.KairosLook.set(v);return}
+    var W=innerWidth,H=innerHeight;if(x==null)x=W-40;if(y==null)y=30;
+    var R=Math.sqrt(Math.pow(Math.max(x,W-x),2)+Math.pow(Math.max(y,H-y),2)),D=Math.ceil(2*R/.7);
+    busy=1;
+    var wait=prep?Promise.race([Promise.resolve().then(function(){return prep(dark)}),new Promise(function(r){setTimeout(r,1200)})]).catch(function(){}):Promise.resolve();
+    wait.then(function(){
+      var t;d.classList.add('vt');
+      try{t=document.startViewTransition(function(){window.KairosLook.set(v)})}catch(e){done();window.KairosLook.set(v);return}
+      t.ready.then(function(){
+        d.animate({maskSize:['0px 0px',D+'px '+D+'px'],maskPosition:[x+'px '+y+'px',(x-D/2)+'px '+(y-D/2)+'px']},
+          {duration:1050,easing:'cubic-bezier(.42,0,.22,1)',fill:'both',pseudoElement:'::view-transition-new(root)'});
+      }).catch(function(){});
+      t.finished.then(done,done);
+    });
+    function done(){busy=0;d.classList.remove('vt')}
+  };
   apply();
   if(mq){if(mq.addEventListener)mq.addEventListener('change',apply);else if(mq.addListener)mq.addListener(apply)}
   window.addEventListener('storage',function(e){if(e.key===K||e.key===null)apply()});
@@ -157,12 +182,54 @@ h2,.big{font-size:clamp(27px,7.7vw,40px);text-wrap:balance}
 .nav .col{height:100%;display:flex;align-items:center;justify-content:space-between}
 .navlink{font-size:11.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;text-decoration:none;color:var(--ink);padding:9px 12px 8px;border-radius:var(--rs);
   background:rgba(255,255,255,.5);box-shadow:inset 0 0 0 1px rgba(22,26,32,.42)}
-/* light/dark switch, top right: shows the moon in the light look (tap for dark) and the sun in the dark look */
-.lookbtn{display:grid;place-items:center;width:38px;height:38px;padding:0;border:0;cursor:pointer;color:var(--ink);border-radius:var(--rs);
-  background:rgba(255,255,255,.5);box-shadow:inset 0 0 0 1px rgba(22,26,32,.42);-webkit-tap-highlight-color:transparent}
-.lookbtn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.lookbtn .sun{display:none}
+/* ---------- the top bar: stays at the top the whole way down. It is clear over the first screen (the statue's own mark
+   starts the crack there). Once the statue has played and the page moves on, a strip of frosted marble with a carved
+   bottom edge comes in behind it, and the bar's own mark takes over. ---------- */
+.topbar{position:fixed;left:0;right:0;top:0;z-index:40;height:58px;pointer-events:none}
+.topbar::before{content:"";position:absolute;inset:0;opacity:0;transition:opacity .35s ease;
+  background:rgba(239,241,244,.8);-webkit-backdrop-filter:blur(14px) saturate(1.08);backdrop-filter:blur(14px) saturate(1.08);
+  box-shadow:inset 0 -1px 0 rgba(24,30,38,.16),0 1px 0 rgba(255,255,255,.95),0 12px 18px -16px rgba(20,28,40,.45)}
+.topbar.solid::before{opacity:1}
+.topbar .col{height:100%;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.topbar .col>*{pointer-events:auto}
+.tbmark{flex:none;opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s .35s}
+.topbar.solid .tbmark{opacity:1;visibility:visible;transition:opacity .35s ease}
+.tbr{display:flex;align-items:center;gap:4px;margin-left:auto}
+.tblinks{display:none;align-items:center;gap:2px;margin-right:6px}
+.topbar [hidden]{display:none!important}
+/* the links are carved words, like every other word on the stone */
+.tblink{display:block;padding:12px 8px;border:0;background:none;cursor:pointer;font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.17em;
+  text-transform:uppercase;text-decoration:none;white-space:nowrap;color:#4E5258;text-shadow:-.5px -.9px .3px rgba(30,36,46,.5),.9px 1.2px .2px #fff;
+  -webkit-tap-highlight-color:transparent;transition:color .2s}
+.tblink:hover{color:var(--ink)}
+.tblink:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+/* the small dark stone: Try free (or Open chat once he's signed in) */
+.btn.tbtry{width:auto;height:36px;padding:0 14px;margin:0 6px 0 4px;gap:8px;font-size:11px;letter-spacing:.16em;border-radius:var(--rs);white-space:nowrap;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 0 rgba(255,255,255,.9),0 4px 9px -6px rgba(20,28,40,.6)}
+/* phone: over the first screen the big Try Kairos free button is right there, so the small one waits until the page moves on */
+@media (max-width:759px){
+  #tbTry{max-width:120px;overflow:hidden;transition:opacity .3s ease,max-width .35s ease,padding .35s ease,margin .35s ease}
+  .topbar:not(.solid) #tbTry{max-width:0;padding:0;margin:0;opacity:0}
+}
+@media (min-width:760px){.tblinks{display:flex}}
+section[id]{scroll-margin-top:84px}
+/* the light/dark switch: a square socket cut into the stone, a moon (light look: tap for dark) or a sun (dark look: tap for
+   light) carved in its floor. Tapping it sets one over the edge of the socket and raises the other. */
+.lookbtn{position:relative;flex:none;width:38px;height:38px;padding:0;border:0;cursor:pointer;overflow:hidden;border-radius:var(--rs);color:#5A5F66;
+  background:linear-gradient(145deg,rgba(140,148,160,.24),rgba(255,255,255,.2));
+  box-shadow:inset 1.6px 2px 2.6px rgba(30,36,46,.36),inset -1px -1px 0 rgba(255,255,255,.72),0 1px 0 rgba(255,255,255,.95);
+  -webkit-tap-highlight-color:transparent;transition:box-shadow .18s ease,color .2s}
+.lookbtn:hover{color:#3B4047}
+.lookbtn:active{box-shadow:inset 2.4px 3px 4.5px rgba(30,36,46,.5),inset -1px -1px 0 rgba(255,255,255,.55),0 1px 0 rgba(255,255,255,.95)}
 .lookbtn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.lookbtn svg{position:absolute;left:50%;top:50%;width:19px;height:19px;margin:-9.5px 0 0 -9.5px;fill:none;stroke:currentColor;stroke-width:2;
+  stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(-.5px -.8px .2px rgba(30,36,46,.55)) drop-shadow(.6px .9px 0 rgba(255,255,255,.95));
+  transition:transform .8s cubic-bezier(.34,1.32,.5,1),opacity .45s ease}
+.lookbtn .sun{transform:translate3d(0,26px,0) rotate(-120deg) scale(.5);opacity:0}
+/* the look changing (KairosLook.go): the new look is let in through a soft round hole that grows from the switch */
+html.vt::view-transition-old(root),html.vt::view-transition-new(root){animation:none;mix-blend-mode:normal}
+html.vt::view-transition-new(root){-webkit-mask-image:radial-gradient(closest-side,#000 70%,rgba(0,0,0,0));mask-image:radial-gradient(closest-side,#000 70%,rgba(0,0,0,0));
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-size:0 0;mask-size:0 0}
 .statue{position:relative;z-index:2;flex:1 1 auto;min-height:0;margin-top:52px}
 #bust,.props{position:absolute;left:50%;bottom:-5.5%;height:100%;aspect-ratio:3/4;transform:translate3d(-50%,0,0)}
 #bust{opacity:0;transition:opacity 1.2s ease .1s}
@@ -199,9 +266,11 @@ h2,.big{font-size:clamp(27px,7.7vw,40px);text-wrap:balance}
 .tags svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
 .tags path{fill:none;stroke:var(--gold);stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:1;stroke-dashoffset:1}
 .tags rect{fill:var(--gold);stroke:var(--goldedge);stroke-width:.7;opacity:0}
-.tl{position:absolute;left:0;top:0;opacity:0;padding-top:7px;font-size:11.5px;line-height:1.32;color:var(--ink2);will-change:opacity}
-.tl b{display:block;font-weight:700;color:var(--ink)}
-.tl.nm b{font-family:var(--caps);font-weight:700;font-size:14px;letter-spacing:.1em;text-transform:uppercase;line-height:1.1;margin-bottom:3px}
+.tl{position:absolute;left:0;top:0;opacity:0;font-size:14px;line-height:1.3;color:var(--ink2);will-change:opacity}
+.tl b{display:block;font-family:var(--caps);font-weight:700;font-size:15px;letter-spacing:.13em;text-transform:uppercase;line-height:1.1;white-space:nowrap;
+  color:#41464D;text-shadow:-.5px -.9px .3px rgba(30,36,46,.45),.9px 1.2px .2px #fff;padding-bottom:6px;margin-bottom:6px}
+.tl span{display:block}
+.tl.tn b{font-size:18px;letter-spacing:.18em}
 
 /* ---------- the scroll story ---------- */
 /* texts: real iMessage bubbles. Hers grey with black text, his blue with white text, the system font, round corners and the small tail.
@@ -538,8 +607,12 @@ html.night footer .ask a{text-decoration-color:rgba(255,255,255,.36)}
   .nav{height:78px}
   .nav .mark{width:42px;height:42px}
   .navlink{font-size:12.5px;padding:11px 16px 10px}
-  .lookbtn{width:44px;height:44px}
-  .lookbtn svg{width:21px;height:21px}
+  .topbar{height:78px}
+  .topbar .mark{width:42px;height:42px}
+  .tblink{font-size:11.5px;padding:14px 10px}
+  .btn.tbtry{height:40px;padding:0 18px;font-size:11.5px}
+  .lookbtn{width:42px;height:42px}
+  .lookbtn svg{width:20px;height:20px;margin:-10px 0 0 -10px}
 
   /* the statue in one half, the words in the other */
   .stage{flex-direction:row;padding:0 max(var(--pad),calc((100% - 1200px)/2 + var(--pad)))}
@@ -557,8 +630,9 @@ html.night footer .ask a{text-decoration-color:rgba(255,255,255,.36)}
   .cue-h.two{margin-top:16px}
   .cue-s{font-size:19px;margin:22px 0 0;max-width:24em}
   .cue .tagrow{margin-top:22px}
-  .tl{font-size:13.5px;padding-top:8px}
-  .tl.nm b{font-size:17px}
+  .tl{font-size:16px;line-height:1.35}
+  .tl b{font-size:17px;padding-bottom:8px;margin-bottom:8px}
+  .tl.tn b{font-size:22px}
 
   /* the scroll story, two columns */
   #story .col{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px}
@@ -712,6 +786,7 @@ html.night footer .ask a{text-decoration-color:rgba(255,255,255,.36)}
 }
 @media (prefers-reduced-motion:reduce){
   .rv,.herotext>*,.herocta>*{opacity:1!important;transform:none!important;transition:none!important}
+  .lookbtn svg,.topbar::before,.tbmark,#tbTry{transition:none!important}
   #bust{opacity:1;transition:none}
   .hand-in{opacity:1!important;transform:rotate(18deg)!important;transition:none!important}
   .hand-float,.caret,.smk img{animation:none}
@@ -780,8 +855,16 @@ html.night .bare{stroke:rgba(0,0,0,.9)} html.night .barel{stroke:var(--line-l)} 
 html.night .station:not(.on){background:var(--field);box-shadow:inset 1px 1px 1.5px rgba(0,0,0,.8),1px 1px 0 var(--line-l)}
 html.night .btn{background:var(--cta);color:var(--ctaink);box-shadow:0 6px 14px -8px rgba(0,0,0,.9)}
 html.night .navlink{background:var(--chip);box-shadow:inset 0 0 0 1px var(--chipline)}
-html.night .lookbtn{background:var(--chip);box-shadow:inset 0 0 0 1px var(--chipline)}
-html.night .lookbtn .moon{display:none} html.night .lookbtn .sun{display:block}
+html.night .topbar::before{background:rgba(36,35,34,.8);box-shadow:inset 0 -1px 0 rgba(0,0,0,.7),0 1px 0 rgba(255,236,210,.09),0 12px 18px -14px rgba(0,0,0,.8)}
+html.night .tblink{color:var(--cut);text-shadow:-.5px -.9px .3px var(--cutsh),.8px 1px .2px var(--cutlip)}
+html.night .tblink:hover{color:#E6E8EB}
+html.night .lookbtn{color:var(--cut);background:linear-gradient(145deg,rgba(0,0,0,.34),rgba(255,255,255,.03));
+  box-shadow:inset 1.6px 2px 3px rgba(0,0,0,.85),inset -1px -1px 0 rgba(255,236,210,.13),0 1px 0 rgba(255,236,210,.1)}
+html.night .lookbtn:hover{color:#E6E8EB}
+html.night .lookbtn svg{filter:drop-shadow(-.5px -.8px .2px rgba(0,0,0,.9)) drop-shadow(.6px .9px 0 rgba(255,236,210,.3))}
+html.night .lookbtn .moon{transform:translate3d(0,-26px,0) rotate(90deg) scale(.5);opacity:0}
+html.night .lookbtn .sun{transform:none;opacity:1}
+html.night .tl b{color:var(--cut);text-shadow:-.5px -.9px .3px var(--cutsh),.8px 1px .2px var(--cutlip)}
 /* his statue and the loose chips stay white marble, lit a little warm. The statue's warmth is set by the script, on the same one filter the light page uses. */
 html.night .floor{background:radial-gradient(closest-side,rgba(0,0,0,.75),rgba(0,0,0,.32) 55%,rgba(0,0,0,0))}
 html.night .chip{filter:sepia(.2) brightness(.86) drop-shadow(3px 5px 3px rgba(0,0,0,.7))}
@@ -917,6 +1000,20 @@ try{KL.fj=fetch('img/statue/frames.json').then(function(r){return r.ok?r.json():
   <svg id="vein" aria-hidden="true"><defs><clipPath id="slabClip"></clipPath></defs><g id="veinG" clip-path="url(#slabClip)"></g></svg>
   <div id="stations"></div>
 
+  <!-- ================= TOP BAR: stays at the top the whole way down ================= -->
+  <header class="topbar" id="topbar">
+    <div class="col">
+      <a class="mark tbmark" href="#top" aria-label="Kairos: back to the top" tabindex="-1"><svg><use href="#mark"/></svg></a>
+      <nav class="tbr" aria-label="Kairos">
+        <span class="tblinks"><a class="tblink" href="#cases">Case files</a><a class="tblink" href="#pricing">Pricing</a><a class="tblink" href="mailto:support@textkairos.com">Contact</a></span>
+        <button class="tblink" type="button" id="tbIn" data-gate data-page="nav-signin">Sign in</button>
+        <button class="btn tbtry" type="button" id="tbTry" data-gate data-page="nav">Try free</button>
+        <a class="btn tbtry" id="tbChat" href="chat.html" hidden>Open chat</a>
+        <button class="lookbtn" id="lookBtn" type="button" aria-label="Switch to the dark look"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.4 8.4 0 1 0 10.8 10.8Z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.3M12 19.1v2.3M2.6 12h2.3M19.1 12h2.3M5.4 5.4l1.6 1.6M17 17l1.6 1.6M5.4 18.6 7 17M17 7l1.6-1.6"/></svg></button>
+      </nav>
+    </div>
+  </header>
+
   <!-- ================= FIRST SCREEN + STATUE ================= -->
   <section id="top">
     <div class="stage" id="stage">
@@ -925,7 +1022,6 @@ try{KL.fj=fetch('img/statue/frames.json').then(function(r){return r.ok?r.json():
       <div class="lamp" aria-hidden="true"><i></i></div>
       <div class="nav"><div class="col">
         <a class="mark" id="navMark" href="#top" aria-label="Kairos"><svg><use href="#mark"/></svg></a>
-        <button class="lookbtn" id="lookBtn" type="button" aria-label="Switch to the dark look"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.4 8.4 0 1 0 10.8 10.8Z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.3M12 19.1v2.3M2.6 12h2.3M19.1 12h2.3M5.4 5.4l1.6 1.6M17 17l1.6 1.6M5.4 18.6 7 17M17 7l1.6-1.6"/></svg></button>
       </div></div>
       <div class="statue">
         <div class="props" aria-hidden="true">
@@ -942,9 +1038,9 @@ try{KL.fj=fetch('img/statue/frames.json').then(function(r){return r.ok?r.json():
         </div>
         <div class="tags" id="tags">
           <svg aria-hidden="true"><path id="tpName" pathLength="1"/><path id="tpHair" pathLength="1"/><path id="tpBack" pathLength="1"/><rect id="tdHair" width="6" height="6"/><rect id="tdBack" width="6" height="6"/></svg>
-          <p class="tl nm" id="tlName"><b>Kairos.</b> The Greek god of the right moment.</p>
-          <p class="tl" id="tlHair"><b>Hair in front.</b> You can grab the moment as it comes.</p>
-          <p class="tl" id="tlBack"><b>Bald in back.</b> Once it passes, there's nothing to hold.</p>
+          <p class="tl tn" id="tlName"><b>Kairos</b><span>The Greek god of the right moment.</span></p>
+          <p class="tl" id="tlHair"><b>Hair in front</b><span>Grab the moment as it comes.</span></p>
+          <p class="tl" id="tlBack"><b>Bald in back</b><span>Once it passes, there's nothing to hold.</span></p>
         </div>
       </div>
       <div class="zone">
@@ -1715,14 +1811,14 @@ function tablet(w,h,v,seed){
    background worker, so the page never stalls), so a phone fetches one 500 KB stone picture instead of two. Until it is
    ready the calm places show the plain marble (class "kc" on those pictures, and --kcalm for the sign-up sheet). If this
    browser can't make it, the old file (img/marble2-calm.jpg) is used instead. Light look only: dark has no calm stone. */
-var CALM0='img/marble2.jpg', CALM=CALM0, CZ=null, CALMC={}, calmGo=0;
+var CALM0='img/marble2.jpg', CALM=CALM0, CZ=null, CALMC={}, calmGo=0, calmOk, calmP=new Promise(function(r){calmOk=r});
 function calmSet(u){
-  CALM=u;$$('image.kc').forEach(function(im){im.setAttribute('href',u)});
+  calmOk();CALM=u;$$('image.kc').forEach(function(im){im.setAttribute('href',u)});
   document.documentElement.style.setProperty('--kcalm','url("'+u+'")');
   try{performance.mark('kairos-calm')}catch(e){}
 }
-function calmMake(){
-  if(calmGo||night())return;calmGo=1;
+function calmMake(force){
+  if(calmGo||(night()&&force!==true))return;calmGo=1; /* force: made ahead, while dark, for a switch to light */
   var old=function(){calmSet('img/marble2-calm.jpg')}, w=null, im;
   try{
     if(!window.Worker||!window.OffscreenCanvas||!window.createImageBitmap||!window.Blob||!window.URL)return old();
@@ -1742,11 +1838,32 @@ function calmMake(){
 }
 calmMake();
 window.addEventListener('kairos-look',calmMake); /* dark to light: make it then */
-/* the light/dark switch (top right). Saves an explicit choice, so it stops following the phone setting. */
+/* the light/dark switch (top right). Saves an explicit choice, so it stops following the phone setting. The new look
+   spreads out from the switch (KairosLook.go). The pictures it needs are fetched first (from the moment the pointer is
+   over the switch), so nothing pops in after the change. */
+var LOOKPRE={};
+function lookPrep(dark){
+  var L=dark?['img/night-full.webp','img/night-calm.webp','img/night-mark-m.webp','img/night-mark-s.webp','img/smoke-w.webp']
+            :['img/marble2.jpg','img/mark-m.webp','img/mark-s.webp','img/smoke-g.webp'];
+  var ps=L.map(function(u){return LOOKPRE[u]||(LOOKPRE[u]=new Promise(function(res){var i=new Image();i.onload=function(){if(i.decode)i.decode().then(res,res);else res()};i.onerror=res;i.src=u}))});
+  if(!dark){calmMake(true);ps.push(calmP)}
+  return Promise.all(ps);
+}
 (function(){var b=document.getElementById('lookBtn');if(!b||!window.KairosLook)return;
   function label(){b.setAttribute('aria-label',KairosLook.dark()?'Switch to the light look':'Switch to the dark look')}
-  b.addEventListener('click',function(){KairosLook.set(KairosLook.dark()?'light':'dark');label()});
+  function warm(){lookPrep(!KairosLook.dark())}
+  b.addEventListener('pointerenter',warm);b.addEventListener('focus',warm);b.addEventListener('touchstart',warm,{passive:true});
+  b.addEventListener('click',function(){var r=b.getBoundingClientRect(),v=KairosLook.dark()?'light':'dark';
+    if(KairosLook.go)KairosLook.go(v,r.left+r.width/2,r.top+r.height/2,lookPrep);else KairosLook.set(v)});
   window.addEventListener('kairos-look',label);label()})();
+/* the top bar: solid once the statue has played (the first screen stops being pinned), and Sign in / Try free become
+   Open chat once he's signed in */
+(function(){var bar=document.getElementById('topbar'),top=document.getElementById('top'),on=null,raf=0;if(!bar||!top)return;
+  function chk(){raf=0;var s=top.getBoundingClientRect().bottom<=innerHeight+2;if(s!==on){on=s;bar.classList.toggle('solid',s)}}
+  window.addEventListener('scroll',function(){if(!raf)raf=requestAnimationFrame(chk)},{passive:true});window.addEventListener('resize',chk);chk();
+  function who(){var m=null;try{m=window.KairosAuth&&KairosAuth.me()}catch(e){}
+    document.getElementById('tbIn').hidden=!!m;document.getElementById('tbTry').hidden=!!m;document.getElementById('tbChat').hidden=!m}
+  document.addEventListener('DOMContentLoaded',who);window.addEventListener('kairos-auth',who)})();
 function calmZones(){
   var map=new Map();
   if(night())return map;
@@ -2162,36 +2279,48 @@ try{
 
 /* ---------- museum labels on the statue: fixed labels, a thin gold line to a dot that rides the marble ---------- */
 var ANCH=null, statueBox=$('.statue'), bustEl=$('#bust'), TG=null;
-var TAGS=[{id:'Name',a:.50,b:.60,side:-1},{id:'Hair',a:.45,b:.62,side:1,key:'hair'},{id:'Back',a:.66,b:.80,side:-1,key:'back'}];
-TAGS.forEach(function(t){t.el=$('#tl'+t.id);t.path=$('#tp'+t.id);t.dot=$('#td'+t.id);t.o=-1});
+/* laptop: the labels stand beside the head, Kairos and Hair in front together. Phone: there is no room beside the head, so
+   each label stands alone in the clear stone above it, one after another, and its line drops straight down to the dot. */
+var TAGS=[{id:'Name',a:.50,b:.60,pa:.48,pb:.553,side:-1},{id:'Hair',a:.45,b:.62,pa:.553,pb:.62,side:1,key:'hair'},{id:'Back',a:.66,b:.80,pa:.66,pb:.80,side:-1,key:'back'}];
+TAGS.forEach(function(t){t.el=$('#tl'+t.id);t.hd=$('b',t.el);t.path=$('#tp'+t.id);t.dot=$('#td'+t.id);t.o=-1});
 function tagsLayout(){
   var sw=statueBox.clientWidth, bw=bustEl.offsetWidth, bh=bustEl.offsetHeight, bx=(sw-bw)/2, by=bustEl.offsetTop;
   if(!bw||!bh)return;
   var sr=statueBox.getBoundingClientRect(), st=stage.getBoundingClientRect(), big=sw>=440;
-  var minX=st.left-sr.left+26, maxX=st.right-sr.left-14, maxW=big?196:150, top=Math.round(by+bh*.072);
+  var minX=st.left-sr.left+26, maxX=st.right-sr.left-14, top=Math.round(by+bh*.072);
+  var bar=document.getElementById('topbar'), minY=(bar?bar.offsetHeight:58)+6-statueBox.offsetTop, headTop=by+bh*.14;
   TAGS.forEach(function(t){
-    var w,x,r;
-    if(t.side>0){x=bx+bw*.745;w=Math.min(maxW,maxX-x)}
-    else{r=bx+bw*.285;w=Math.min(maxW,r-minX);x=r-w}
-    x=Math.round(x);w=Math.round(w);
-    t.x=x;t.y=top;t.w=w;t.o=-1;
-    t.el.style.width=w+'px';t.el.style.transform='translate3d('+x+'px,'+top+'px,0)';
+    var w,x,y,r,room;
+    if(big){room=t.side>0?maxX-(bx+bw*.745):bx+bw*.285-minX}else room=maxX-minX;
+    t.el.style.width='';t.el.style.maxWidth=Math.max(80,Math.min(big?290:330,room))+'px';t.el.style.textAlign=!big&&t.side>0?'right':'';
+    t.el.style.padding=!big&&t.key?(t.side>0?'0 0 0 14px':'0 14px 0 0'):''; /* phone: a gutter on the near side for the line to go down */
+    w=Math.ceil(t.el.offsetWidth);
+    if(big){x=t.side>0?bx+bw*.745:bx+bw*.285-w;y=top}
+    else{x=t.side>0?maxX-w:minX;y=Math.max(minY,Math.round(headTop-10-t.el.offsetHeight))}
+    x=Math.round(x);y=Math.round(y);
+    t.x=x;t.y=y;t.w=w;t.ly=y+t.hd.offsetHeight;t.bot=y+t.el.offsetHeight+4;t.big=big;t.o=-1;
+    t.el.style.transform='translate3d('+x+'px,'+y+'px,0)';
   });
   TG={bx:bx,by:by,bw:bw,bh:bh};
   tagsUpdate();
 }
 function tagsUpdate(){
   if(!TG)return;
-  var p=N>1?cur/(N-1):-1, fi=N>1?clamp(Math.round(cur),0,N-1):0, i, t, o, an, dx, dy, far, near, d;
+  var p=N>1?cur/(N-1):-1, fi=N>1?clamp(Math.round(cur),0,N-1):0, i, t, o, an, dx, dy, far, near, d, a, b, ly;
   for(i=0;i<TAGS.length;i++){
-    t=TAGS[i];an=null;
-    o=p<0?0:Math.min(clamp((p-t.a)/.025,0,1),clamp((t.b-p)/.02,0,1));
+    t=TAGS[i];an=null;a=t.big?t.a:t.pa;b=t.big?t.b:t.pb;
+    o=p<0?0:Math.min(clamp((p-a)/.025,0,1),clamp((b-p)/.02,0,1));
     if(t.key&&o>0){an=ANCH&&ANCH[fi]&&ANCH[fi][t.key];if(!an)o=0}
     if(o===0&&t.o===0)continue;
     t.o=o;t.el.style.opacity=o.toFixed(3);
-    far=t.side>0?t.x+t.w:t.x;near=t.side>0?t.x:t.x+t.w;
-    d='M'+far+' '+(t.y+.5)+'L'+near+' '+(t.y+.5);
-    if(an){dx=TG.bx+an[0]*TG.bw;dy=TG.by+an[1]*TG.bh;d+='L'+dx.toFixed(1)+' '+dy.toFixed(1);t.dot.setAttribute('transform','translate('+dx.toFixed(1)+' '+dy.toFixed(1)+') rotate(45) translate(-3 -3)')}
+    ly=t.ly+.5;far=t.side>0?t.x+t.w:t.x;near=t.side>0?t.x:t.x+t.w;
+    d='M'+far+' '+ly+'L'+near+' '+ly;
+    if(an){
+      dx=TG.bx+an[0]*TG.bw;dy=TG.by+an[1]*TG.bh;
+      if(t.big)d+='L'+dx.toFixed(1)+' '+dy.toFixed(1);
+      else d+='L'+near+' '+t.bot+'L'+dx.toFixed(1)+' '+dy.toFixed(1); /* phone: down the gutter beside the words, then to the dot */
+      t.dot.setAttribute('transform','translate('+dx.toFixed(1)+' '+dy.toFixed(1)+') rotate(45) translate(-3 -3)');
+    }
     t.path.setAttribute('d',d);t.path.style.strokeDashoffset=(1-o).toFixed(3);
     if(t.dot)t.dot.style.opacity=clamp((o-.75)/.25,0,1).toFixed(2);
   }

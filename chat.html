@@ -6,8 +6,9 @@
 <meta name="claude:search" content="The chat screen for Kairos, private AI counsel for men's dating and relationships. A sample conversation with the coach on white Greek marble: he drops in a small screenshot of her texts, one quiet carved line counts the real stories the coach reads while it thinks, the coach gives one short read, and the next move follows as one plain line with a small button that writes it in his own words. His own messages sit on small stone plates. Carved capitals, a carved logo mark, worn soft corners and gilt letters.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#EEF0F3">
-<link rel="icon" type="image/png" href="icon-64.png">
-<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="img/fav-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="img/fav-64.png">
+<link rel="apple-touch-icon" href="img/fav-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -29,6 +30,30 @@
     if(was!==dark){try{window.dispatchEvent(new Event('kairos-look'))}catch(e){}}
   }
   window.KairosLook={get:choice,set:function(v){try{localStorage.setItem(K,v==='light'||v==='dark'?v:'auto')}catch(e){}q=null;apply()},dark:function(){return d.classList.contains('night')}};
+  /* KairosLook.go: the switch a person taps. The new look spreads out from the spot they tapped, soft-edged, like lamp
+     light (or shadow) filling the room, instead of the whole page flipping at once. prep(dark) may return a promise for
+     the pictures the new look needs (waited on for 1.2 s at most), so nothing pops in late. Browsers without view
+     transitions, and anyone who asked their phone for less motion, get the plain change. */
+  var busy=0;
+  window.KairosLook.go=function(v,x,y,prep){
+    var dark=v==='dark'||(v!=='light'&&!!(mq&&mq.matches)),rm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if(busy)return;
+    if(dark===d.classList.contains('night')||!document.startViewTransition||rm){window.KairosLook.set(v);return}
+    var W=innerWidth,H=innerHeight;if(x==null)x=W-40;if(y==null)y=30;
+    var R=Math.sqrt(Math.pow(Math.max(x,W-x),2)+Math.pow(Math.max(y,H-y),2)),D=Math.ceil(2*R/.7);
+    busy=1;
+    var wait=prep?Promise.race([Promise.resolve().then(function(){return prep(dark)}),new Promise(function(r){setTimeout(r,1200)})]).catch(function(){}):Promise.resolve();
+    wait.then(function(){
+      var t;d.classList.add('vt');
+      try{t=document.startViewTransition(function(){window.KairosLook.set(v)})}catch(e){done();window.KairosLook.set(v);return}
+      t.ready.then(function(){
+        d.animate({maskSize:['0px 0px',D+'px '+D+'px'],maskPosition:[x+'px '+y+'px',(x-D/2)+'px '+(y-D/2)+'px']},
+          {duration:1050,easing:'cubic-bezier(.42,0,.22,1)',fill:'both',pseudoElement:'::view-transition-new(root)'});
+      }).catch(function(){});
+      t.finished.then(done,done);
+    });
+    function done(){busy=0;d.classList.remove('vt')}
+  };
   apply();
   if(mq){if(mq.addEventListener)mq.addEventListener('change',apply);else if(mq.addListener)mq.addListener(apply)}
   window.addEventListener('storage',function(e){if(e.key===K||e.key===null)apply()});
@@ -626,6 +651,10 @@ html.night .ma .off input{border-bottom-color:rgba(255,255,255,.45)}
   html.night .drawer{background:none;box-shadow:inset -1px 0 0 var(--line-l);border-right:1px solid var(--line-d)}
   html.night .drawer::before{display:none}
 }
+/* the look changing (KairosLook.go): the new look is let in through a soft round hole that grows from the switch */
+html.vt::view-transition-old(root),html.vt::view-transition-new(root){animation:none;mix-blend-mode:normal}
+html.vt::view-transition-new(root){-webkit-mask-image:radial-gradient(closest-side,#000 70%,rgba(0,0,0,0));mask-image:radial-gradient(closest-side,#000 70%,rgba(0,0,0,0));
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-size:0 0;mask-size:0 0}
 </style>
 <!-- kairos-live:start -->
 <script>
@@ -1540,7 +1569,7 @@ document.addEventListener('keydown',function(e){
 /* appearance: Light, Dark or Auto (Auto follows the phone or Mac). The small script in the head saves it and turns the page. */
 var lookRow=$('#lookRow');
 function lookSync(){var v=window.KairosLook?KairosLook.get():'auto';$$('button',lookRow).forEach(function(b){b.setAttribute('aria-checked',String(b.dataset.look===v))})}
-lookRow.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-look]');if(!b||!window.KairosLook)return;KairosLook.set(b.dataset.look);lookSync()});
+lookRow.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-look]');if(!b||!window.KairosLook)return;var r=b.getBoundingClientRect();if(KairosLook.go)KairosLook.go(b.dataset.look,r.left+r.width/2,r.top+r.height/2);else KairosLook.set(b.dataset.look);$$('button',lookRow).forEach(function(x){x.setAttribute('aria-checked',String(x===b))})});
 window.addEventListener('storage',lookSync);lookSync();
 
 /* usage and help: small stone panels */
