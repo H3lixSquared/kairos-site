@@ -18,23 +18,6 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" sizes="32x32" href="img/fav-32.png">
   <link rel="apple-touch-icon" href="img/fav-180.png">
-  <script>
-    // Preserve links in existing Kairos emails, auth callbacks and the coach billing portal.
-    // Route only to the fixed local page. Run before analytics or any third-party script.
-    (function () {
-      var q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.slice(1));
-      var callback = ['code', 'error', 'error_code', 'access_token', 'refresh_token'].some(function (key) {
-        return q.has(key) || h.has(key);
-      });
-      if (callback || q.get('gate') === '1' || q.get('erased') === '1' || location.hash === '#pricing') {
-        window.kairosReturning = true;
-        location.replace('coach.html' + location.search + location.hash);
-      } else if (q.get('paid') === '1') {
-        window.kairosReturning = true;
-        location.replace('chat.html' + location.search + location.hash);
-      }
-    })();
-  </script>
   <link rel="preload" as="font" href="img/fonts/hanken-latin.woff2" type="font/woff2" crossorigin>
   <link rel="preload" as="font" href="img/fonts/cinzel-latin.woff2" type="font/woff2" crossorigin>
   <link rel="preload" as="image" href="book/cover-display.webp" type="image/webp" fetchpriority="high">
