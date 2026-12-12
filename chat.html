@@ -936,7 +936,7 @@ else{requestAnimationFrame(klLoop);setTimeout(klDone,8000)}
   <div class="lamp" aria-hidden="true"><i></i></div>
   <header class="top">
     <button class="icon" id="menuBtn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 8.500h16M4 15.500h10"/></svg></button>
-    <a class="title" href="index.html" aria-label="Kairos home"><span class="mark"></span><b class="cut s">Kairos</b></a>
+    <a class="title" href="coach.html" aria-label="Kairos coach home"><span class="mark"></span><b class="cut s">Kairos</b></a>
     <button class="icon" id="newBtn" aria-label="New chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5H7.500A2.500 2.500 0 0 0 5 7.500v9A2.500 2.500 0 0 0 7.500 19h9a2.500 2.500 0 0 0 2.500-2.500V12"/><path d="M17.800 4.200a1.700 1.700 0 0 1 2.400 2.400L13 13.800l-3.200.8.800-3.200z"/></svg></button>
   </header>
 
@@ -984,7 +984,7 @@ else{requestAnimationFrame(klLoop);setTimeout(klDone,8000)}
   </div>
 
   <aside class="drawer" id="drawer" aria-label="Menu">
-    <a class="title" href="index.html" aria-label="Kairos home"><span class="mark"></span><b class="cut s">Kairos</b></a>
+    <a class="title" href="coach.html" aria-label="Kairos coach home"><span class="mark"></span><b class="cut s">Kairos</b></a>
     <button class="newchat" id="newChat2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5.500v13M5.500 12h13"/></svg>New chat</button>
     <div class="plan" id="plan">
       <h2 role="button" tabindex="0" aria-expanded="true" aria-controls="planList"><span><span class="cut s">Game</span> <span class="cut s">plan</span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></h2>
@@ -1010,7 +1010,7 @@ else{requestAnimationFrame(klLoop);setTimeout(klDone,8000)}
           <span class="lk-o"><button role="menuitemradio" tabindex="-1" aria-checked="false" data-look="light">Light</button><button role="menuitemradio" tabindex="-1" aria-checked="false" data-look="dark">Dark</button><button role="menuitemradio" tabindex="-1" aria-checked="true" data-look="auto">Auto</button></span>
         </div>
         <hr class="demo">
-        <a role="menuitem" tabindex="-1" class="demo" href="index.html"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3.500H4.500v13H8M12.500 6.500 16 10l-3.500 3.500M16 10H8"/></svg>Log out</a>
+        <a role="menuitem" tabindex="-1" class="demo" href="coach.html"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3.500H4.500v13H8M12.500 6.500 16 10l-3.500 3.500M16 10H8"/></svg>Log out</a>
       </div>
       <button class="me" id="meBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="meMenu">
         <span class="av" aria-hidden="true"><span class="cut s" id="meInit">C</span></span>
@@ -1511,7 +1511,7 @@ function setFree(on){
   FREE=!!on;app.classList.toggle('free',FREE);
   if(FREE&&mode==='deep')setMode('normal',true);
 }
-function openPlans(){if(typeof window.KairosPlans==='function')window.KairosPlans();else location.href='index.html#pricing'}
+function openPlans(){if(typeof window.KairosPlans==='function')window.KairosPlans();else location.href='coach.html#pricing'}
 
 /* typing, dropping in a screenshot, sending */
 var att=null;
@@ -1604,7 +1604,7 @@ $$('.starts button').forEach(function(b){b.addEventListener('click',function(){
 })});
 
 var tt=0;function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},2200)}
-var BUYROW='<div class="buyrow"><button type="button" data-plan="pack_500">500 credits for $10</button><button type="button" data-plan="pack_1500">1,500 for $25</button><a href="index.html#pricing">See plans</a></div>';
+var BUYROW='<div class="buyrow"><button type="button" data-plan="pack_500">500 credits for $10</button><button type="button" data-plan="pack_1500">1,500 for $25</button><a href="coach.html#pricing">See plans</a></div>';
 /* PAYMENTS (kairos-pay.js, on the website): its notes use this page's toast instead of a browser pop-up.
    Steps that need a yes (switching plans, a failed card) still ask with the browser's own box. */
 function payNote(m,ms){var t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},ms||4200)}
@@ -2432,24 +2432,24 @@ function show(){
   if(L.on){
     /* the real coach is on: the page fills in his name and plan from his file */
     if(!m){if(!leaving)location.reload();return} /* signed out in another tab: back to the samples (not when he tapped Sign out here: that goes home) */
-    holdEl.hidden=true;label(COPY.signOut);if(item)item.setAttribute('href','index.html');
+    holdEl.hidden=true;label(COPY.signOut);if(item)item.setAttribute('href','coach.html');
     return;
   }
   if(m){
     nm.textContent=m.name;ini.textContent=m.initial;pl.textContent=COPY.plan;
-    label(COPY.signOut);if(item)item.setAttribute('href','index.html');
+    label(COPY.signOut);if(item)item.setAttribute('href','coach.html');
     var hidden='';try{hidden=sessionStorage.getItem('kairosHoldHidden')||''}catch(e){}
     holdEl.hidden=hidden==='1';
   }else{
     nm.textContent=sample.name;ini.textContent=sample.init;pl.textContent=sample.plan;
-    label(COPY.signIn);if(item)item.setAttribute('href','index.html?gate=1');
+    label(COPY.signIn);if(item)item.setAttribute('href','coach.html?gate=1');
     holdEl.hidden=true;
   }
 }
 if(item)item.addEventListener('click',function(e){
   if(!A.me())return; /* signed out: the link opens the sign-in sheet */
   e.preventDefault();leaving=true;
-  A.signOut().then(function(){location.href='index.html'});
+  A.signOut().then(function(){location.href='coach.html'});
 });
 
 /* the usage panel with the real coach: his credits and this week's use, every number from the server */
@@ -2467,7 +2467,7 @@ function usageHtml(d){
     '<div><dt>Screenshot reads</dt><dd>'+fmt(u.screenshots)+'</dd></div></dl>'+
     (when?'<p class="fine">Your plan refills on '+esc(when)+'.</p>':'')+
     (c.deep_locked?'<p class="fine">Deep reasoning comes with a plan or a credit pack.</p>':'')+
-    '<div class="buyrow"><button type="button" data-plan="pack_500">500 credits for $10</button><button type="button" data-plan="pack_1500">1,500 for $25</button><a href="index.html#pricing">See plans</a></div>';
+    '<div class="buyrow"><button type="button" data-plan="pack_500">500 credits for $10</button><button type="button" data-plan="pack_1500">1,500 for $25</button><a href="coach.html#pricing">See plans</a></div>';
 }
 function fixUsage(){
   if(!L.on||!usage||!L.me||!L.me.credits)return;

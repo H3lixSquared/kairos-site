@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; script-src 'self'; connect-src https://fisqzqcfodppnxtazbhl.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>Your copy | Kairos</title>
+  <link rel="icon" href="/icon-64.png">
+  <script src="/book/download.js" defer></script>
+  <style>
+    @font-face{font-family:Cinzel;src:url('/img/fonts/cinzel-latin.woff2') format('woff2');font-weight:400 900;font-display:swap}
+    @font-face{font-family:Hanken;src:url('/img/fonts/hanken-latin.woff2') format('woff2');font-weight:100 900;font-display:swap}
+    *{box-sizing:border-box}
+    body{margin:0;color:#182232;font:18px/1.5 Hanken,system-ui,sans-serif;background:#f5f5f4 linear-gradient(135deg,#fcfbf9,#eaeaec)}
+    main{min-height:100vh;min-height:100svh;max-width:940px;margin:auto;display:flex;flex-direction:column;justify-content:center;gap:36px;padding:34px clamp(24px,5vw,48px)}
+    a{color:inherit;text-underline-offset:3px}
+    header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:15px;border-bottom:1px solid #aaa9aa}
+    .home{display:inline-flex;align-items:center;gap:10px;font:650 21px Cinzel,Georgia,serif;letter-spacing:.16em;text-decoration:none}
+    .home img{width:24px;height:24px}
+    .eyebrow{font:bold 12px/1.4 Hanken,system-ui,sans-serif;color:#725021;letter-spacing:.15em;text-transform:uppercase}
+    section{display:grid;grid-template-columns:minmax(145px,32%) 1fr;align-items:center;gap:clamp(28px,5.6vw,64px);padding:18px 0}
+    .cover{display:block;width:100%;height:auto;box-shadow:-5px 2px 0 #3b3a3c,0 14px 27px #121d3026}
+    h1{font:650 clamp(30px,4vw,46px)/1.13 Cinzel,Georgia,serif;letter-spacing:-.04em;margin:12px 0 18px}
+    p{margin:14px 0}
+    .action{display:inline-block;padding:14px 24px;border:1px solid #182232;background:#182232;color:#fff;font:650 18px Hanken,system-ui,sans-serif;text-decoration:none;cursor:pointer;margin-top:5px;border-radius:4px}
+    .action:hover{background:#2e3c52}
+    .action:focus-visible{outline:3px solid #825728;outline-offset:3px}
+    [hidden]{display:none!important}
+    footer{border-top:1px solid #aaa9aa;border-bottom:0;color:#525b65;font-size:15px}
+    .note{font-size:15px;color:#495362}
+    @media(max-width:620px){main{gap:22px;padding-block:14px}section{display:flex;flex-direction:column;gap:25px;text-align:center;padding:6px 0}.cover{width:min(35vw,145px)}header{justify-content:center}.action{width:100%}footer{justify-content:center;gap:4px 12px}h1{font-size:29px}}
+  </style>
+</head>
+<body>
+  <main>
+    <header><a href="/" class="home"><img src="/img/mark-l.webp" alt="">Kairos</a><span class="eyebrow">Digital edition</span></header>
+    <section>
+      <img class="cover" src="/book/cover.jpg" alt="Kairos. Every Dating Rule, Tested.">
+      <div>
+        <div class="eyebrow">Every Dating Rule, Tested</div>
+        <div role="status" aria-live="polite">
+          <h1 id="title">Checking your order</h1>
+          <p id="message">We’re confirming payment with Stripe.</p>
+        </div>
+        <a id="download" class="action" rel="noreferrer" hidden>Download PDF</a>
+        <button id="retry" type="button" class="action" hidden>Check again</button>
+        <p class="note" id="help">If you paid, please don’t buy again. Check your email or write to <a href="mailto:support@textkairos.com">support@textkairos.com</a> from your checkout address.</p>
+        <noscript>Turn on JavaScript to get your copy or contact support for help.</noscript>
+      </div>
+    </section>
+    <footer><a href="/">Back to Kairos</a><a href="mailto:support@textkairos.com">Contact support</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></footer>
+  </main>
+</body>
+</html>

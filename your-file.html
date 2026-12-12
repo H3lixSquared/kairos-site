@@ -1142,7 +1142,7 @@ addEventListener('resize',function(){if(innerWidth===lastW)return;lastW=innerWid
    sample, never on the coach on Bryce's Mac). It asks once, in the page's own stone slab. The "erase" edge function
    cancels any paid plan in Stripe first and deletes everything only if that worked. Then this browser forgets him
    (sign-in and the page's own saved bits; his Light/Dark choice stays) and he lands on the home page, which shows a
-   short note (index.html?erased=1). Other scripts can listen for the "kairos-erased" event (detail: plans_cancelled).
+   short note (coach.html?erased=1). Other scripts can listen for the "kairos-erased" event (detail: plans_cancelled).
    ===================================================================================================== */
 var EZ={busy:false,last:null,FN:'https://fisqzqcfodppnxtazbhl.supabase.co/functions/v1/erase'};
 function ezCan(){var L=window.KairosLive,A=window.KairosAuth;return !!(LIVE&&L&&L.on&&!L.mac&&A&&A.me&&A.me())}
@@ -1192,7 +1192,7 @@ function ezGo(){
     if(r.status===200&&j.erased===true){
       ezForget();
       try{window.dispatchEvent(new CustomEvent('kairos-erased',{detail:{plans_cancelled:+j.plans_cancelled||0}}))}catch(e){}
-      setTimeout(function(){location.replace('index.html?erased=1')},300);
+      setTimeout(function(){location.replace('coach.html?erased=1')},300);
       return;
     }
     ezBusy(false);
