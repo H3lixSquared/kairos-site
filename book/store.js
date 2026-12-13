@@ -18,12 +18,16 @@
     });
   }
 
-  // At narrow widths let a reader browse one part without scrolling through all twenty rules.
+  // At narrow widths let a reader browse one part without scrolling through all thirty rules.
   // The complete list remains visible if scripting is unavailable.
   const indexParts = [...document.querySelectorAll('.index-part')];
   const narrow = window.matchMedia('(max-width:550px)');
   function layoutIndex() {
-    indexParts.forEach((part, i) => { part.open = !narrow.matches || i === 0; });
+    indexParts.forEach((part, i) => {
+      if (narrow.matches) part.setAttribute('name', 'book-parts');
+      else part.removeAttribute('name');
+      part.open = !narrow.matches || i === 0;
+    });
   }
   layoutIndex();
   narrow.addEventListener?.('change', layoutIndex);
@@ -31,7 +35,9 @@
   const pages = [
     {src: 'book/case.jpg', label: 'Case file', title: 'Napoleon and Joséphine, a case from history'},
     {src: 'book/page-one.jpg', label: 'Verdict', title: 'Never double text, the verdict'},
-    {src: 'book/page-two.jpg', label: 'In practice', title: 'Never double text, how to use it'}
+    {src: 'book/page-two.jpg', label: 'In practice', title: 'Never double text, how to use it'},
+    {src: 'book/page-three.jpg', label: 'Diagram', title: 'Never double text, the whole rule in one picture'},
+    {src: 'book/page-four.jpg', label: 'New rule', title: 'Height is everything, the verdict'}
   ];
   let current = 0;
   const dialog = document.getElementById('reader-dialog');

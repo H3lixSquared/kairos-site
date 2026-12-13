@@ -35,7 +35,7 @@
     if (sections.includes(p.section)) props.section = p.section;
     if (positions.includes(p.place)) props.place = p.place;
     if ([1,2,3,4].includes(p.part)) props.part = p.part;
-    if ([1,2,3].includes(p.page)) props.page = p.page;
+    if ([1,2,3,4,5].includes(p.page)) props.page = p.page;
     event.properties = props;
     delete event.$set;
     delete event.$set_once;
