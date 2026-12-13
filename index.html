@@ -43,9 +43,9 @@
     }
   </script>
   <script defer src="book/checkout.js"></script>
-  <script defer src="book/store.js"></script>
+  <script defer src="book/store.js?v=2"></script>
   <!-- Storefront-specific posthog.init with allowlisted events, no content or URL capture. -->
-  <script defer src="book/metrics.js"></script>
+  <script defer src="book/metrics.js?v=2"></script>
   <noscript><style>[data-book-buy],.reader{display:none!important}.preview-grid{grid-template-columns:1fr}.preview-title{justify-self:center}</style></noscript>
 </head>
 <body data-book-price="1900">
@@ -69,7 +69,7 @@
     </div>
   </header>
 
-  <noscript><p class="fallback">You can <a href="book/sample.pdf">read the free sample</a> now. Turn on JavaScript to check out or email <a href="mailto:support@textkairos.com">support@textkairos.com</a> for help.</p></noscript>
+  <noscript><p class="fallback">You can <a href="book/sample.pdf?v=2">read the free sample</a> now. Turn on JavaScript to check out or email <a href="mailto:support@textkairos.com">support@textkairos.com</a> for help.</p></noscript>
 
   <main id="book">
     <section class="hero" aria-labelledby="title" data-section="book">
@@ -111,12 +111,12 @@
             <p class="rule">“Never double text.”</p>
             <strong>True, but</strong>
           </div>
-          <a href="book/sample.pdf" target="_blank" rel="noopener" class="text-link excerpt-link" data-sample>Read the five-page sample <svg class="icon" aria-hidden="true"><use href="#outside"/></svg></a>
+          <a href="book/sample.pdf?v=2" target="_blank" rel="noopener" class="text-link excerpt-link" data-sample>Read the five-page sample <svg class="icon" aria-hidden="true"><use href="#outside"/></svg></a>
         </div>
         <div class="reader" role="region" aria-label="Book preview" aria-roledescription="carousel" data-reader>
           <div class="sheet-stack">
             <button type="button" class="page-view" aria-label="Enlarge the current page" aria-haspopup="dialog" data-enlarge>
-              <img width="640" height="960" loading="lazy" decoding="async" data-paper src="book/case.jpg" alt="Napoleon and Joséphine, a case from history">
+              <img width="640" height="960" loading="lazy" decoding="async" data-paper src="book/case.jpg?v=2" alt="Napoleon and Joséphine, a case from history">
               <span class="expand"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></span>
             </button>
           </div>
@@ -139,7 +139,7 @@
         <li class="part">
           <details class="index-part" data-part="1" open>
             <summary>
-              <img src="book/part-1.webp" alt="" width="736" height="414" loading="lazy" decoding="async">
+              <img src="book/part-1.webp?v=2" alt="" width="736" height="414" loading="lazy" decoding="async">
               <span class="eyebrow">Rules 01 to 07</span>
               <span class="part-heading">First impressions</span>
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18"/><path class="stem" d="M12 3v18"/></svg>
@@ -158,7 +158,7 @@
         <li class="part">
           <details class="index-part" data-part="2" open>
             <summary>
-              <img src="book/part-2.webp" alt="" width="736" height="414" loading="lazy" decoding="async">
+              <img src="book/part-2.webp?v=2" alt="" width="736" height="414" loading="lazy" decoding="async">
               <span class="eyebrow">Rules 08 to 14</span>
               <span class="part-heading">Getting the date</span>
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18"/><path class="stem" d="M12 3v18"/></svg>
@@ -177,7 +177,7 @@
         <li class="part">
           <details class="index-part" data-part="3" open>
             <summary>
-              <img src="book/part-3.webp" alt="" width="736" height="414" loading="lazy" decoding="async">
+              <img src="book/part-3.webp?v=2" alt="" width="736" height="414" loading="lazy" decoding="async">
               <span class="eyebrow">Rules 15 to 22</span>
               <span class="part-heading">Reading the room</span>
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18"/><path class="stem" d="M12 3v18"/></svg>
@@ -197,7 +197,7 @@
         <li class="part">
           <details class="index-part" data-part="4" open>
             <summary>
-              <img src="book/part-4.webp" alt="" width="736" height="414" loading="lazy" decoding="async">
+              <img src="book/part-4.webp?v=2" alt="" width="736" height="414" loading="lazy" decoding="async">
               <span class="eyebrow">Rules 23 to 30</span>
               <span class="part-heading">Staying or walking away</span>
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18"/><path class="stem" d="M12 3v18"/></svg>
@@ -227,7 +227,7 @@
         <div class="answers">
           <details>
             <summary>What’s in the book? <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18"/><path class="stem" d="M12 3v18"/></svg></summary>
-            <p>Thirty rules in 155 pages. Each rule gets a verdict, a Greek or Roman story with its own picture and examples you can use. You’ll also find text threads, diagrams, case files, charts and sources. Tap a rule in the table of contents to jump straight to it. <a target="_blank" rel="noopener" href="book/sample.pdf" data-sample>Try a few pages for free.</a></p>
+            <p>Thirty rules in 155 pages. Each rule gets a verdict, a Greek or Roman story with its own picture and examples you can use. You’ll also find text threads, diagrams, case files, charts and sources. Tap a rule in the table of contents to jump straight to it. <a target="_blank" rel="noopener" href="book/sample.pdf?v=2" data-sample>Try a few pages for free.</a></p>
           </details>
           <details>
             <summary>Is this a physical book? <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18"/><path class="stem" d="M12 3v18"/></svg></summary>
@@ -276,10 +276,10 @@
   <dialog id="reader-dialog" aria-label="Read a sample" data-reader>
     <div class="dialog-body">
       <div class="dialog-nav">
-        <a href="book/sample.pdf" target="_blank" rel="noopener" class="text-link" data-sample>Open PDF <svg class="icon" aria-hidden="true"><use href="#outside"/></svg></a>
+        <a href="book/sample.pdf?v=2" target="_blank" rel="noopener" class="text-link" data-sample>Open PDF <svg class="icon" aria-hidden="true"><use href="#outside"/></svg></a>
         <button type="button" aria-label="Close preview" class="round" data-close autofocus><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
       </div>
-      <div class="large-page"><img width="800" height="1200" data-paper alt="Napoleon and Joséphine, a case from history" src="book/case.jpg" loading="lazy"></div>
+      <div class="large-page"><img width="800" height="1200" data-paper alt="Napoleon and Joséphine, a case from history" src="book/case.jpg?v=2" loading="lazy"></div>
       <div class="reader-controls">
         <button type="button" class="round prev" data-step="-1" aria-label="Previous page"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
         <div class="position" aria-live="polite" aria-atomic="true"><span data-page-label>Case file</span><span class="sr" data-page-name>1 of 5. Napoleon and Joséphine.</span></div>

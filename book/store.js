@@ -33,11 +33,11 @@
   narrow.addEventListener?.('change', layoutIndex);
 
   const pages = [
-    {src: 'book/case.jpg', label: 'Case file', title: 'Napoleon and Joséphine, a case from history'},
-    {src: 'book/page-one.jpg', label: 'Verdict', title: 'Never double text, the verdict'},
-    {src: 'book/page-two.jpg', label: 'In practice', title: 'Never double text, how to use it'},
-    {src: 'book/page-three.jpg', label: 'Diagram', title: 'Never double text, the whole rule in one picture'},
-    {src: 'book/page-four.jpg', label: 'New rule', title: 'Height is everything, the verdict'}
+    {src: 'book/case.jpg?v=2', label: 'Case file', title: 'Napoleon and Joséphine, a case from history'},
+    {src: 'book/page-one.jpg?v=2', label: 'Verdict', title: 'Never double text, the verdict'},
+    {src: 'book/page-two.jpg?v=2', label: 'In practice', title: 'Never double text, how to use it'},
+    {src: 'book/page-three.jpg?v=2', label: 'Diagram', title: 'Never double text, the whole rule in one picture'},
+    {src: 'book/page-four.jpg?v=2', label: 'New rule', title: 'Height is everything, the verdict'}
   ];
   let current = 0;
   const dialog = document.getElementById('reader-dialog');
@@ -91,7 +91,7 @@
   });
 
   opener.addEventListener('click', () => {
-    if (!dialog.showModal) { window.location.assign('book/sample.pdf'); return; }
+    if (!dialog.showModal) { window.location.assign('book/sample.pdf?v=2'); return; }
     dialog.showModal();
     dialog.scrollTop = 0;
     window.dispatchEvent(new CustomEvent('kairos:enlarge'));
